@@ -126,6 +126,18 @@
 
 ---
 
+## ⑥ 维护者离线分析（非管线工具：维护者手工跑，不在 new-pipe/opt-pipe 流程内；住 skills/dws-distill/scripts）
+
+> 方法与约束见 `docs/distill-design.md`。输入=逆向引擎的知识草案（非正式契约产物，消费键见该 skill 的 SKILL.md §4）；缺键计入卡片的缺键位置，不静默当 0。
+
+| 工具 | 干啥 | 何时跑 | 输入 → 输出 | 出网 |
+|------|------|--------|------------|------|
+| `distill.py` | 入口：`census` 批量提取并出卡片 / `show` 内网看单条规则的原文与归类。退出码 0 完成 / 2 参数或目录错误、零可用草稿 / 1 卡片泄漏扫描未过 | 蒸馏存量设计时（内网） | `--root`（逆向产出根目录，每个资产的直接子目录含 knowledge_draft.json）+ `--out` → card.md、profile.json、_internal/ | card.md、profile.json 可出网；_internal/ 仅内网 |
+| `distill_features.py` | 发现与校验草稿、逐步骤/逐资产特征、种子词典 v0、归类（变换标签与纯度/角色/纵向骨架/横向切法/共写的重跑保护）；纯标准库不解析 SQL | 被 distill.py import | 知识草案 dict → 资产记录（含步骤特征） | — |
+| `distill_report.py` | 分布与分位、假设对表、规律分级（一致率 A–D 档）、分半检验、卡片渲染、标识符泄漏扫描（白名单以外的英文词、模板字面量以外的中文串即判泄漏） | 被 distill.py import | 资产记录 → profile dict / card.md | — |
+
+---
+
 ## init 下游物化进度（Chunk 2 已落地 2026-08）
 
 | consumer | 调用方 | 状态 |

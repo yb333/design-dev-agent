@@ -49,6 +49,9 @@ skills/
                          #   archive_writer.py(档案两动作:new-pipe 收尾 adopt 交付建档/opt advance 收口推进——2026-09-07 双消费者归位;advance 前置清_internal+ddl_rollback 2026-11-05[档案零回退不变量机器化——副产/误拷拦在进档前])
                          #   ★ 分层铁律：shared 只 import shared + 标准库/三方库，绝不 import 任何 skill 目录；
                          #     skill 脚本（design/coding/new-pipe/opt-pipe）只能 import 自己目录 + shared，pipe 之间不互 import（test_layering AST 守护）
+├── dws-distill/         # ★ 存量设计蒸馏（维护者离线工具，不在交付流程内；2026-11-27）：读逆向知识草案 → 现网设计概况卡片（代号+数字，可出网）+ _internal 明细（仅内网）。方法与约束见 docs/distill-design.md
+│   ├── SKILL.md         # 定位/命令/输入约定/产物/出网纪律/消费键清单
+│   └── scripts/         # distill.py(CLI：census 批量出卡片 / show 内网看单条规则原文与归类) distill_features.py(发现校验草稿+逐步骤/逐资产特征+种子词典 v0+归类) distill_report.py(分布/假设对表/规律分级/分半检验/卡片渲染/标识符泄漏扫描)
 agents/                  # dws-engineer.md(编排:身份+权限+契约参数+铁律) dws-designer.md dws-coder.md dws-dq-producer.md(★DQ翻译者+独立实现者,2026-09-14拆分)（subagent 定义：身份+权限+skill指针+工具清单；逆向不设岗——资产事实包生成=零AI确定性通道，engineer 直调逆向入口，v1.7 定调 2026-10-14）
 commands/new-pipe.md     # 薄壳入口（frontmatter agent: dws-engineer + 一行加载 new-pipe skill——人手工 /new-pipe 用；生产走 Task 直连）
 commands/opt-pipe.md     # 薄壳入口（同上，加载 opt-pipe skill）
@@ -291,7 +294,7 @@ python install.py                    # 全局安装 skill/agent/command 到 ~/.c
 
 ## 已知滞后项
 
-`CLAUDE.md` 仍描述旧的 `dws-pipeline-*` 9-skill 结构，与实际不符。实际是 `dws-design` + `dws-coding` + `dws-dq` + `new-pipe` + `opt-pipe` + `dws-design-opt` + `dws-coding-opt` + `design-dev-shared`（公共设施）+ 三个 agent + 两个薄壳 command。改该文件时以本 AGENTS.md 和实际代码为准。（README.md 已于 2026-11-05 换薄门面：只留定位+三链接——使用者→user-guide、维护者→AGENTS、总控对接→integration-contract。）
+`CLAUDE.md` 仍描述旧的 `dws-pipeline-*` 9-skill 结构，与实际不符。实际是 `dws-design` + `dws-coding` + `dws-dq` + `new-pipe` + `opt-pipe` + `dws-design-opt` + `dws-coding-opt` + `design-dev-shared`（公共设施）+ `dws-distill`（存量设计蒸馏，维护者离线工具）+ 三个 agent + 两个薄壳 command。改该文件时以本 AGENTS.md 和实际代码为准。（README.md 已于 2026-11-05 换薄门面：只留定位+三链接——使用者→user-guide、维护者→AGENTS、总控对接→integration-contract。）
 
 > CLAUDE.md 的"全局认知/架构共识/历史推理"部分仍有参考价值，但涉及**当前实际结构、设计流程、校验契约**的内容以本 AGENTS.md 为准（CLAUDE.md 不再同步细节改动）。
 
