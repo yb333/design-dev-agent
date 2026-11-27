@@ -4,9 +4,11 @@
 "机密"字样），泄漏扫描的用例靠它们判定。
 """
 import json
+import os
 import subprocess
 import sys
 from collections import Counter
+from pathlib import Path
 
 import distill as D
 import distill_features as F
@@ -263,7 +265,9 @@ class TestReport:
 # ── 命令行真跑 ─────────────────────────────────────────────────────────────────
 
 def _run(args):
-    return subprocess.run([sys.executable, DISTILL] + args, capture_output=True, text=True, encoding="utf-8")
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run([sys.executable, DISTILL] + args, capture_output=True, text=True,
+                          encoding="utf-8", env=env)
 
 
 def _write_root(tmp_path):
@@ -310,6 +314,28 @@ class TestCli:
         assert D.cmd_census(["--root", str(root), "--out", str(out)]) == 1
         assert (out / "card.md").read_text(encoding="utf-8").startswith(D.LEAK_HEADER)
         assert "假泄漏" in (out / "_internal" / "run_log.txt").read_text(encoding="utf-8")
+
+    def test_short_form_uses_default_out(self, tmp_path):
+        root = _write_root(tmp_path)
+        rc = _run([str(root)])
+        assert rc.returncode == 0, rc.stderr
+        out = root.parent / f"{root.name}_distill"
+        assert (out / "card.md").is_file() and str(out) in rc.stdout
+
+    def test_no_drafts_tells_user_to_run_reverse_first(self, tmp_path):
+        pkgs = tmp_path / "pkgs"
+        (pkgs / "zz_pkg").mkdir(parents=True)
+        (pkgs / "zz_pkg" / "zz_artifact.xlsx").write_bytes(b"x")
+        rc = _run([str(pkgs)])
+        assert rc.returncode == 2 and "制品包" in rc.stderr and "先用逆向 skill" in rc.stderr
+        bare = tmp_path / "bare"
+        bare.mkdir()
+        rc = _run([str(bare)])
+        assert rc.returncode == 2 and "先用逆向 skill" in rc.stderr and "制品包" not in rc.stderr
+
+    def test_command_shell_exists(self):
+        cmd = (Path(__file__).resolve().parent.parent / "commands" / "distill.md").read_text(encoding="utf-8")
+        assert cmd.startswith("---\ndescription:") and "dws-distill" in cmd and "$ARGUMENTS" in cmd
 
     def test_show_prints_rule_and_rejects_unknown(self, tmp_path):
         root = _write_root(tmp_path)

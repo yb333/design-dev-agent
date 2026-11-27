@@ -132,7 +132,7 @@
 
 | 工具 | 干啥 | 何时跑 | 输入 → 输出 | 出网 |
 |------|------|--------|------------|------|
-| `distill.py` | 入口：`census` 批量提取并出卡片 / `show` 内网看单条规则的原文与归类。退出码 0 完成 / 2 参数或目录错误、零可用草稿 / 1 卡片泄漏扫描未过 | 蒸馏存量设计时（内网） | `--root`（逆向产出根目录，每个资产的直接子目录含 knowledge_draft.json）+ `--out` → card.md、profile.json、_internal/ | card.md、profile.json 可出网；_internal/ 仅内网 |
+| `distill.py` | 入口：`census` 批量提取并出卡片（简写：只给根目录）/ `show` 内网看单条规则的原文与归类。退出码 0 完成 / 2 参数或目录错误、零可用草稿（没跑逆向、或指到了制品包目录，都会在这一步提示先跑逆向）/ 1 卡片泄漏扫描未过。人手工入口 `/distill`（`commands/distill.md` 薄壳：不指定 agent，当前会话加载 skill 执行，参数原样透传） | 蒸馏存量设计时（内网）；**前置=逆向 skill 已解析出知识草案** | `--root`（逆向产出根目录，每个资产的直接子目录含 knowledge_draft.json）+ `--out`（缺省=同级 `<根目录名>_distill`） → card.md、profile.json、_internal/ | card.md、profile.json 可出网；_internal/ 仅内网 |
 | `distill_features.py` | 发现与校验草稿、逐步骤/逐资产特征、种子词典 v0、归类（变换标签与纯度/角色/纵向骨架/横向切法/共写的重跑保护）；纯标准库不解析 SQL | 被 distill.py import | 知识草案 dict → 资产记录（含步骤特征） | — |
 | `distill_report.py` | 分布与分位、假设对表、规律分级（一致率 A–D 档）、分半检验、卡片渲染、标识符泄漏扫描（白名单以外的英文词、模板字面量以外的中文串即判泄漏） | 被 distill.py import | 资产记录 → profile dict / card.md | — |
 

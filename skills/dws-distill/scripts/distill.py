@@ -1,7 +1,9 @@
 """存量设计蒸馏·入口。
 
-用法（内网；逆向产出根目录下每个资产的直接子目录里有 knowledge_draft.json）：
-    python distill.py census --root <逆向产出根目录> --out <输出目录>
+前置：先用逆向 skill 把存量解析成知识草案（每个资产一个文件夹，里面有 knowledge_draft.json）；
+本工具不解析制品。用法（内网）：
+    python distill.py census --root <逆向产出根目录> [--out <输出目录>]
+    python distill.py <逆向产出根目录>            （等同 census --root；--out 缺省=同级的 <根目录名>_distill）
     python distill.py show --root <逆向产出根目录> --asset <资产目录名> --rule <规则号>
 
 census 的产物：
@@ -58,12 +60,23 @@ def _write_internal(internal, assets, bad, problems, log) -> None:
     (internal / "run_log.txt").write_text("\n".join(log + problems) + "\n", encoding="utf-8")
 
 
+def _no_draft_hint(root: Path) -> str:
+    """没找到知识草案时说清下一步：指到制品包目录和没跑逆向是两种不同的错。"""
+    xlsx_here = any(p.is_file() and p.suffix.lower() == ".xlsx" for p in root.iterdir())
+    xlsx_below = any(p.is_file() and p.suffix.lower() == ".xlsx"
+                     for child in root.iterdir() if child.is_dir() for p in child.iterdir())
+    if xlsx_here or xlsx_below:
+        return "这个目录里放的是制品包，不是逆向产出——先用逆向 skill 解析出知识草案，再把它的产出根目录传进来"
+    return "先用逆向 skill 把存量解析成知识草案（每个资产一个文件夹，里面有 knowledge_draft.json），再把产出根目录传进来"
+
+
 def cmd_census(argv=None) -> int:
     ap = argparse.ArgumentParser(description="存量设计蒸馏：读一批逆向知识草案，出设计概况卡片")
     ap.add_argument("--root", required=True, help="逆向产出根目录（每个资产的直接子目录里有 knowledge_draft.json）")
-    ap.add_argument("--out", required=True, help="输出目录（脚本直接写入，不再拼 _internal 以外的子目录）")
+    ap.add_argument("--out", default="", help="输出目录（缺省=根目录同级的 <根目录名>_distill）")
     args = ap.parse_args(argv)
-    root, out = Path(args.root), Path(args.out)
+    root = Path(args.root)
+    out = Path(args.out) if args.out else root.parent / f"{root.name}_distill"
     log = [f"根目录：{root}"]
     if not root.is_dir():
         print(f"[错误] 根目录不存在：{root}", file=sys.stderr)
@@ -71,8 +84,9 @@ def cmd_census(argv=None) -> int:
     items = F.discover_drafts(root)
     log.append(f"发现草稿：{len(items)}")
     if not items:
-        _write_internal(out / "_internal", [], [], ["根目录下没有 knowledge_draft.json"], log)
-        print("[错误] 根目录的直接子目录里没有 knowledge_draft.json", file=sys.stderr)
+        hint = _no_draft_hint(root)
+        _write_internal(out / "_internal", [], [], [hint], log)
+        print(f"[错误] {hint}", file=sys.stderr)
         return 2
 
     assets, bad, miss, versions = F.extract_all(items)
@@ -140,7 +154,8 @@ def cmd_show(argv=None) -> int:
 
 
 USAGE = ("用法：\n"
-         "  python distill.py census --root <逆向产出根目录> --out <输出目录>\n"
+         "  python distill.py census --root <逆向产出根目录> [--out <输出目录>]\n"
+         "  python distill.py <逆向产出根目录>            （等同 census --root）\n"
          "  python distill.py show --root <逆向产出根目录> --asset <资产目录名> --rule <规则号>")
 
 
@@ -153,7 +168,9 @@ def main(argv=None) -> int:
         return cmd_census(argv[1:])
     if argv[0] == "show":
         return cmd_show(argv[1:])
-    print(f"[错误] 不认识的子命令：{argv[0]}\n{USAGE}", file=sys.stderr)
+    if not argv[0].startswith("-"):   # 简写：<根目录> [census 的其他参数]
+        return cmd_census(["--root", argv[0]] + argv[1:])
+    print(f"[错误] 不认识的参数：{argv[0]}\n{USAGE}", file=sys.stderr)
     return 2
 
 

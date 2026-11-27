@@ -9,9 +9,9 @@ description: >-
 
 > 读逆向引擎的知识草案，回答"现网的设计普遍长什么样"。结论是"现网怎么做"，不是"怎样做才对"。
 
-## 1. 输入
+## 1. 前置：先跑完逆向解析
 
-`--root` 指向逆向产出根目录，每个资产的**直接子目录**里有 `knowledge_draft.json`（`run.py analyzer` / `run.py batch` 的产物；`facts` 入口出的 ts 草稿不是输入）。跳过 `.`、`_` 开头的目录和 `batch_logs`。
+本工具不解析制品。输入是逆向 skill 的产出：每个资产一个文件夹，里面有 `knowledge_draft.json`（`run.py analyzer` / `run.py batch` 的产物；`facts` 入口出的 ts 草稿不是输入）。没跑过逆向就先让用户跑逆向，不要自己造草案。
 
 ## 2. 跑
 
@@ -19,13 +19,17 @@ description: >-
 python {dws-distill 的 scripts 目录}/distill.py census --root {逆向产出根目录} --out {输出目录}
 ```
 
+- `--out` 可省，缺省是根目录同级的 `<根目录名>_distill`。
+- 只给一个目录也算 census：`distill.py {逆向产出根目录}`。
+- 人手工入口是 `/distill`，参数原样透传给本脚本。
+
 看某条规则的原文和归类（含表名，仅内网，勿拍照）：
 
 ```bash
 python {dws-distill 的 scripts 目录}/distill.py show --root {逆向产出根目录} --asset {资产目录名} --rule {规则号}
 ```
 
-退出码：0 完成；2 参数或目录错误、零可用草稿；1 卡片泄漏扫描未过。
+退出码：0 完成；2 参数或目录错误、零可用草稿（没跑逆向、或指到了制品包目录，都会在这一步提示）；1 卡片泄漏扫描未过。
 
 ## 3. 产物与出网纪律
 

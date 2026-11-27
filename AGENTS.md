@@ -55,6 +55,7 @@ skills/
 agents/                  # dws-engineer.md(编排:身份+权限+契约参数+铁律) dws-designer.md dws-coder.md dws-dq-producer.md(★DQ翻译者+独立实现者,2026-09-14拆分)（subagent 定义：身份+权限+skill指针+工具清单；逆向不设岗——资产事实包生成=零AI确定性通道，engineer 直调逆向入口，v1.7 定调 2026-10-14）
 commands/new-pipe.md     # 薄壳入口（frontmatter agent: dws-engineer + 一行加载 new-pipe skill——人手工 /new-pipe 用；生产走 Task 直连）
 commands/opt-pipe.md     # 薄壳入口（同上，加载 opt-pipe skill）
+commands/distill.md      # 薄壳入口（加载 dws-distill skill，参数原样透传——人手工 /distill 用；不指定 agent，当前会话直接跑）
 skills/dws-design-opt/   # 优化设计 skill（薄：读 baseline_view+change_request→增量 decisions→assemble_ts_opt）
 skills/dws-coding-opt/   # 优化编码 skill（薄：以 baseline SQL 为底稿加列，老列不动）
 # archives/ 已退役（2026-09 目录定调）——档案=ddlc_design_dev/archive/ 单目录当前态（入 git 白名单，演进史=git 提交历史）
@@ -294,7 +295,7 @@ python install.py                    # 全局安装 skill/agent/command 到 ~/.c
 
 ## 已知滞后项
 
-`CLAUDE.md` 仍描述旧的 `dws-pipeline-*` 9-skill 结构，与实际不符。实际是 `dws-design` + `dws-coding` + `dws-dq` + `new-pipe` + `opt-pipe` + `dws-design-opt` + `dws-coding-opt` + `design-dev-shared`（公共设施）+ `dws-distill`（存量设计蒸馏，维护者离线工具）+ 三个 agent + 两个薄壳 command。改该文件时以本 AGENTS.md 和实际代码为准。（README.md 已于 2026-11-05 换薄门面：只留定位+三链接——使用者→user-guide、维护者→AGENTS、总控对接→integration-contract。）
+`CLAUDE.md` 仍描述旧的 `dws-pipeline-*` 9-skill 结构，与实际不符。实际是 `dws-design` + `dws-coding` + `dws-dq` + `new-pipe` + `opt-pipe` + `dws-design-opt` + `dws-coding-opt` + `design-dev-shared`（公共设施）+ `dws-distill`（存量设计蒸馏，维护者离线工具）+ 三个 agent + 三个薄壳 command。改该文件时以本 AGENTS.md 和实际代码为准。（README.md 已于 2026-11-05 换薄门面：只留定位+三链接——使用者→user-guide、维护者→AGENTS、总控对接→integration-contract。）
 
 > CLAUDE.md 的"全局认知/架构共识/历史推理"部分仍有参考价值，但涉及**当前实际结构、设计流程、校验契约**的内容以本 AGENTS.md 为准（CLAUDE.md 不再同步细节改动）。
 
