@@ -24,11 +24,12 @@ def _join(table, alias, jt="LEFT"):
 
 
 def _flow(rule_code, step_id, target, write_mode, joins=(), where="", group_by=(), raw_sql="",
-          union=0, drop=(), blocks=None, ctes=()):
+          union=0, drop=(), blocks=None, ctes=(), join_paths=None):
     d = {
         "step_id": step_id, "rule_code": rule_code, "target_table": target, "write_mode": write_mode,
         "joins": list(joins), "where_clause": where, "group_by": list(group_by), "having_clause": "",
         "ctes": list(ctes), "cte_joins": [], "raw_sql": raw_sql or "SELECT 1 FROM ods.zz_src",
+        "join_paths": join_paths or {},
         "union_branches": [{"branch_index": i, "source_tables": [], "columns": []} for i in range(union)],
         "data_blocks": blocks if blocks is not None else [{"type": "main", "children": []}],
     }
@@ -184,8 +185,63 @@ class TestFeatures:
         assert F._join_family("LEFT JOIN", "") == "LEFT"
         assert F._join_family("JOIN_SUBQUERY_INNER", "INNER JOIN") == "INNER"
         assert F._join_family("JOIN_SUBQUERY_INNER", "") == F.JOIN_SUBQUERY
-        assert F._write_family(9, "1", "") == F.TAG_EXCHANGE
-        assert F._write_family(1, "99", "") == F.WRITE_UNMAPPED
+        assert F._write_family(9, F.RULE_KIND_EXCHANGE, "1", "") == F.TAG_EXCHANGE
+        assert F._write_family(1, F.RULE_KIND_SELECT, "99", "") == F.WRITE_UNMAPPED
+        assert F._write_family(2, F.RULE_KIND_DELETE, "4", "DELETE") == F.FAMILY_DELETE
+        assert F._rule_kind(2) == F.RULE_KIND_DELETE and F._rule_kind(14) == F.RULE_KIND_SELECT
+        assert F._rule_kind(13) == F.RULE_KIND_OTHER and F._rule_kind(None) == F.RULE_KIND_SELECT
+
+    def test_delete_rule_is_a_write_action_not_a_processing_rule(self):
+        """删数规则没有加工：不计入规则数、不进归类，算作独立删数保护。"""
+        topos = [
+            _topo("R0001", "step_1", "dws.dwb_zz_target_f", 1, "4", rule_type=2),
+            _topo("R0002", "step_2", "dws.dwb_zz_target_f", 2, "2", reads=["ods.zz_src_a"]),
+            _topo("R0003", "step_3", "dws.dwb_zz_target_f", 2, "2", reads=["ods.zz_src_b"]),
+        ]
+        flows = [
+            _flow("R0001", "step_1", "dws.dwb_zz_target_f", "DELETE", raw_sql=""),
+            _flow("R0002", "step_2", "dws.dwb_zz_target_f", "APPEND"),
+            _flow("R0003", "step_3", "dws.dwb_zz_target_f", "APPEND"),
+        ]
+        rec = F.extract_asset(make_draft(flows, topos, strategy="incremental"), "zz_asset", F.Miss())
+        assert rec["n_rules"] == 2 and rec["rule_kinds"] == {"删数规则": 1} and rec["n_delete_rules"] == 1
+        assert rec["steps"][0]["transform_tags"] == [] and rec["steps"][0]["role_tags"] == []
+        assert rec["steps"][0]["write_family"] == F.FAMILY_DELETE
+        assert rec["skeleton"] == "透×2"
+        assert rec["multi_write"][0]["combo"] == "追加×2" and rec["multi_write"][0]["has_delete_rule"]
+        assert rec["multi_write"][0]["source_relation"] == F.REL_DISJOINT and rec["source_disjoint_write"]
+        assert "独立删数规则" in rec["protections"] and "首写清空" not in rec["protections"]
+
+    def test_write_combo_relation_and_subquery_aggregate(self):
+        topos = [
+            _topo("R0001", "step_1", "dws.dwb_zz_target_f", 1, "1", reads=["ods.zz_src_a"]),
+            _topo("R0002", "step_2", "dws.dwb_zz_target_f", 2, "2", reads=["ods.zz_src_b"]),
+            _topo("R0003", "step_3", "dws.dwb_zz_target_f", 3, "2", reads=["ods.zz_src_b"]),
+        ]
+        flows = [_flow("R0001", "step_1", "dws.dwb_zz_target_f", "TRUNCATE + INSERT"),
+                 _flow("R0002", "step_2", "dws.dwb_zz_target_f", "APPEND"),
+                 _flow("R0003", "step_3", "dws.dwb_zz_target_f", "APPEND",
+                       joins=[_join("(subquery)", "s", "JOIN_SUBQUERY_INNER")],
+                       join_paths={"s": {"table": "(subquery)", "subquery_sql": "SELECT k, SUM(v) FROM t GROUP BY k",
+                                         "path": []}})]
+        rec = F.extract_asset(make_draft(flows, topos), "zz_asset", F.Miss())
+        g = rec["multi_write"][0]
+        assert g["combo"] == "清空重写→追加×2" and g["source_relation"] == F.REL_OVERLAP and not g["has_delete_rule"]
+        assert rec["steps"][2]["subq_has_agg"] and "聚合" in rec["steps"][2]["transform_tags"]
+        assert rec["steps"][2]["agg_form"] == F.AGG_FORM_SUBQUERY
+        topos[1] = _topo("R0002", "step_2", "dws.dwb_zz_target_f", 2, "2")
+        flows[1] = _flow("R0002", "step_2", "dws.dwb_zz_target_f", "APPEND")
+        rec = F.extract_asset(make_draft(flows, topos), "zz_asset", F.Miss())
+        assert rec["multi_write"][0]["source_relation"] == F.REL_UNKNOWN
+
+    def test_cycle_param_in_where_counts_as_range(self):
+        topos = [_topo("R0001", "step_1", "dws.dwb_zz_tmp1", 1, "1", reads=["ods.zz_src"])]
+        flows = [_flow("R0001", "step_1", "dws.dwb_zz_tmp1", "TRUNCATE + INSERT",
+                       where="zz_src.crt_cycle_id = ${P_CYCLE_ID}",
+                       raw_sql="SELECT 1 FROM ods.zz_src WHERE zz_src.crt_cycle_id = ${P_CYCLE_ID}")]
+        rec = F.extract_asset(make_draft(flows, topos, strategy="partition"), "zz_asset", F.Miss())
+        assert rec["steps"][0]["range_param_in_where"] and rec["steps"][0]["transform_tags"] == ["范围取数"]
+        assert rec["steps"][0]["param_classes"] == {F.PARAM_CYCLE: 1}
 
     def test_load_draft_rejections(self, tmp_path):
         ts = tmp_path / "ts.json"
@@ -235,30 +291,35 @@ class TestReport:
         return R.build_profile(assets, bad, F.Miss(), Counter({"1.0": 3})), assets
 
     def test_card_and_profile_pass_leak_scan(self):
-        prof, _ = self._profile()
+        prof, assets = self._profile()
         card, as_json = R.render_card(prof), json.dumps(prof, ensure_ascii=False)
         assert R.leak_scan(card) == [] and R.leak_scan(as_json) == []
-        for secret in ("机密", "zz_", "null"):
+        for secret in ("机密", "zz_", "null", "CTE"):
             assert secret not in card and secret not in as_json
-        assert "null" not in as_json and "| dwb |" in card
-        hyp = {h["编号"]: h for h in prof["假设对表"]}
-        # 多来源资产=分来源落表的那一个 + 共写的那一个，增量那个不算；各占一半
-        assert hyp[3]["指标"][0]["值"] == 50 and hyp[3]["指标"][2]["值"] == 50 and hyp[3]["指标"][3]["值"] == 0
-        assert hyp[1]["指标"][0]["值"] == 100
-        assert hyp[8]["指标"][0]["值"] == 0   # 共写资产有首写清空保护
-        assert all(isinstance(m["值"], int) for h in prof["假设对表"] for m in h["指标"])
+        assert "| 资产数 | 3 |" in card and "| 加工规则数 | 8 |" in card and "| 增量 | 33% |" in card
+        hyp = {h["命题"]: h for h in prof["假设对表"]}
+        # 多来源资产=分来源落表的那一个 + 来源不相交共写的那一个，增量那个不算
+        assert hyp["多来源的形态"]["指标"][1]["值"] == 50 and hyp["多来源的形态"]["指标"][3]["值"] == 50
+        assert hyp["多来源的形态"]["指标"][4]["值"] == 0
+        assert hyp["粒度变化处断开"]["指标"][0]["值"] == 100
+        assert hyp["共写的重跑保护"]["指标"][0]["值"] == 0
+        assert hyp["多条规则共写同一目标"]["指标"][4]["指标"] == "写入方式组合：清空重写→追加"
+        assert all(isinstance(m["值"], int) or m["值"] == R.NA for h in prof["假设对表"] for m in h["指标"])
 
     def test_leak_scan_catches_names(self):
         problems = R.leak_scan("资产 3 个 dwb，表 zz_leak_tbl，客户信息表 comment")
         assert "英文词 comment" in problems and "英文词 zz_leak_tbl" in problems
         assert "中文串 客户信息表" in problems
-        assert R.leak_scan("| dwb | 100% | 每资产规则数 | 25分位 |") == []
+        assert R.leak_scan("| 增量 | 33% | 每条加工规则表引用数 | 25分位 |") == []
 
     def test_regularities_cover_units(self):
         prof, _ = self._profile()
-        regs = {r["编号"]: r for r in prof["规律分级"]}
-        assert regs[1]["样本单位"] == "资产" and regs[1]["样本数"] == 1
-        assert regs[6]["样本单位"] == "步骤" and regs[6]["一致率"] == 100
+        regs = {r["命题"]: r for r in prof["规律分级"]}
+        assert len(regs) == 10
+        assert regs["增量资产用一条加工规则直接写目标"]["样本单位"] == "资产"
+        assert regs["增量资产用一条加工规则直接写目标"]["样本数"] == 1
+        assert regs["每条加工规则的表引用数不超过参考线"]["样本单位"] == "加工规则"
+        assert regs["每条加工规则的表引用数不超过参考线"]["一致率"] == 100
         assert all(r["档"] == R.GRADE_INSUFFICIENT for r in prof["规律分级"])
 
 
@@ -296,7 +357,7 @@ class TestCli:
         assert "zz_inc" in (out / "_internal" / "signatures.json").read_text(encoding="utf-8")
         for name in ("profile.json", "_internal/signatures.json", "_internal/run_log.txt"):
             assert (out / name).is_file()
-        assert "资产 2，规则 5，坏草稿 2" in rc.stdout and "可出网" in rc.stdout
+        assert "资产 2，加工规则 5，坏草稿 2" in rc.stdout and "可出网" in rc.stdout
 
     def test_census_exit_codes(self, tmp_path):
         assert _run(["census", "--root", str(tmp_path / "nope"), "--out", str(tmp_path / "o")]).returncode == 2

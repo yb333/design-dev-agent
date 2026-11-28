@@ -41,7 +41,8 @@ def _write_internal(internal, assets, bad, problems, log) -> None:
             fh.write(json.dumps({k: v for k, v in a.items() if k != "steps"}, ensure_ascii=False) + "\n")
     _dump(internal / "signatures.json", [
         {k: a[k] for k in ("asset", "layer", "strategy", "n_rules", "skeleton", "n_multi_write_tables",
-                           "n_align_steps", "protections", "bucketed", "partitioned")}
+                           "multi_write", "source_disjoint_write", "n_delete_rules", "n_align_steps",
+                           "protections", "bucketed", "partitioned")}
         for a in sorted(assets, key=lambda a: (a["layer"], a["strategy"], a["skeleton"], a["asset"]))])
 
     lines = ["# 残差与坏草稿（仅内网，含名称）", "", "## 坏草稿", ""]
@@ -106,8 +107,8 @@ def cmd_census(argv=None) -> int:
 
     real = sum(a["n_rules"] for a in assets)
     resid = profile["残差"]
-    print(f"资产 {len(assets)}，规则 {real}，坏草稿 {len(bad)}，"
-          f"无法归类步骤 {R.pct_text(profile['样本与覆盖']['无法归类的步骤占比'])}，"
+    print(f"资产 {len(assets)}，加工规则 {real}，坏草稿 {len(bad)}，"
+          f"无法归类的加工规则 {R.pct_text(profile['样本与覆盖']['无法归类的加工规则占比'])}，"
           f"时间性未知资产 {R.pct_text(resid['时间性未知的资产占比'])}")
     print(f"卡片：{out / 'card.md'}（{'不可出网' if problems else '已过泄漏扫描，可出网'}）")
     print(f"仅内网：{out / '_internal'}（含资产名、表名、残差清单）")

@@ -3,6 +3,8 @@
 全确定性、纯标准库、不解析 SQL——关联/UNION/CTE/分组/写入方式/依赖由逆向引擎算好，
 本模块只读结构、做归类。知识草案不是正式契约产物：消费的键见 CONSUMED_KEYS，
 缺键计入 missing 不静默当 0（卡片覆盖段披露）。
+
+只有平台的取数类规则算加工规则；删数规则、分区交换等是写入动作，不参与归类与计数。
 """
 from __future__ import annotations
 
@@ -18,17 +20,18 @@ SKIP_DIRS = {"batch_logs"}
 
 # ── 种子词典 v0 ───────────────────────────────────────────────────────────────
 # 变换标签（可多标签；纯度=标签数，>=2 记"混合"）
-TAG_PASS = "透传"       # 只读单表，无关联无聚合
-TAG_RANGE = "范围取数"   # 带时间类参数的过滤，不伴聚合
+TAG_PASS = "透传"       # 只读单表（可带过滤与列加工），无关联无聚合
+TAG_RANGE = "范围取数"   # 带范围参数的过滤，不伴聚合
 TAG_ENRICH = "补全"     # 同粒度关联（补属性/码值）
-TAG_AGG = "聚合"        # 粒度变化（步骤级 GROUP BY，或仅 CTE 内聚合）
+TAG_AGG = "聚合"        # 粒度变化（规则主体分组，或只在公用表表达式/子查询里聚合）
 TAG_DEDUP = "去重"      # ROW_NUMBER 取一 / DISTINCT
 TAG_UNION = "合并"      # UNION 分支 >= 2
 TAG_VIEW = "视图"       # I 视图封装步骤
 TAG_EXCHANGE = "分区交换"
 TRANSFORM_TAGS = (TAG_PASS, TAG_RANGE, TAG_ENRICH, TAG_AGG, TAG_DEDUP, TAG_UNION)
-AGG_FORM_STEP = "步骤级"
-AGG_FORM_CTE = "CTE内联"
+AGG_FORM_STEP = "规则主体"
+AGG_FORM_CTE = "公用表表达式"
+AGG_FORM_SUBQUERY = "子查询"
 
 # 角色标签（不计入纯度）
 ROLE_ALIGN = "来源对齐"   # 唯一消费者是汇入步骤
@@ -41,6 +44,23 @@ STRATEGY_UNKNOWN = "未知"
 LAYER_WHITELIST = ("ods", "dwl", "dwd", "dwb", "dws", "dim", "ads", "app")
 LAYER_OTHER = "其他层"
 LAYER_UNKNOWN = "未知层"
+
+# 平台规则类型（逆向 RULE_TYPE_MAP）→ 步骤性质。取数类是加工规则；其余是写入动作或平台动作。
+RULE_KIND_SELECT = "加工"
+RULE_KIND_DELETE = "删数"
+RULE_KIND_EXCHANGE = "分区交换"
+RULE_KIND_OTHER = "其他动作"
+SELECT_RULE_TYPES = (1, 8, 14)
+_RULE_KIND_BY_TYPE = {1: RULE_KIND_SELECT, 8: RULE_KIND_SELECT, 14: RULE_KIND_SELECT,
+                      2: RULE_KIND_DELETE, 9: RULE_KIND_EXCHANGE}
+RULE_TYPE_LABEL = {
+    2: "删数规则", 3: "备份规则", 4: "查询规则", 5: "逻辑视图", 6: "物理视图", 7: "度量规则",
+    9: "分区交换", 10: "存储过程规则", 11: "接口规则", 13: "维护规则", 15: "判断规则",
+}
+RULE_TYPE_OTHER_LABEL = "其他类型规则"
+RULE_TYPE_UNLABELED = "未标类型规则"
+VIEW_LABEL = "视图"
+FAMILY_DELETE = "删数"
 
 # 平台删除模式码 → 写入族（逆向 DELETE_MODE_MAP + write_mode 的 0=APPEND）
 DELETE_FAMILY = {
@@ -59,6 +79,7 @@ PARAM_TIME = "时间"
 PARAM_CYCLE = "批次"
 PARAM_FLAG = "标志"
 PARAM_OTHER = "其他"
+RANGE_PARAMS = (PARAM_TIME, PARAM_CYCLE)
 
 # 分桶谓词：取模后比较，或取余后比较
 _BUCKET_RE = re.compile(r"\bMOD\s*\([^()]*\)\s*(?:=|<>|!=|\bIN\b|\bBETWEEN\b)|\)\s*%\s*\d+\s*=", re.I)
@@ -67,6 +88,7 @@ _DEDUP_DISTINCT_RE = re.compile(r"\bSELECT\s+DISTINCT\b", re.I)
 _CASE_WHEN_RE = re.compile(r"\bCASE\s+WHEN\b", re.I)
 _AGG_TEXT_RE = re.compile(r"\b(?:SUM|COUNT|AVG|MAX|MIN|STRING_AGG|LISTAGG|GROUP_CONCAT)\s*\(", re.I)
 _WINDOW_TEXT_RE = re.compile(r"\bOVER\s*\(", re.I)
+_GROUP_TEXT_RE = re.compile(r"\bGROUP\s+BY\b", re.I)
 _COMMENT_RE = re.compile(r"/\*.*?\*/|--[^\n]*", re.S)
 # 注释里的日期：带日的 2024-01-31 / 2024/1/31 / 2024年1月31日；八位 20240131；
 # 六位 202403（团队变更注释格式 [YYYYMM 类型]）
@@ -75,6 +97,21 @@ _DATE_RE = re.compile(
     r"|(?<!\d)(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)"
     r"|(?<!\d)(20\d{2})(0[1-9]|1[0-2])(?!\d)"
 )
+
+# 共写组里各规则来源表的关系
+REL_DISJOINT = "不相交"
+REL_OVERLAP = "重叠"
+REL_UNKNOWN = "未知"
+
+# 重跑保护
+PROT_FIRST_TRUNCATE = "首写清空"
+PROT_DELETE_RULE = "独立删数规则"
+PROT_DELETE_BEFORE_WRITE = "先删后写依赖"
+PROT_ALL_MERGE = "全合并写"
+PROT_ALL_PARTITION = "分区各写"
+PROT_SELF_REF = "自引用去重"
+PROTECTIONS = (PROT_FIRST_TRUNCATE, PROT_DELETE_RULE, PROT_DELETE_BEFORE_WRITE,
+               PROT_ALL_MERGE, PROT_ALL_PARTITION, PROT_SELF_REF)
 
 # 本模块消费的知识草案键（逆向侧变更需知会；缺键只降级不中断）
 CONSUMED_KEYS = (
@@ -86,9 +123,9 @@ CONSUMED_KEYS = (
     "topology.data_dependencies[].type", "topology.self_references[].step",
     "topology.scenarios[].is_multi_scenario",
     "data_flow.steps[].step_id/rule_code/write_mode/joins[]/union_branches[]/ctes[]/cte_joins/"
-    "group_by/having_clause/where_clause/raw_sql/data_blocks[]",
+    "group_by/having_clause/where_clause/raw_sql/data_blocks[]/join_paths",
 )
-# 核心键：缺失即无法归类该步骤（进残差）；其余键缺失只计入缺键
+# 核心键：缺失即无法归类该规则（进残差）；其余键缺失只计入缺键
 CORE_PATHS = (
     "data_flow.steps[].joins", "data_flow.steps[].union_branches",
     "data_flow.steps[].group_by", "data_flow.steps[].ctes",
@@ -107,6 +144,7 @@ class Miss:
             self.counts[path] += 1
             return []
         return v
+
     def dict(self, obj: Any, key: str, path: str) -> dict:
         v = obj.get(key) if isinstance(obj, dict) else None
         if not isinstance(v, dict):
@@ -179,6 +217,28 @@ def _short_table(name: Any) -> str:
     return _norm_table(name).rsplit(".", 1)[-1]
 
 
+def _rule_kind(rule_type: Any) -> str:
+    """步骤性质。类型缺失按加工规则（兼容旧草稿），不因缺类型把规则丢出统计。"""
+    if rule_type is None or isinstance(rule_type, bool):
+        return RULE_KIND_SELECT
+    try:
+        return _RULE_KIND_BY_TYPE.get(int(rule_type), RULE_KIND_OTHER)
+    except (TypeError, ValueError):
+        return RULE_KIND_SELECT
+
+
+def _rule_type_label(rule_type: Any) -> str:
+    if rule_type is None or isinstance(rule_type, bool):
+        return RULE_TYPE_UNLABELED
+    try:
+        rt = int(rule_type)
+    except (TypeError, ValueError):
+        return RULE_TYPE_UNLABELED
+    if rt in SELECT_RULE_TYPES:
+        return "取数规则"
+    return RULE_TYPE_LABEL.get(rt, RULE_TYPE_OTHER_LABEL)
+
+
 def _join_family(join_type: Any, real: Any) -> str:
     """关联族：FROM 伪型=主表不算关联；子查询伪型取 real_join_type。"""
     t = _s(join_type).upper().replace(" JOIN", "").strip()
@@ -190,7 +250,9 @@ def _join_family(join_type: Any, real: Any) -> str:
     return t if t in JOIN_FAMILY else JOIN_OTHER
 
 
-def _write_family(rule_type: Any, delete_mode: Any, write_mode: Any) -> str:
+def _write_family(rule_type: Any, rule_kind: str, delete_mode: Any, write_mode: Any) -> str:
+    if rule_kind == RULE_KIND_DELETE:
+        return FAMILY_DELETE
     if str(rule_type) == "9" or "EXCHANGE" in _s(write_mode).upper():
         return TAG_EXCHANGE
     return DELETE_FAMILY.get(_s(delete_mode), WRITE_UNMAPPED)
@@ -232,6 +294,22 @@ def _walk_blocks(blocks: list, depth: int, acc: dict) -> None:
         _walk_blocks(b.get("children") if isinstance(b.get("children"), list) else [], depth + 1, acc)
 
 
+def _collect_subquery_sql(obj: Any) -> list:
+    """递归收集 join_paths / join_usage 里的子查询原文（聚合形态判定用）。"""
+    out = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "subquery_sql":
+                if _s(v):
+                    out.append(v)
+            else:
+                out.extend(_collect_subquery_sql(v))
+    elif isinstance(obj, list):
+        for v in obj:
+            out.extend(_collect_subquery_sql(v))
+    return out
+
+
 def _count_join_entries(entries: list, fams: Counter) -> int:
     """数一条入口列表里的维表关联（真关联且源表以 _d 结尾），同时累计关联族。"""
     dim = 0
@@ -245,11 +323,24 @@ def _count_join_entries(entries: list, fams: Counter) -> int:
     return dim
 
 
+def _compress_families(fams: list) -> str:
+    """按执行序排的写入方式，连续同名折叠：清空重写→追加×2。"""
+    out: list[list] = []
+    for f in fams:
+        if out and out[-1][0] == f:
+            out[-1][1] += 1
+        else:
+            out.append([f, 1])
+    return "→".join(f"{f}×{n}" if n > 1 else f for f, n in out)
+
+
 # ── 逐步骤特征 ─────────────────────────────────────────────────────────────────
 
 def _step_features(t: dict, f: dict) -> tuple[dict, Miss]:
     """返回 (特征, 本步骤缺键)。缺键按步骤计，不连累同资产的其他步骤。"""
     miss = Miss()
+    rule_type = t.get("rule_type")
+    kind = _rule_kind(rule_type)
     raw_sql = _s(f.get("raw_sql")) or _s(t.get("query_sql"))
     where = _s(f.get("where_clause"))
 
@@ -281,17 +372,22 @@ def _step_features(t: dict, f: dict) -> tuple[dict, Miss]:
     cte_text = " ".join(cte_text)
     cte_has_agg = bool(cte_types["aggregate"] or cte_types["pivot"]) or bool(_AGG_TEXT_RE.search(cte_text))
     cte_has_window = bool(cte_types["window"]) or bool(_WINDOW_TEXT_RE.search(cte_text))
+    subq_text = " ".join(_collect_subquery_sql({k: f.get(k) for k in ("join_paths", "join_usage")}))
+    subq_has_agg = bool(_AGG_TEXT_RE.search(subq_text)) or bool(_GROUP_TEXT_RE.search(subq_text))
 
     block_acc = {"n_blocks": 0, "block_types": Counter(), "max_depth": 0}
     _walk_blocks(blocks, 0, block_acc)
     n_joins = sum(v for k, v in fams.items() if k != "FROM")
+    where_classes = _param_classes(where)
 
     st = {
         "step_id": _s(t.get("step_id")),
         "rule_code": _s(t.get("rule_code")),
+        "rule_kind": kind,
+        "rule_type_label": _rule_type_label(rule_type),
         "exec_sequence": miss.num(t, "exec_sequence", "topology.steps[].exec_sequence") or 0,
         "target_table_full": _s(t.get("target_table_full")),
-        "write_family": _write_family(t.get("rule_type"), t.get("delete_mode"), f.get("write_mode")),
+        "write_family": _write_family(rule_type, kind, t.get("delete_mode"), f.get("write_mode")),
         "has_delete_condition": bool(_s(t.get("delete_condition"))),
         "is_exchange": bool(t.get("is_exchange")),
         "is_view_step": bool(t.get("is_view_step")),
@@ -311,10 +407,12 @@ def _step_features(t: dict, f: dict) -> tuple[dict, Miss]:
         "has_group_by": len(group_by) > 0,
         "cte_has_agg": cte_has_agg,
         "cte_has_window": cte_has_window,
+        "subq_has_agg": subq_has_agg,
         "dedupe": bool(_DEDUP_RN_RE.search(raw_sql)) or bool(_DEDUP_DISTINCT_RE.search(raw_sql)),
-        # 参数与分桶
+        # 参数与过滤
         "param_classes": dict(_param_classes(raw_sql)),
-        "time_param_in_where": bool(_param_classes(where)[PARAM_TIME]),
+        "where_empty": not bool(where),
+        "range_param_in_where": any(where_classes[p] for p in RANGE_PARAMS),
         "bucket_predicates": len(_BUCKET_RE.findall(raw_sql)),
         "_read_tables": [_norm_table(x) for x in read_tables],
         "_comment_months": _comment_months(raw_sql),
@@ -324,46 +422,49 @@ def _step_features(t: dict, f: dict) -> tuple[dict, Miss]:
 
 # ── 归类 ───────────────────────────────────────────────────────────────────────
 
-def _tag_steps(steps: list[dict]) -> None:
-    for st in steps:
+def _is_grain(st: dict) -> bool:
+    return st["has_group_by"] or st["cte_has_agg"] or st["subq_has_agg"]
+
+
+def _tag_steps(steps: list[dict], sel: list) -> None:
+    """只给加工规则打变换标签；其余步骤标签为空。"""
+    for i in sel:
+        st = steps[i]
         tags = set()
-        if st["is_view_step"]:
-            tags = {TAG_VIEW}
-        elif st["is_exchange"]:
-            tags = {TAG_EXCHANGE}
-        else:
-            if st["n_union_branches"] >= 2:
-                tags.add(TAG_UNION)
-            if st["has_group_by"]:
-                tags.add(TAG_AGG)
-                st["agg_form"] = AGG_FORM_STEP
-            elif st["cte_has_agg"]:
-                tags.add(TAG_AGG)
-                st["agg_form"] = AGG_FORM_CTE
-            if st["dedupe"] and TAG_AGG not in tags:
-                tags.add(TAG_DEDUP)
-            if st["n_joins"] >= 1 and TAG_UNION not in tags:
-                tags.add(TAG_ENRICH)
-            if (st["time_param_in_where"] and TAG_AGG not in tags and TAG_UNION not in tags
-                    and st["n_joins"] <= 1):
-                tags.add(TAG_RANGE)
-            if not tags:
-                tags.add(TAG_PASS)
+        if st["n_union_branches"] >= 2:
+            tags.add(TAG_UNION)
+        if st["has_group_by"]:
+            tags.add(TAG_AGG)
+            st["agg_form"] = AGG_FORM_STEP
+        elif st["cte_has_agg"]:
+            tags.add(TAG_AGG)
+            st["agg_form"] = AGG_FORM_CTE
+        elif st["subq_has_agg"]:
+            tags.add(TAG_AGG)
+            st["agg_form"] = AGG_FORM_SUBQUERY
+        if st["dedupe"] and TAG_AGG not in tags:
+            tags.add(TAG_DEDUP)
+        if st["n_joins"] >= 1 and TAG_UNION not in tags:
+            tags.add(TAG_ENRICH)
+        if st["range_param_in_where"] and TAG_AGG not in tags and TAG_UNION not in tags and st["n_joins"] <= 1:
+            tags.add(TAG_RANGE)
+        if not tags:
+            tags.add(TAG_PASS)
         st["transform_tags"] = [t for t in TRANSFORM_TAGS if t in tags]
         st["purity"] = len(st["transform_tags"])
 
 
-def _tag_roles(steps: list[dict]) -> None:
-    for i, st in enumerate(steps):
+def _tag_roles(steps: list[dict], sel: list) -> None:
+    for i in sel:
+        st = steps[i]
         cons = st["consumers"]
         roles = []
-        if (len(cons) == 1 and st["transform_tags"] != [TAG_VIEW]
+        if (len(cons) == 1
                 and (steps[cons[0]]["n_union_branches"] >= 2 or len(steps[cons[0]]["reads_sibling"]) >= 2)):
             roles.append(ROLE_ALIGN)
         if len(st["reads_sibling"]) >= 2:
             roles.append(ROLE_ASSEMBLE)
-        if st["transform_tags"] != [TAG_VIEW]:
-            roles.append(ROLE_INTERMEDIATE if cons else ROLE_FINAL)
+        roles.append(ROLE_INTERMEDIATE if cons else ROLE_FINAL)
         st["role_tags"] = roles
 
 
@@ -371,10 +472,10 @@ _SKELETON_CODE = {TAG_PASS: "透", TAG_RANGE: "范", TAG_ENRICH: "补", TAG_AGG:
                   TAG_DEDUP: "去", TAG_UNION: "并", TAG_VIEW: "视", TAG_EXCHANGE: "换"}
 
 
-def _skeleton(steps: list[dict]) -> str:
-    """纵向骨架签名：按执行序排的变换标签，连续同名折叠成「名×n」。"""
+def _skeleton(real: list[dict]) -> str:
+    """纵向骨架签名：按执行序排的加工规则变换标签，连续同名折叠成「名×n」。"""
     labels = []
-    for st in steps:
+    for st in real:
         if st["unclassified"]:
             labels.append("？")
         elif st["purity"] >= 2:
@@ -390,33 +491,57 @@ def _skeleton(steps: list[dict]) -> str:
     return "·".join(f"{lb}×{n}" if n > 1 else lb for lb, n in out)
 
 
-def _protections(groups: dict, has_delete_before_write: bool) -> list:
-    """多规则共写的重跑保护：清空/合并/分区/自引用去重/先删后写依赖。"""
-    prot = {"先删后写依赖"} if has_delete_before_write else set()
-    for writers in groups.values():
-        fams = [w["write_family"] for w in writers]
+def _group_writers(table: str, writers: list, deletes: list) -> dict:
+    """一个共写组（多条加工规则写同一目标）的形态：写入方式组合、来源关系、是否配删数规则。"""
+    writers = sorted(writers, key=lambda w: (w["exec_sequence"], w["rule_code"]))
+    fams = [w["write_family"] for w in writers]
+    sets = [set(w["source_tables"]) for w in writers]
+    if any(not s for s in sets):
+        relation = REL_UNKNOWN
+    elif all(not (sets[a] & sets[b]) for a in range(len(sets)) for b in range(a + 1, len(sets))):
+        relation = REL_DISJOINT
+    else:
+        relation = REL_OVERLAP
+    first_seq = writers[0]["exec_sequence"]
+    return {
+        "n_writers": len(writers),
+        "combo": _compress_families(fams),
+        "families": fams,
+        "source_relation": relation,
+        "self_ref": any(w["self_reference"] for w in writers),
+        "has_delete_rule": any(_norm_table(d["target_table_full"]) == table and d["exec_sequence"] <= first_seq
+                               for d in deletes),
+    }
+
+
+def _protections(groups: list, has_delete_before_write: bool) -> list:
+    """多条加工规则共写的重跑保护：清空/独立删数规则/先删后写依赖/合并/分区/自引用去重。"""
+    prot = {PROT_DELETE_BEFORE_WRITE} if has_delete_before_write else set()
+    for g in groups:
+        fams = g["families"]
         if all(f == "合并写" for f in fams):
-            prot.add("全合并写")
+            prot.add(PROT_ALL_MERGE)
         if all(f == "分区覆写" for f in fams):
-            prot.add("分区各写")
-        if any(w["self_reference"] for w in writers):
-            prot.add("自引用去重")
-        first = min(writers, key=lambda w: (w["exec_sequence"], w["rule_code"]))
-        if first["write_family"] in ("清空重写", "先删后写"):
-            prot.add("首写清空")
-    return sorted(prot)
+            prot.add(PROT_ALL_PARTITION)
+        if g["self_ref"]:
+            prot.add(PROT_SELF_REF)
+        if fams[0] in ("清空重写", "先删后写"):
+            prot.add(PROT_FIRST_TRUNCATE)
+        if g["has_delete_rule"]:
+            prot.add(PROT_DELETE_RULE)
+    return [p for p in PROTECTIONS if p in prot]
 
 
 def _sort_steps(steps: list[dict]) -> list[dict]:
     return sorted(steps, key=lambda s: (s["exec_sequence"], s["rule_code"], s["step_id"]))
 
 
-# ── 逐资产 ─────────────────────────────────────────────────────────────────────
-
 def _layer_of(target_table: str) -> str:
     prefix = _short_table(target_table).split("_", 1)[0]
     return prefix if prefix in LAYER_WHITELIST else (LAYER_OTHER if prefix else LAYER_UNKNOWN)
 
+
+# ── 逐资产 ─────────────────────────────────────────────────────────────────────
 
 def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
     meta = draft.get("meta") or {}
@@ -435,10 +560,13 @@ def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
             continue
         st, sm = _step_features(t, flows.get(t.get("step_id")) or flows.get(t.get("rule_code")) or {})
         # 核心键缺失=无法归类，进残差；引用表清单等外围键缺失只计入缺键
-        st["unclassified"] = any(sm.counts[p] for p in CORE_PATHS)
+        st["unclassified"] = (st["rule_kind"] == RULE_KIND_SELECT and not st["is_view_step"]
+                              and any(sm.counts[p] for p in CORE_PATHS))
         local.merge(sm)
         steps.append(st)
     steps = _sort_steps(steps)
+    sel = [i for i, st in enumerate(steps) if st["rule_kind"] == RULE_KIND_SELECT and not st["is_view_step"]]
+    sel_set = set(sel)
 
     cols: Counter = Counter()
     for fld in local.list(field_map, "fields", "field_mappings.fields"):
@@ -449,36 +577,47 @@ def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
     self_ref_steps = {_s(sr.get("step")) for sr in local.list(topo, "self_references", "topology.self_references")
                       if isinstance(sr, dict)}
 
-    # 兄弟步骤读写关系：读到自己写的目标=自引用；读到别的步骤写的表=读兄弟
+    # 加工规则之间的读写关系：读到自己写的目标=自引用；读到别的规则写的表=读兄弟
     writers: dict = defaultdict(list)
-    for i, st in enumerate(steps):
-        writers[_norm_table(st["target_table_full"])].append(i)
+    for i in sel:
+        writers[_norm_table(steps[i]["target_table_full"])].append(i)
     all_reads: set = set()
     for i, st in enumerate(steps):
         own = _norm_table(st["target_table_full"])
-        sibs = set()
+        sibs, srcs = set(), set()
         self_ref = st["step_id"] in self_ref_steps
         for n in st.pop("_read_tables"):
             all_reads.add(n)
             if n == own:
                 self_ref = True
                 continue
-            sibs.update(j for j in writers.get(n, []) if j != i)
+            srcs.add(n)
+            if i in sel_set:
+                sibs.update(j for j in writers.get(n, []) if j != i)
         st["reads_sibling"] = sorted(sibs)
+        st["source_tables"] = sorted(srcs)
         st["self_reference"] = self_ref
         st["n_output_cols"] = cols.get(st["rule_code"], 0)
         st["parse_error"] = st["rule_code"] in parse_err
     consumers: dict = defaultdict(list)
-    for i, st in enumerate(steps):
-        for j in st["reads_sibling"]:
+    for i in sel:
+        for j in steps[i]["reads_sibling"]:
             consumers[j].append(i)
     for i, st in enumerate(steps):
-        st["consumers"] = sorted(consumers.get(i, []))
-    _tag_steps(steps)
-    _tag_roles(steps)
+        st["consumers"] = sorted(consumers.get(i, [])) if i in sel_set else []
+        if i not in sel_set:
+            st.update(transform_tags=[], purity=0, role_tags=[])
+    _tag_steps(steps, sel)
+    _tag_roles(steps, sel)
 
-    real = [st for st in steps if not st["is_view_step"]]
-    targets = sorted({_norm_table(st["target_table_full"]) for st in real if st["target_table_full"]})
+    real = [steps[i] for i in sel]
+    deletes = [st for st in steps if st["rule_kind"] == RULE_KIND_DELETE]
+    kinds: Counter = Counter()
+    for i, st in enumerate(steps):
+        if i not in sel_set:
+            kinds[VIEW_LABEL if st["is_view_step"] else st["rule_type_label"]] += 1
+    finals = [st for st in real if ROLE_FINAL in st["role_tags"]]
+    targets = sorted({_norm_table(st["target_table_full"]) for st in finals if st["target_table_full"]})
     strategy = _s(local.dict(meta, "load_strategy", "meta.load_strategy").get("strategy"))
     months = sorted({m for st in steps for m in st.pop("_comment_months")})
 
@@ -486,7 +625,8 @@ def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
     for st in real:
         if st["target_table_full"]:
             groups[_norm_table(st["target_table_full"])].append(st)
-    multi_groups = {k: v for k, v in groups.items() if len(v) > 1}
+    multi_write = [_group_writers(k, v, deletes) for k, v in groups.items() if len(v) > 1]
+    asset_tables = set(groups)
     has_dbw = any(_s(d.get("type")) == "delete_before_write"
                   for d in local.list(topo, "data_dependencies", "topology.data_dependencies")
                   if isinstance(d, dict))
@@ -494,7 +634,7 @@ def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
     record = {
         "asset": asset,
         "n_rules": len(real),
-        "n_view_steps": len(steps) - len(real),
+        "rule_kinds": dict(kinds.most_common()),
         "n_final_targets": len(targets),
         "layer": _layer_of(targets[0]) if targets else LAYER_UNKNOWN,
         "strategy": STRATEGY_LABEL.get(strategy, STRATEGY_UNKNOWN),
@@ -502,10 +642,13 @@ def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
                             if isinstance(p, dict) and _s(p.get("label"))}),
         "complexity": {k: v for k, v in local.dict(quality, "complexity_metrics", "quality.complexity_metrics").items()
                        if isinstance(v, (int, float)) and not isinstance(v, bool)},
-        "n_multi_write_tables": len(multi_groups),
+        "n_multi_write_tables": len(multi_write),
+        "multi_write": multi_write,
+        "source_disjoint_write": any(g["source_relation"] == REL_DISJOINT for g in multi_write),
+        "n_delete_rules": len(deletes),
         "n_align_steps": sum(1 for st in real if ROLE_ALIGN in st["role_tags"]),
         "has_union_step": any(st["n_union_branches"] >= 2 for st in real),
-        "protections": _protections(multi_groups, has_dbw),
+        "protections": _protections(multi_write, has_dbw),
         "bucketed": any(st["bucket_predicates"] > 0 for st in real),
         "partitioned": strategy == "partition" or any(st["write_family"] == "分区覆写" for st in real),
         "n_self_refs": sum(1 for st in real if st["self_reference"]),
@@ -514,7 +657,7 @@ def extract_asset(draft: dict, asset: str, miss: Miss) -> dict:
         "comment_month_min": months[0] if months else None,
         "comment_month_max": months[-1] if months else None,
         "skeleton": _skeleton(real),
-        "n_source_tables": len(all_reads - set(targets)),
+        "n_source_tables": len(all_reads - asset_tables),
         "steps": steps,
     }
     miss.merge(local)
