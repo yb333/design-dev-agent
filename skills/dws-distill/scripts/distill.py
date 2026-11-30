@@ -321,7 +321,10 @@ def cmd_ask() -> int:
         if choice == "1":
             return _ask_read()
         if choice == "2":
-            return RD.cmd_summarize(["--out", str(_ask_out_dir())])
+            out = _ask_out_dir()
+            other = _ask("第二遍阅读的输出目录（同批资产读了两遍时填，用来比对；回车=跳过）")
+            code = RD.cmd_digest(["--out", str(out)] + (["--compare", other] if other else []))
+            return max(code, RD.cmd_summarize(["--out", str(out)]))
         if choice == "3":
             return RD.cmd_status(["--out", str(_ask_out_dir())])
         raise RD.ParamError(f"没有选项 {choice}")

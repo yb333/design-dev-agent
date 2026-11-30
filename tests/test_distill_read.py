@@ -450,8 +450,14 @@ class TestPilot:
         assert rc.returncode == 0 and "启动器 " + sys.executable in rc.stdout, rc.stdout
         rc = h.run("--ask", input=f"3\n{h.out}\n")
         assert rc.returncode == 0 and "已完成 1" in rc.stdout
-        rc = h.run("--ask", input=f"2\n{h.out}\n")
-        assert rc.returncode == 0 and "小结" in rc.stdout
+        # 小结=总表+AI 小结一次出齐；填了第二遍目录就带比对
+        rc = h.run("--ask", input=f"2\n{h.out}\n\n")
+        assert rc.returncode == 0 and "资产卡试点总表" in rc.stdout and "场景词候选：占位" in rc.stdout, rc.stdout + rc.stderr
+        assert (h.out / "digest.md").is_file() and (h.out / "summary.md").is_file()
+        second = h.tmp / "second"
+        assert h.read(out=second).returncode == 0
+        rc = h.run("--ask", input=f"2\n{h.out}\n{second}\n")
+        assert rc.returncode == 0 and "拆的深度一致 1/1" in rc.stdout, rc.stdout + rc.stderr
         assert h.run("--ask", input="9\n").returncode == 2
         rc = h.run("--ask", input="")
         assert rc.returncode == 2 and "读不到键盘输入" in rc.stderr
