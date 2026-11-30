@@ -20,6 +20,7 @@ _SCRIPT_DIRS = [
     REPO / "skills" / "dws-design" / "scripts",
     REPO / "skills" / "dws-coding" / "scripts",
     REPO / "skills" / "design-dev-shared" / "scripts",
+    REPO / "skills" / "dws-distill" / "scripts",
 ]
 
 _MD_FILES = sorted(
@@ -31,12 +32,13 @@ _MD_FILES = sorted(
 
 
 def _script_flags() -> dict:
-    """{脚本名: argparse 定义的 --flag 集合}（从 add_argument 源码静态提取）。"""
+    """{脚本名: argparse 定义的 --flag 集合}（从 add_argument 源码静态提取；手工分派的顶级参数认 argv[0] == "--x" 形态）。"""
     flags = {}
     for d in _SCRIPT_DIRS:
         for py in d.glob("*.py"):
             src = py.read_text(encoding="utf-8")
             found = set(re.findall(r'add_argument\(\s*"(--[a-z][\w-]*)"', src))
+            found |= set(re.findall(r'argv\[0\] == "(--[a-z][\w-]*)"', src))
             if found:
                 flags[py.stem] = found
     return flags
@@ -63,6 +65,9 @@ def test_runtime_doc_flags_match_argparse():
     for md in _MD_FILES:
         for line_no, cmd in _md_commands(md):
             stems = [s for s in flags_by_script if f"{s}.py" in cmd]
+            if "distill" in stems:
+                # distill.py 是分发入口，子命令的参数定义在 distill_*.py 里——并进来对账
+                stems += [s for s in flags_by_script if s.startswith("distill_")]
             if not stems:
                 continue
             used = set(re.findall(r"(?<![\w-])(--[a-z][\w-]*)", cmd))

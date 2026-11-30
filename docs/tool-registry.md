@@ -128,13 +128,19 @@
 
 ## ⑥ 维护者离线分析（非管线工具：维护者手工跑，不在 new-pipe/opt-pipe 流程内；住 skills/dws-distill/scripts）
 
-> 方法与约束见 `docs/distill-design.md`。输入=逆向引擎的知识草案（非正式契约产物，消费键见该 skill 的 SKILL.md §4）；缺键计入卡片的缺键位置，不静默当 0。
+> 方法与约束见 `docs/distill-design.md`。两步走：**出卡**（脚本调度无界面 run，让 AI 逐资产写资产卡）→ **归纳**（试点：总表/遮名卡片/AI 小结）。脚本管数，AI 管意思。输入=逆向引擎的知识草案（非正式契约产物，消费键见该 skill 的 SKILL.md §6）；缺键不中断。**前置=逆向 skill 已解析出知识草案**。人手工入口：双击 `skills/dws-distill/distill.bat`（`--ask` 菜单）；`/distill` 薄壳留给会话内调用。
 
 | 工具 | 干啥 | 何时跑 | 输入 → 输出 | 出网 |
 |------|------|--------|------------|------|
-| `distill.py` | 入口：`census` 批量提取并出卡片（简写：只给根目录）/ `show` 内网看单条规则的原文与归类。退出码 0 完成 / 2 参数或目录错误、零可用草稿（没跑逆向、或指到了制品包目录，都会在这一步提示先跑逆向）/ 1 卡片泄漏扫描未过。人手工入口 `/distill`（`commands/distill.md` 薄壳：不指定 agent，当前会话加载 skill 执行，参数原样透传） | 蒸馏存量设计时（内网）；**前置=逆向 skill 已解析出知识草案** | `--root`（逆向产出根目录，每个资产的直接子目录含 knowledge_draft.json）+ `--out`（缺省=同级 `<根目录名>_distill`） → card.md、profile.json、_internal/ | card.md、profile.json 可出网；_internal/ 仅内网 |
-| `distill_features.py` | 发现与校验草稿、逐步骤/逐资产特征、种子词典 v0、归类（变换标签与纯度/角色/纵向骨架/横向切法/共写组的写入方式组合、来源关系、重跑保护）；**按平台规则类型区分：只有取数类规则算加工规则，删数/分区交换等动作规则不计入不归类**；纯标准库不解析 SQL | 被 distill.py import | 知识草案 dict → 资产记录（含步骤特征） | — |
-| `distill_report.py` | 按问题组织：假设对表（11 个问题，每行给数）+ 规律分级（10 条，一致率 A–D 档）+ 分半检验；卡片三节（样本/假设对表/规律分级），分布与骨架明细留 profile.json；标识符泄漏扫描（白名单以外的英文词、模板字面量以外的中文串即判泄漏） | 被 distill.py import | 资产记录 → profile dict / card.md | — |
+| `distill.py` | 入口与 `--ask` 菜单（出资产卡 / 出试点小结 / 看进度，问输入输出目录）。子命令：`read`（出卡，转 distill_read）/ `status` / `digest` / `mask` / `summarize` / `peek`（查询工具）/ `check`（校验一张卡）/ `card`（渲染一张卡）/ `census`（脚本统计版概况，简写=只给根目录）/ `show`（内网看单条规则的原文与归类）。退出码 0 完成 / 2 参数或目录错 / 1 有失败或出网检查未过 / 130 被中断 | 蒸馏存量设计时（内网） | `read --root`（逆向产出根目录，每个资产的直接子目录含 knowledge_draft.json）`--out`（缺省=同级 `<根目录名>_cards`）→ cards/、progress.*、review.md、_internal/ | digest.md、summary.md、_internal/masked_cards.md 可出网（后两者人眼过中文业务词）；其余仅内网 |
+| `distill_read.py` | 出卡调度：每资产一个无界面 run 进程（评测同款 `run --command distill-read --title …`，启动器 `--runner` > 环境变量 DISTILL_RUNNER > nga > opencode），波次并发 `--jobs`、每完成一个刷新进度行（含预计剩余）、进度落 progress.txt、续跑（卡在且校验过=完成）、校验不过带原因重试、超时杀进程树、心跳锁防双开、`--list` 清单 / `--shard` 切分 / `--limit` 试跑 / `--retry-failed`；坏草稿不起进程；输出含 permission/denied 时提示无界面权限。另含：任务书生成（阅读员全部指令，含绝对路径与上次失败原因）、跨资产索引（每张表被哪些资产读写，缓存于 _internal/table_index.json）、`digest`（每卡一行、资产代号、两遍比对）、`mask`（遮名导出）、`summarize`（遮名卡片交一次 run 写小结，查英文标识符） | `distill.py read/status/digest/mask/summarize` | 逆向产出 + 输出目录 → cards/<资产>.json、progress.json/txt、review.md、digest.md、summary.md、_internal/（session/tasks/logs/table_index/timings/masked_cards/digest_map） | 同上 |
+| `distill_peek.py` | 查询工具：`overview`（规则按执行序·规则之间读写·跨资产事实·参数·注释日期·规模）/ `rule`（源表与关联·过滤分组·原文，`--part ctes\|main` 把 WITH 子句与主查询分开，`--lines` 分段，超长不静默截断）/ `fields`（类型·加工方式·中文名·制品里写的加工逻辑，`--find` 检索）/ `comments` / `guide` / `template`（读法与卡片模板经脚本取，不依赖 skill 目录读权限） | 阅读员每资产多次；维护者单查 | 资产模型 → 纯文本视图 | —（含名称，仅内网） |
+| `distill_card.py` | 资产卡：`check_card` 结构校验（必填字段、每条加工规则进步骤表、理由带规则号、拆的深度闭集且与规则数/公用表表达式数不矛盾、占位符没替换）、`render`、`mask_text`（英文标识符→名1名2…，SQL 关键字与规则号保留）、`ascii_leaks`、`stub_card`（占位卡，仅冒烟与测试） | 被 distill_read.py / distill.py import | 卡 JSON × 资产模型 → 问题清单 / 文本 | — |
+| `distill_model.py` | 资产模型：把知识草案整理成阅读员要看的事实（规则序列·调度并行·规则之间·依赖·场景·引擎概述·参数·字段中文名·注释）。拆的深度闭集（table/cte/none）定义于此 | 被 peek/card/read import | 知识草案 dict → 资产模型 dict | — |
+| `distill_features.py` | 发现与校验草稿、逐步骤/逐资产特征、种子词典 v0、归类（变换标签与纯度/角色/纵向骨架/横向切法/共写组的写入方式组合、来源关系、重跑保护）；**按平台规则类型区分：只有取数类规则算加工规则**；纯标准库不解析 SQL。模型层与脚本统计版共用 | 被 model/report/distill.py import | 知识草案 dict → 资产记录 | — |
+| `distill_report.py` | 脚本统计版（census）：假设对表（11 个问题）+ 规律分级（10 条，一致率 A–D 档）+ 分半检验；卡片三节；标识符泄漏扫描 | 被 distill.py import（census） | 资产记录 → profile dict / card.md | card.md、profile.json 可出网 |
+
+非脚本入口（随 skill 同步）：`skills/dws-distill/distill.bat`（双击菜单）、`commands/distill-read.md`（阅读员，由 `read` 经无界面 run 调起，非交互、不设专门 agent）、`commands/distill-summarize.md`（小结员，同）、`skills/dws-distill/references/reader-guide.md`（阅读员读法，试点期主要调的提示词）、`skills/dws-distill/assets/asset-card-template.json`（卡片结构唯一源）。
 
 ---
 

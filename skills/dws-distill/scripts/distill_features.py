@@ -203,6 +203,16 @@ def load_draft(path: Path) -> tuple[dict | None, str]:
     return doc, ""
 
 
+def no_draft_hint(root: Path) -> str:
+    """没找到知识草案时说清下一步：指到制品包目录和没跑逆向是两种不同的错。"""
+    xlsx_here = any(p.is_file() and p.suffix.lower() == ".xlsx" for p in root.iterdir())
+    xlsx_below = any(p.is_file() and p.suffix.lower() == ".xlsx"
+                     for child in root.iterdir() if child.is_dir() for p in child.iterdir())
+    if xlsx_here or xlsx_below:
+        return "这个目录里放的是制品包，不是逆向产出——先用逆向 skill 解析出知识草案，再把它的产出根目录传进来"
+    return "先用逆向 skill 把存量解析成知识草案（每个资产一个文件夹，里面有 knowledge_draft.json），再把产出根目录传进来"
+
+
 # ── 小工具 ─────────────────────────────────────────────────────────────────────
 
 def _s(v: Any) -> str:
@@ -260,7 +270,8 @@ def _write_family(rule_type: Any, rule_kind: str, delete_mode: Any, write_mode: 
 
 def _param_class(name: str) -> str:
     n = name.upper()
-    if any(k in n for k in _TIME_KW):
+    # 时间类：名字含日期类词，或按下划线分出来的词段里有 DT（dt 单独成段才算，防 WIDTH 误判）
+    if any(k in n for k in _TIME_KW) or "DT" in set(re.split(r"[^A-Z0-9]+", n)):
         return PARAM_TIME
     if "CYCLE" in n or "BATCH" in n:
         return PARAM_CYCLE
