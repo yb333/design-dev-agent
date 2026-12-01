@@ -26,7 +26,7 @@ DATA = dict(
     price_day=None,           # 人天单价（元）；None = 页面只给公式不给金额
     workdays_year=250,        # 人年折算用的工作日
     # —— 小组与活动记录 ——
-    team_name='数据资产设计开发效率改进小组',
+    circle='疾风圈',             # 圈名（QCC 圈子按「XX 圈」命名；取「疾风知劲草」：速度提上去、质量立得住）
     topic='缩短数据资产设计开发交付周期',
     activity='2026.07 – 2026.11', sessions='活动 20 次 · 出勤率 95%',
     # —— 改进前基线（小组回顾统计口径）——
@@ -342,7 +342,7 @@ def page_team(pid):
     o = [svg_open(pid)]
     # ── 左上：小组概况 ──
     o.append(panel(pid, 0, 0, 520, 420, '小组概况'))
-    rows = [('小组名称', DATA['team_name']), ('成立时间', '2026 年 7 月'),
+    rows = [('圈名', DATA['circle']), ('成立时间', '2026 年 7 月'),
             ('课题类型', '问题解决类 · 自定目标'), ('课题名称', DATA['topic']),
             ('活动时间', DATA['activity']), ('小组人数', '5 人（技术 3、业务 2）'),
             ('活动记录', DATA['sessions'])]
@@ -351,7 +351,7 @@ def page_team(pid):
         o.append(T(22, y, k, 19, SUB)); o.append(T(150, y, v, 21, TEXT, weight=600))
         o.append(L(22, y + 21, 498, y + 21, LINE, 1)); y += 44
     # ── 右上：成员分工 ──
-    o.append(panel(pid, 544, 0, 1196, 420, '成员分工：三位技术各领一条主线，两位业务分别管把关与固化'))
+    o.append(panel(pid, 544, 0, 1196, 420, '成员分工'))
     rws = [['组长', '技术', '课题统筹、方案设计、智能体编排与核心开发', '选题、制定对策、实施'],
            ['组员 A', '技术', '流程梳理与现状数据收集、制品生成与校验工具开发、效果统计', '现状调查、实施、效果确认'],
            ['组员 B', '技术', '设计规范梳理、根因验证、测试与自动校验建设', '根因分析、要因确认、实施'],
@@ -396,7 +396,7 @@ def page_team(pid):
 def page_topic(pid):
     o = [svg_open(pid)]
     # ── 左上：课题选择 ──
-    o.append(panel(pid, 0, 0, 760, 430, '课题选择：六项候选按有意义、可管理打分（每项 5 分）'))
+    o.append(panel(pid, 0, 0, 760, 430, '课题选择（每项 5 分）'))
     widths = [214] + [70] * 6 + [86]
     hdr = ['候选课题', '迫切性', '影响面', '效果', '可控性', '可完成', '可量化', '合计']
     cands = [('交付周期长', [5, 5, 5, 4, 4, 5], True), ('评审与 UT 返工多', [4, 4, 4, 4, 4, 4], False),
@@ -428,7 +428,7 @@ def page_topic(pid):
         ry += 104
     # ── 右：现状调查 ──
     o.append(panel(pid, 784, 0, 956, 850,
-                   f'现状调查：单资产平均 {fmt(BEFORE_TOTAL)} 个工作日，各环节耗时与占比'))
+                   '现状调查：各环节耗时与占比'))
     # 流程条
     bx0, bw, gap, by, bh = 804, 130, 27, 116, 72
     names = ['需求理解\n与设计', '开发\n编码', '评审与\n设计返工', 'UT\n与返工', '制品与文档\n手工整理', '环境与\n等待']
@@ -493,7 +493,7 @@ def page_topic(pid):
 
 def page_pareto(pid):
     o = [svg_open(pid)]
-    o.append(panel(pid, 0, 0, 900, 850, f'返工问题排列图：{DATA["sample_n"]} 个资产共打回 {BACK_TOTAL} 次'))
+    o.append(panel(pid, 0, 0, 900, 850, '返工问题排列图'))
     px0, px1, base, ph = 96, 860, 540, 390
     ymax = 30
     for v in (0, 10, 20, 30):
@@ -547,7 +547,7 @@ def page_pareto(pid):
         o.append(T(kx + 156 + tw(a_, 64) + 10, 178, unit, 22, TEXT))
         o.append(T(kx, 234, sub, 24, BLUE, weight=700))
     # ── 右下：目标测算 ──
-    o.append(panel(pid, 924, 296, 816, 554, '目标测算：由症结占比反推'))
+    o.append(panel(pid, 924, 296, 816, 554, '目标测算'))
     rws = [[st[0], fmt(st[2]), st[6], fmt(st[3])] for st in STAGES]
     rws.append(['合计', fmt(BEFORE_TOTAL), '—', fmt(TARGET_TOTAL)])
     cols = [[TEXT] * 3 + [BLUE]] * 6 + [[NAVY, NAVY, SUB, BLUE]]
@@ -601,7 +601,7 @@ def page_cause(pid):
             o.append(factor_card(pid, gx + 14, gy0 + 52 + k_ * (ch + 14), 270, ch, num, txt, cause))
     o.append(T(330, 836, '蓝框 = 要因（4 条）      灰框 = 非要因（4 条）', 17, SUB, anchor='middle'))
     # ── 右：要因确认表 ──
-    o.append(panel(pid, 684, 0, 1056, 850, '要因确认：八条末端因素逐条用数据验证'))
+    o.append(panel(pid, 684, 0, 1056, 850, '要因确认'))
     rows = [
         ['设计期不核实数据事实，关联键、类型、值域只凭文档判断', '返工原因分类',
          '关联、类型、值域类打回 46 次，占 51%；其中 45 次到评审或 UT 才发现', '要因'],
@@ -646,7 +646,7 @@ ACTIONS = [  # 要因 / 对策 / 目标 / 措施 / 负责人 / 时间 / 地点
 
 def page_actions(pid):
     o = [svg_open(pid)]
-    o.append(panel(pid, 0, 0, 1740, 850, '5W1H 对策表：一条要因一条对策'))
+    o.append(panel(pid, 0, 0, 1740, 850, '5W1H 对策表'))
     rws = [[str(i + 1), a[0], a[1], a[2], a[3], a[4], a[5], a[6]] for i, a in enumerate(ACTIONS)]
     cols = [[SUB, NAVY, BLUE, TEXT, TEXT, NAVY, TEXT, SUB]] * 4
     wts = [[700, 600, 700, None, None, 600, None, None]] * 4
@@ -848,7 +848,7 @@ def page_effect(pid):
     o.append(T(22, ty + 134, f'降 {pct(DROP, 1)}，约 {RATIO:.1f} 倍', 24, BLUE, weight=700))
     o.append(T(988, ty + 134, '口径：需求输入到 UT 通过，改进前后同一口径', 16, FAINT, anchor='end'))
     # ── 右上：总目标 ──
-    o.append(panel(pid, 1034, 0, 706, 250, '总目标达成'))
+    o.append(panel(pid, 1034, 0, 706, 250, '总目标'))
     o.append(T(1058, 106, '交付周期', 19, SUB))
     o.append(T(1716, 106, f'打回 {fmt(BACK_PER)} → {fmt(AFTER_BACK)} 次/资产', 19, SUB, anchor='end'))
     bx = 1058
@@ -1035,37 +1035,27 @@ def k(s):
     return f'<span class="tkey">{s}</span>'
 
 
-PAGES = [  # label, eyebrow, 标题 HTML, 页面函数
-    ('团队组建', '1.1 · 团队组建 / TEAM',
-     f'五人小组、技术与业务混编，短板在{k("AI 应用与质量工具")}', page_team),
-    ('选题与现状', '2.1 · 选择课题与现状调查 / TOPIC & BASELINE',
-     f'六项候选中选定交付周期：平均 {k(fmt(BEFORE_TOTAL) + " 个工作日")}，近半耗在返工', page_topic),
-    ('排列图与目标', '2.1 · 现状调查与目标设定 / PARETO & TARGET',
-     f'返工 {k(pct(TOP4) + " 集中在四类")}，目标定为周期 {fmt(TARGET_TOTAL)} 个工作日以内', page_pareto),
-    ('因果图与要因确认', '2.2 · 根因分析 / CAUSE ANALYSIS',
-     f'八条末端因素逐条验证，{k("四条确认为要因")}', page_cause),
-    ('对策表', '2.3 · 拟定对策 / 5W1H',
-     f'一条要因一条对策，按 5W1H {k("落到人、时间和目标")}', page_actions),
-    ('实施一', '2.4 · 对策实施（一）/ IMPLEMENTATION',
-     f'检查前移、一处生成：问题拦在编码前后，{k("不一致归零")}', page_impl1),
-    ('实施二', '2.4 · 对策实施（二）/ IMPLEMENTATION',
-     f'AI 按剧本产出、脚本校验，{k("人守两道关口")}', page_impl2),
-    ('效果确认', '2.4 · 效果确认 / RESULTS',
-     f'周期 {fmt(BEFORE_TOTAL)} → {k(fmt(AFTER_TOTAL) + " 个工作日")}，降 {pct(DROP, 1)}，目标全部达成', page_effect),
-    ('效益', '2.4 · 效益 / BENEFITS',
-     f'按年交付 {DATA["assets_year"]} 个资产测算，年节省约 {k(f"{YEAR_SAVED:.0f} 人天")}', page_benefit),
-    ('标准化', '2.5 · 成果标准化 / STANDARDIZATION',
-     f'成果固化为{k("手册、规范、工具和守护机制")}', page_standard),
-    ('总结与下一步', '2.5 / 3 · 总结与下一步打算 / SUMMARY & NEXT',
-     f'沉淀方法、机制和队伍，下一步{k("从做得快转向做得对")}', page_summary),
+E2 = '二 · 改进过程 ｜ 步骤 4 对策实施和效果确认'
+E5 = '二 · 改进过程 ｜ 步骤 5 成果标准化和总结'
+PAGES = [  # label, eyebrow（块与步骤）, 标题（章节名）, 页面函数
+    ('团队组建', '一 · 团队组建', '团队概况', page_team),
+    ('选题与现状', '二 · 改进过程 ｜ 步骤 1 选择课题和把握现状', '选择课题与现状调查', page_topic),
+    ('排列图与目标', '二 · 改进过程 ｜ 步骤 1 选择课题和把握现状', '现状调查与目标设定', page_pareto),
+    ('因果图与要因确认', '二 · 改进过程 ｜ 步骤 2 根因分析', '根因分析', page_cause),
+    ('对策表', '二 · 改进过程 ｜ 步骤 3 拟定对策', '拟定对策', page_actions),
+    ('实施一', E2, '对策实施（一）', page_impl1),
+    ('实施二', E2, '对策实施（二）', page_impl2),
+    ('效果确认', E2, '效果确认', page_effect),
+    ('效益', E2, '效益', page_benefit),
+    ('标准化', E5, '成果标准化', page_standard),
+    ('总结与下一步', E5 + ' ｜ 三 · 下一步打算', '总结与下一步打算', page_summary),
 ]
 TOTAL = len(PAGES) + 3      # 封面 + 目录 + 内容页 + 结束页
 
-TOC = [
-    ('团队组建', '团队组建：五人小组怎么搭、短板在哪', '小组概况、成员分工、活动计划与能力评估 · P03'),
-    ('选题与现状', '改进过程：问题在哪、为什么、怎么改、改成了没有',
-     '选择课题与现状调查 · 根因与对策 · 实施与效果 · 标准化与总结 · P04–12'),
-    ('总结与下一步', '下一步打算：从做得快到做得对', '推广、新课题与固化 · P13'),
+TOC = [  # 跳转目标页 label, 章节名, 说明与页码
+    ('团队组建', '团队组建', '团队概况 · P03'),
+    ('选题与现状', '改进过程', '五个步骤见下方 · P04–13'),
+    ('总结与下一步', '下一步打算', 'P13'),
 ]
 
 
@@ -1075,7 +1065,7 @@ def section(num, label, eyebrow, title_html, fn, bg):
     svg = fn(pid)
     return (f'<section class="slide" data-label="{esc(label)}" style="background:{bg};">\n'
             f'  <div class="eyebrow">{esc(eyebrow)}</div>\n'
-            f'  <h3 class="page-title" style="margin:0 0 14px;color:var(--ys-navy);">{title_html}</h3>\n'
+            f'  <h3 class="page-title" style="margin:0 0 14px;color:var(--ys-navy);">{esc(title_html)}</h3>\n'
             f'  <div class="svg-stage">{svg}</div>\n'
             f'  <div class="brand-corner"><i></i><i></i></div>\n'
             f'  <div class="qc-pagenum">{num:02d} / {TOTAL:02d}</div>\n'
@@ -1096,15 +1086,17 @@ STYLE = '''/* @QC 云山主题 token 与基础类——脚手架 head 未带，�
 .toc-steps { position:absolute; left:480px; right:90px; bottom:76px; height:170px; }
 .toc-steps svg { width:100%; height:100%; }'''
 
-HEADER = (f'<!-- QC 小组成果 deck（deck-studio，{TOTAL} 页）：团队组建 → 改进过程（选题与现状 / 根因与对策 / 实施与效果 / '
+HEADER = (f'<!-- QCC 圈子成果 deck：{DATA["circle"]} · {DATA["topic"]}（deck-studio，{TOTAL} 页）：团队组建 → 改进过程（选题与现状 / 根因与对策 / 实施与效果 / '
           '标准化与总结）→ 下一步打算。\n'
           '     内容页由 qc-improvement_deck-studio.gen.py 生成（标记块 @QC:*），数字单点在该脚本顶部 DATA；\n'
           '     封面/结束页/播放器壳为脚手架固定件，引擎块由 sync-engine 写入。汇报场景，动画克制。 -->')
 
-COVER = (f'<div class="cover-title">{DATA["topic"]}</div>\n'
+COVER = (f'<div class="cover-title">{DATA["circle"]}</div>\n'
          '    <div class="cover-underline"></div>\n'
-         '    <div class="cover-date">日期：2026.11</div>\n'
-         f'    <div class="cover-date" style="top:757px">作者：院博 · {DATA["team_name"]}</div>')
+         f'    <div class="cover-date" style="top:690px;font-size:34px;font-weight:700;'
+         f'letter-spacing:.03em">课题：{DATA["topic"]}</div>\n'
+         '    <div class="cover-date" style="top:752px">日期：2026.11</div>\n'
+         '    <div class="cover-date" style="top:800px">作者：院博</div>')
 
 TOC_HTML = '\n'.join(
     f'      <div class="toc-item" data-toc="{esc(t)}">\n'
@@ -1141,7 +1133,12 @@ def toc_steps_svg():
 
 
 def put(h, name, inner):
-    b, e = f'<!-- @QC:{name}:BEGIN -->', f'<!-- @QC:{name}:END -->'
+    """替换标记块内容。STYLE 块在 <style> 里，标记必须是 CSS 注释——HTML 注释括号在 CSS 里被忽略、
+    内文会被当成样式解析（「@QC」会被读成 at 规则开头，吞掉紧跟的那条规则）。"""
+    if name == 'STYLE':
+        b, e = f'/* @QC:{name}:BEGIN */', f'/* @QC:{name}:END */'
+    else:
+        b, e = f'<!-- @QC:{name}:BEGIN -->', f'<!-- @QC:{name}:END -->'
     block = b + '\n' + inner + '\n' + e
     if b in h:
         i = h.index(b); j = h.index(e, i) + len(e)
@@ -1162,7 +1159,7 @@ def first_run(h):
     m = re.search(r'<!-- ═══ 填写区：.*?═══ -->\n(.*?)<div class="tpl-bar">', h, flags=re.S)
     if not m:
         sys.exit('找不到封面填写区')
-    h = h[:m.start()] + '@@QC:COVER@@\n    <div class="tpl-bar"><div class="sec">QC 小组活动成果汇报</div>' + h[m.end():]
+    h = h[:m.start()] + '@@QC:COVER@@\n    <div class="tpl-bar"><div class="sec">QCC 活动成果汇报</div>' + h[m.end():]
     # 目录
     m = re.search(r'(<div class="toc-list">)(.*?)(\n    </div>)', h, flags=re.S)
     if not m:
@@ -1185,6 +1182,8 @@ def main():
         sys.exit(f'缺 {DECK.name}：先用 deck-studio 的 init-deck 生成脚手架')
     h = DECK.read_text(encoding='utf-8')
     h = first_run(h)
+    # 旧版把 STYLE 标记写成了 HTML 注释，一次性迁移为 CSS 注释
+    h = h.replace('<!-- @QC:STYLE:BEGIN -->', '/* @QC:STYLE:BEGIN */').replace('<!-- @QC:STYLE:END -->', '/* @QC:STYLE:END */')
     if '@QC:TOCSTEPS:BEGIN' not in h and '@@QC:TOCSTEPS@@' not in h:
         h = h.replace('<div class="page-num">02 / ', '@@QC:TOCSTEPS@@\n    <div class="page-num">02 / ', 1)
     print('生成内容页：')
@@ -1197,6 +1196,9 @@ def main():
     h = put(h, 'TOCNUM', f'{TOTAL:02d}')
     h = put(h, 'TOCSTEPS', '<div class="toc-steps">' + toc_steps_svg() + '</div>')
     h = put(h, 'SECTIONS', secs)
+    # 标记块之外的两处固定件文字：浏览器标签页标题、封面底条
+    h = re.sub(r'<title>.*?</title>', f'<title>{esc(DATA["circle"])} · {esc(DATA["topic"])}</title>', h, count=1)
+    h = re.sub(r'(<div class="tpl-bar"><div class="sec">)[^<]*(</div>)', r'\1QCC 活动成果汇报\2', h, count=1)
     DECK.write_text(h, encoding='utf-8')
     labels = re.findall(r'data-label="([^"]+)"', h)
     assert len(labels) == len(set(labels)), f'data-label 重复：{labels}'
