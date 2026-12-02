@@ -158,7 +158,7 @@ def page1():
         if sub:
             o.append(T(cx, 264, sub, 12.5, T3, anchor='middle'))
 
-    strip(150, 634, '预处理 · 预检 · 装配校验（51 条）· 关联实测', '结构闭合 · 引用存在 · 关联安全')
+    strip(150, 634, '预处理 · 预检 · 装配校验（51 条）· 关联实测', '结构闭合 · 引用存在 · 关联安全 ｜ 只管形式，不管方案')
     strip(714, 884, '切片 · 静态检查', '字段覆盖 · 表达式对账')
     strip(930, 1100, '闭包切片 · 质检校验', '需求对照 · 幻觉列')
     strip(1140, 1280, 'UT 两阶段', '预检 + 执行')
@@ -192,7 +192,7 @@ def page1():
     # 细回环：SQL 报错类 → 原岗自修
     o.append(P(f'M{xd} 548 H799 V500', RED, 1.6, f'{pid}-ar', '6 4'))
     o.append(L(1015, 548, 1015, 502, RED, 1.6, f'{pid}-ar', '6 4'))
-    o.append(T(907, 538, 'SQL 报错类', 13, RED, 700, anchor='middle'))
+    o.append(T(907, 538, 'SQL 报错类 → 自修复', 13, RED, 700, anchor='middle'))
     o.append(T(1128, 538, '恢复原会话 · 最多 3 轮', 12.5, RED, anchor='middle'))
     # 禁走：告警不回质检岗
     o.append(L(xd, 452, 1124, 452, T3, 1.4, f'{pid}-ag', '5 4'))
@@ -206,18 +206,19 @@ def page1():
 
     # 规程五步，沿干线编号
     badge(xd, 330, 1)
-    o.append(T(xd + 24, 335, 'UT 报告落盘，带样例', 13, T2, 700))
+    o.append(T(xd + 24, 335, '自诊断：UT 报告落盘，带样例', 13, T2, 700))
     badge(xd, 592, 2)
-    o.append(T(xd - 24, 597, '工具定位：逐表查键唯一性，指出哪张表贡献了重复', 13, T2, 700, anchor='end'))
+    o.append(T(xd - 24, 597, '自诊断：工具定位，逐表查键唯一性，指出哪张表贡献了重复', 13, T2, 700, anchor='end'))
     o.append(HUMAN(1040, 722, 36, 22))
     o.append(T(1040, 652, '人定根因：带定位证据交人，不空转', 14, AMBER_DK, 700, anchor='middle'))
     o.append(T(1040, 674, '选项：修源端 ｜ 补采纳已声明条件 ｜ 知情接受并留痕', 12.5, T3, anchor='middle'))
     o.append(P('M1004 722 H392 V502', RED, 3.2, f'{pid}-ar'))
     o.append(T(1160, 712, '数据类问题', 13.5, RED, 700, anchor='middle'))
     badge(900, 722, 4)
-    o.append(T(900, 704, '带答案回环：只带裁决，不带分析', 13.5, RED, 700, anchor='middle'))
+    o.append(T(878, 704, '自修复：带答案回环，只带裁决，不带分析', 13.5, RED, 700, anchor='middle'))
     badge(392, 600, 5)
-    o.append(T(416, 605, '恢复原会话重验；改了设计必回闸口①', 13.5, RED, 700))
+    o.append(T(416, 596, '自修复：恢复原会话重验', 13.5, RED, 700))
+    o.append(T(416, 616, '改了设计必回闸口①', 13.5, RED, 700))
     # 禁走：数据类不回编码岗
     o.append(L(720, 722, 720, 502, T3, 1.4, f'{pid}-ag', '5 4'))
     o.append(BAN(720, 600))
@@ -234,17 +235,19 @@ def page1():
     o.append(T(lx + 58, ly + 65, '禁止的捷径', 13, T2))
     o.append('</svg>')
 
-    principles = (
-        '<div style="display:flex;gap:40px;margin-top:8px;font-size:14.5px;line-height:1.5">'
-        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">三权分立</b>　校验者不是另一个模型：同输入必同结果，生成者收买不了</span>'
-        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">产物即接口</b>　岗位间不传上下文，交接偏差查得出</span>'
-        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">只管形式，不管方案</b>　门禁约束产出形式，不押设计方案</span>'
+    capabilities = (
+        '<div style="display:flex;gap:30px;margin-top:8px;font-size:14.5px;line-height:1.5;white-space:nowrap">'
+        '<span style="color:var(--ys-navy);font-weight:700">得到的能力</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自诊断</b>　报错带层级导航，关联实测指出哪张表贡献了重复</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自修复</b>　SQL 报错类恢复原会话修，最多 3 轮；修不好带证据交人</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">修根因</b>　数据类禁回编码岗，由人定根因后带答案回环</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">改不了判据</b>　写权限 = 产物域；改了设计必回闸口①</span>'
         '</div>')
     svg = '\n'.join(o)
     return section(2, '1.1 架构与规程', '1.1 · 设计开发段 / 架构与规程',
-                   'agent team 的<span class="key">架构与协作规程</span>',
-                   '生成、校验、裁决三权分立；失败按规程回环到根因',
-                   svg + principles)
+                   'agent team 的架构与协作规程：<span class="key">具备自诊断、自修复能力</span>',
+                   '生成、校验、裁决三权分立；失败由工具定位到根因——SQL 报错类自修，数据与语义类由人裁决后带答案回环',
+                   svg + capabilities)
 
 
 # ══════════════════════════════════════════════════════════════════

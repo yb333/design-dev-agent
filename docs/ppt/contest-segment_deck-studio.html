@@ -315,8 +315,8 @@ table.ys .group { border: 3px solid #10192e; }
 <section class="slide" data-label="1.1 架构与规程">
   <div class="brand-corner"><i></i><i></i></div>
   <div class="eyebrow">1.1 · 设计开发段 / 架构与规程</div>
-  <h3 class="title">agent team 的<span class="key">架构与协作规程</span></h3>
-  <p class="claim">生成、校验、裁决三权分立；失败按规程回环到根因</p>
+  <h3 class="title">agent team 的架构与协作规程：<span class="key">具备自诊断、自修复能力</span></h3>
+  <p class="claim">生成、校验、裁决三权分立；失败由工具定位到根因——SQL 报错类自修，数据与语义类由人裁决后带答案回环</p>
   <div class="body-area" style="margin-top:18px">
 <svg viewBox="0 0 1740 760" width="1740" height="760" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p1-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p1-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p1-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p1-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
 <rect x="0" y="0" width="1740" height="760" rx="16" fill="#fbfcfe" stroke="#cfd8e3" stroke-width="1.2"/>
@@ -364,7 +364,7 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="34" y="262" font-size="12.5" fill="#7b8899">同输入必同结果</text>
 <rect x="150" y="208" width="484" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
 <text x="392" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">预处理 · 预检 · 装配校验（51 条）· 关联实测</text>
-<text x="392" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">结构闭合 · 引用存在 · 关联安全</text>
+<text x="392" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">结构闭合 · 引用存在 · 关联安全 ｜ 只管形式，不管方案</text>
 <rect x="714" y="208" width="170" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
 <text x="799" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">切片 · 静态检查</text>
 <text x="799" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">字段覆盖 · 表达式对账</text>
@@ -408,7 +408,7 @@ table.ys .group { border: 3px solid #10192e; }
 <path d="M1240 284 V722 H1076" fill="none" stroke="#c5221f" stroke-width="3.2" stroke-linejoin="round"/>
 <path d="M1240 548 H799 V500" fill="none" stroke="#c5221f" stroke-width="1.6" marker-end="url(#p1-ar)" stroke-dasharray="6 4" stroke-linejoin="round"/>
 <line x1="1015" y1="548" x2="1015" y2="502" stroke="#c5221f" stroke-width="1.6" marker-end="url(#p1-ar)" stroke-dasharray="6 4"/>
-<text x="907" y="538" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">SQL 报错类</text>
+<text x="907" y="538" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">SQL 报错类 → 自修复</text>
 <text x="1128" y="538" font-size="12.5" fill="#c5221f" text-anchor="middle">恢复原会话 · 最多 3 轮</text>
 <line x1="1240" y1="452" x2="1124" y2="452" stroke="#7b8899" stroke-width="1.4" marker-end="url(#p1-ag)" stroke-dasharray="5 4"/>
 <circle cx="1182" cy="452" r="10" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="1175.8" y1="458.2" x2="1188.2" y2="445.8" stroke="#c5221f" stroke-width="2.2"/>
@@ -416,10 +416,10 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="1176" y="443" font-size="12.5" fill="#4b5b73" text-anchor="middle">攒到闸口② 人判</text>
 <circle cx="1240" cy="330" r="12" fill="#c5221f"/>
 <text x="1240" y="335" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">1</text>
-<text x="1264" y="335" font-size="13" fill="#4b5b73" font-weight="700">UT 报告落盘，带样例</text>
+<text x="1264" y="335" font-size="13" fill="#4b5b73" font-weight="700">自诊断：UT 报告落盘，带样例</text>
 <circle cx="1240" cy="592" r="12" fill="#c5221f"/>
 <text x="1240" y="597" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">2</text>
-<text x="1216" y="597" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="end">工具定位：逐表查键唯一性，指出哪张表贡献了重复</text>
+<text x="1216" y="597" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="end">自诊断：工具定位，逐表查键唯一性，指出哪张表贡献了重复</text>
 <circle cx="1040" cy="722" r="36" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="1040" y="729.92" font-size="22" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
 <text x="1040" y="652" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人定根因：带定位证据交人，不空转</text>
 <text x="1040" y="674" font-size="12.5" fill="#7b8899" text-anchor="middle">选项：修源端 ｜ 补采纳已声明条件 ｜ 知情接受并留痕</text>
@@ -427,10 +427,11 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="1160" y="712" font-size="13.5" fill="#c5221f" font-weight="700" text-anchor="middle">数据类问题</text>
 <circle cx="900" cy="722" r="12" fill="#c5221f"/>
 <text x="900" y="727" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">4</text>
-<text x="900" y="704" font-size="13.5" fill="#c5221f" font-weight="700" text-anchor="middle">带答案回环：只带裁决，不带分析</text>
+<text x="878" y="704" font-size="13.5" fill="#c5221f" font-weight="700" text-anchor="middle">自修复：带答案回环，只带裁决，不带分析</text>
 <circle cx="392" cy="600" r="12" fill="#c5221f"/>
 <text x="392" y="605" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">5</text>
-<text x="416" y="605" font-size="13.5" fill="#c5221f" font-weight="700">恢复原会话重验；改了设计必回闸口①</text>
+<text x="416" y="596" font-size="13.5" fill="#c5221f" font-weight="700">自修复：恢复原会话重验</text>
+<text x="416" y="616" font-size="13.5" fill="#c5221f" font-weight="700">改了设计必回闸口①</text>
 <line x1="720" y1="722" x2="720" y2="502" stroke="#7b8899" stroke-width="1.4" marker-end="url(#p1-ag)" stroke-dasharray="5 4"/>
 <circle cx="720" cy="600" r="10" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="713.8" y1="606.2" x2="726.2" y2="593.8" stroke="#c5221f" stroke-width="2.2"/>
 <text x="704" y="650" font-size="14" fill="#c5221f" font-weight="700" text-anchor="end">数据问题禁回编码岗</text>
@@ -442,7 +443,7 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="1330" y="671" font-size="13" fill="#4b5b73">原岗可自修的回环（SQL 报错类）</text>
 <circle cx="1295" cy="696" r="8" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="1290.0" y1="701.0" x2="1300.0" y2="691.0" stroke="#c5221f" stroke-width="2.2"/>
 <text x="1330" y="701" font-size="13" fill="#4b5b73">禁止的捷径</text>
-</svg><div style="display:flex;gap:40px;margin-top:8px;font-size:14.5px;line-height:1.5"><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">三权分立</b>　校验者不是另一个模型：同输入必同结果，生成者收买不了</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">产物即接口</b>　岗位间不传上下文，交接偏差查得出</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">只管形式，不管方案</b>　门禁约束产出形式，不押设计方案</span></div>
+</svg><div style="display:flex;gap:30px;margin-top:8px;font-size:14.5px;line-height:1.5;white-space:nowrap"><span style="color:var(--ys-navy);font-weight:700">得到的能力</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自诊断</b>　报错带层级导航，关联实测指出哪张表贡献了重复</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自修复</b>　SQL 报错类恢复原会话修，最多 3 轮；修不好带证据交人</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">修根因</b>　数据类禁回编码岗，由人定根因后带答案回环</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">改不了判据</b>　写权限 = 产物域；改了设计必回闸口①</span></div>
   </div>
   <div class="page-num">02 / 5</div>
 </section>
