@@ -594,11 +594,11 @@ table.ys .group { border: 3px solid #10192e; }
   <div class="page-num">03 / 5</div>
 </section>
 
-<section class="slide" data-label="1.3 架构为什么快">
+<section class="slide" data-label="1.3 上下文工程·并行·脚本化">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.3 · 设计开发段 / 架构为什么快</div>
-  <h3 class="title">同一个架构<span class="key">为什么快</span></h3>
-  <p class="claim">准和快是同一个架构的两面：岗位隔离 → 输入最小；产物即接口 → 可并行；校验是工具 → 零模型调用</p>
+  <div class="eyebrow">1.3 · 设计开发段 / 上下文工程 · 并行 · 脚本化</div>
+  <h3 class="title">上下文工程、计划驱动并行、脚本化：<span class="key">输入更小，等待更短，调用更少</span></h3>
+  <p class="claim">实测结果：设计岗输入视图 −82%，闸口①少等 20 分钟，校验与装配零模型调用（51 条校验 4 毫秒）</p>
   <div class="body-area" style="margin-top:18px">
 <svg viewBox="0 0 1740 800" width="1740" height="800" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p3-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p3-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p3-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p3-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
 <rect x="0" y="6" width="22" height="14" rx="3" fill="#16294a"/>
@@ -646,38 +646,41 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="1214" y="209" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口②</text>
 <path d="M854 136 V146 H1106 V136" fill="none" stroke="#2f6fd0" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="980" y="184" font-size="32" fill="#2f6fd0" font-weight="700" text-anchor="middle">少等 20 分钟</text>
-<text x="980" y="212" font-size="13" fill="#2f6fd0" text-anchor="middle">到闸口① · 内网实测</text>
+<text x="980" y="212" font-size="13" fill="#2f6fd0" text-anchor="middle">计划驱动并行 · 内网实测</text>
 <path d="M590 292 V344 H270 V396" fill="none" stroke="#aab5c3" stroke-width="1.3" stroke-dasharray="5 4" stroke-linejoin="round"/>
 <path d="M980 310 V344 H850 V396" fill="none" stroke="#aab5c3" stroke-width="1.3" stroke-dasharray="5 4" stroke-linejoin="round"/>
 <path d="M1167 292 V344 H1450 V396" fill="none" stroke="#aab5c3" stroke-width="1.3" stroke-dasharray="5 4" stroke-linejoin="round"/>
-<text x="0" y="432" font-size="20" fill="#16294a" font-weight="700">输入更小</text>
-<text x="0" y="490" font-size="46" fill="#2f6fd0" font-weight="700">−82%</text>
-<text x="150" y="488" font-size="16" fill="#1f2a3d" font-weight="700">设计岗输入视图 133KB → 24KB（264 字段）</text>
-<text x="0" y="528" font-size="14" fill="#4b5b73">岗位隔离 + 确定性投影：视图由脚本从同一份事实源派生，不是模型摘要</text>
-<text x="0" y="554" font-size="13.5" fill="#7b8899">压缩靠去噪去重，不裁信息；优化场景实测设计岗输入约 13K token</text>
-<text x="0" y="592" font-size="13.5" fill="#4b5b73">推：常用输入由脚本预先投影；拉：9 个岗位工具按需取料</text>
-<text x="0" y="618" font-size="13" fill="#7b8899">闭包切片 · 预填表单 · 零参数派生 · 输出即用</text>
-<text x="580" y="432" font-size="20" fill="#16294a" font-weight="700">等待更短</text>
-<text x="580" y="490" font-size="30" fill="#16294a" font-weight="700">计划驱动并行</text>
-<text x="580" y="528" font-size="14" fill="#4b5b73">并行分组写进设计：数据流依赖 + 调度分组，装配校验闭合、无环；</text>
-<text x="580" y="554" font-size="14" fill="#4b5b73">执行计划由工具确定性派生，不是编排器临场决定</text>
+<text x="0" y="424" font-size="21" fill="#16294a" font-weight="700">上下文工程</text>
+<text x="0" y="450" font-size="14.5" fill="#4b5b73">确定性投影 + 按需取料</text>
+<text x="0" y="506" font-size="46" fill="#2f6fd0" font-weight="700">−82%</text>
+<text x="150" y="504" font-size="16" fill="#1f2a3d" font-weight="700">设计岗输入视图 133KB → 24KB（264 字段）</text>
+<text x="0" y="542" font-size="13.5" fill="#4b5b73">视图由脚本从同一份事实源派生，不是模型摘要；压缩靠去噪去重，不裁信息</text>
+<text x="0" y="566" font-size="13.5" fill="#7b8899">优化场景实测：设计岗输入约 13K token</text>
+<text x="0" y="598" font-size="13.5" fill="#4b5b73">推：常用输入由脚本预先投影；拉：9 个岗位工具按需取料</text>
+<text x="0" y="622" font-size="13" fill="#7b8899">闭包切片 · 预填表单 · 零参数派生 · 输出即用</text>
+<text x="580" y="424" font-size="21" fill="#16294a" font-weight="700">计划驱动并行</text>
+<text x="580" y="450" font-size="14.5" fill="#4b5b73">并行分组写进设计，执行计划由工具派生</text>
+<text x="580" y="506" font-size="26" fill="#2f6fd0" font-weight="700">闸口① 少等 20 分钟</text>
+<text x="580" y="534" font-size="13.5" fill="#7b8899">内网实测，基线 40 分钟</text>
+<text x="580" y="568" font-size="13.5" fill="#4b5b73">数据流依赖 + 调度分组，装配校验闭合、无环；</text>
 <text x="580" y="592" font-size="13.5" fill="#4b5b73">组内并行、组间串行；没需求不起岗；失败只恢复那一个会话</text>
-<text x="1160" y="432" font-size="20" fill="#16294a" font-weight="700">调用更少</text>
-<text x="1160" y="490" font-size="46" fill="#2f6fd0" font-weight="700">0</text>
-<text x="1194" y="488" font-size="16" fill="#1f2a3d" font-weight="700">次模型调用：确定性步骤全交给脚本</text>
-<text x="1160" y="528" font-size="14" fill="#4b5b73">装配 + 51 条校验 4 毫秒（304 字段），预处理 0.4 秒（264 字段）</text>
-<text x="1160" y="554" font-size="13.5" fill="#7b8899">校验不花模型往返，才敢让每个岗位在会话内自跑</text>
-<text x="1160" y="592" font-size="13.5" fill="#4b5b73">落盘即缓存：算过的不重算，失败只重跑失败段</text>
-<line x1="0" y1="666" x2="1740" y2="666" stroke="#d5d9de" stroke-width="1"/>
-<rect x="0" y="682" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="15" y="699" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="42" y="699" font-size="14.5" fill="#16294a" font-weight="700">质检岗读不到设计口径，才有独立的差分重算</text>
-<rect x="580" y="682" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="595" y="699" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="622" y="699" font-size="14.5" fill="#16294a" font-weight="700">产物过闸才算数，交接偏差查得出</text>
-<rect x="1160" y="682" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="1175" y="699" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="1202" y="699" font-size="14.5" fill="#16294a" font-weight="700">同输入必同结果，零静默放行</text>
+<text x="1160" y="424" font-size="21" fill="#16294a" font-weight="700">脚本化 + 落盘复用</text>
+<text x="1160" y="450" font-size="14.5" fill="#4b5b73">确定性步骤交给脚本，算过的不重算</text>
+<text x="1160" y="506" font-size="46" fill="#2f6fd0" font-weight="700">0</text>
+<text x="1194" y="504" font-size="16" fill="#1f2a3d" font-weight="700">次模型调用：装配 + 51 条校验 4 毫秒</text>
+<text x="1160" y="542" font-size="13.5" fill="#4b5b73">预处理 0.4 秒（264 字段）；校验不花模型往返，每个岗位才敢在会话内自跑</text>
+<text x="1160" y="598" font-size="13.5" fill="#4b5b73">落盘即缓存：算过的不重算，失败只重跑失败段</text>
+<line x1="216" y1="668" x2="1740" y2="668" stroke="#d5d9de" stroke-width="1"/>
+<text x="0" y="673" font-size="13.5" fill="#7b8899" font-weight="700">同一个架构，准确性的另一面</text>
+<rect x="0" y="690" width="30" height="22" rx="4" fill="#16294a"/>
+<text x="15" y="707" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
+<text x="42" y="707" font-size="14.5" fill="#16294a" font-weight="700">质检岗读不到设计口径，才有独立的差分重算</text>
+<rect x="580" y="690" width="30" height="22" rx="4" fill="#16294a"/>
+<text x="595" y="707" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
+<text x="622" y="707" font-size="14.5" fill="#16294a" font-weight="700">产物过闸才算数，交接偏差查得出</text>
+<rect x="1160" y="690" width="30" height="22" rx="4" fill="#16294a"/>
+<text x="1175" y="707" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
+<text x="1202" y="707" font-size="14.5" fill="#16294a" font-weight="700">同输入必同结果，零静默放行</text>
 <text x="0" y="772" font-size="12.5" fill="#7b8899">图中时长为示意；实测数只有「闸口①少等 20 分钟」（基线 40 分钟，内网 2026-09）</text>
 </svg>
   </div>
