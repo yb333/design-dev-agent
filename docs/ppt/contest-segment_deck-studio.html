@@ -319,9 +319,11 @@ table.ys .group { border: 3px solid #10192e; }
   <p class="claim">生成、校验、裁决三权分立；失败由工具定位到根因——SQL 报错类自修，数据与语义类由人裁决后带答案回环</p>
   <div class="body-area" style="margin-top:18px">
 <svg viewBox="0 0 1740 760" width="1740" height="760" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p1-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p1-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p1-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p1-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<rect x="0" y="0" width="1740" height="760" rx="16" fill="#fbfcfe" stroke="#cfd8e3" stroke-width="1.2"/>
-<rect x="0" y="0" width="670" height="48" rx="14" fill="#16294a"/>
-<rect x="0" y="30" width="670" height="18" rx="0" fill="#16294a"/>
+<line x1="1" y1="1" x2="1739" y2="1" stroke="#cfd8e3" stroke-width="1.2"/>
+<line x1="1739" y1="1" x2="1739" y2="759" stroke="#cfd8e3" stroke-width="1.2"/>
+<line x1="1739" y1="759" x2="1" y2="759" stroke="#cfd8e3" stroke-width="1.2"/>
+<line x1="1" y1="759" x2="1" y2="1" stroke="#cfd8e3" stroke-width="1.2"/>
+<rect x="0" y="0" width="670" height="48" rx="0" fill="#16294a"/>
 <text x="24" y="31" font-size="17" fill="#fff" font-weight="700">编排岗</text>
 <text x="96" y="31" font-size="15" fill="#fff">唯一编排点：跑工具 · 起岗位 · 分流 · 守闸口</text>
 <text x="646" y="31" font-size="14" fill="#cfe0fb" text-anchor="end">不写脚本 · 不读输入原文</text>
@@ -608,7 +610,7 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="222" y="26" font-size="13" fill="#4b5b73">脚本</text>
 <circle cx="288" cy="21" r="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
 <text x="304" y="26" font-size="13" fill="#4b5b73">人闸口</text>
-<rect x="1120" y="60" width="880" height="366" rx="6" fill="#2f6fd0" opacity="0.1"/>
+<rect x="1120" y="60" width="240" height="366" rx="6" fill="#2f6fd0" opacity="0.1"/>
 <text x="0" y="104" font-size="18" fill="#4b5b73" font-weight="700">改造前</text>
 <text x="0" y="128" font-size="12.5" fill="#7b8899">DQ 排在设计确认之前</text>
 <rect x="640" y="80" width="480" height="70" rx="6" fill="#8a9ab0"/>
@@ -753,7 +755,7 @@ const DECK_GAP = 24;
    window.__deck、syncChrome 内派发 deckpage 事件、data-label 页标识。
    本文件声明版本号供门禁断言。
    ===================================================================== */
-window.DECK_ENGINE_VERSION = '1.6.2';
+window.DECK_ENGINE_VERSION = '1.6.3';
 
 class DeckPlayer {
     constructor() {
@@ -1633,6 +1635,8 @@ Object.assign(DeckPlayer.prototype, {
    ⤓ PPT  → 可编辑 PPTX：页内提取文本/形状/连接线/自由曲线/表格为原生对象，
              图表每框每线每字可直接编辑（与 CLI --mode editable 同构）
    零服务器、零外部依赖（zip 为 store 模式手写实现）；file:// 离线可用。
+   不变量：单个对象出问题不中止导出（SVG 原生对象失败 → 降级图片 → 跳过并记录）；失败与降级都写 console [deck-export]
+   与 window.__deckExportReport（门禁的「形状平价 / 无错误」断言据此工作）。
    限制：webfont 导出回退系统字体（高保真批量走 convert.py 管线）。
    ===================================================================== */
 window.DeckExport = (function () {
@@ -1736,16 +1740,34 @@ function collectEditableScene(slideIndex) {
   const bounds = canvas.getBoundingClientRect();
   const sx = 1920 / bounds.width, sy = 1080 / bounds.height;
   const fontScale = 1920 / canvas.offsetWidth;
-  const elements = [], warnings = new Set(), targets = [], paint = [];
+  const elements = [], warnings = new Set(), notes = [], targets = [], paint = [], sources = new WeakMap();
   const order = new Map([canvas, ...canvas.querySelectorAll('*')].map((el, index) => [el, index]));
   const box = rect => ({ x: (rect.left - bounds.left) * sx, y: (rect.top - bounds.top) * sy, width: rect.width * sx, height: rect.height * sy });
   const visibleRect = rect => rect.width > 0 && rect.height > 0 && rect.right > bounds.left && rect.left < bounds.right && rect.bottom > bounds.top && rect.top < bounds.bottom;
   function color(value) {
-    const parts = value?.match(/[\d.]+/g)?.map(Number);
+    if (!value) return { hex: '000000', alpha: 0 };
+    const v = value.trim();
+    if (v[0] === '#') {                                             // #rgb / #rrggbb / #rrggbbaa
+      let h = v.slice(1);
+      if (h.length === 3 || h.length === 4) h = [...h].map(c => c + c).join('');
+      if (h.length !== 6 && h.length !== 8) return { hex: '000000', alpha: 0 };
+      return { hex: h.slice(0, 6).toUpperCase(), alpha: h.length === 8 ? Math.round(parseInt(h.slice(6), 16) / 255 * 1000) / 1000 : 1 };
+    }
+    const parts = v.match(/[\d.]+/g)?.map(Number);
     if (!parts || parts.length < 3) return { hex: '000000', alpha: 0 };
-    return { hex: parts.slice(0, 3).map(n => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase(), alpha: parts[3] ?? 1 };
+    return { hex: parts.slice(0, 3).map(n => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')).join('').toUpperCase(), alpha: parts[3] ?? 1 };
   }
   const px = value => parseFloat(value) || 0;
+  const num = (value, fallback = 1) => { const n = parseFloat(value); return Number.isFinite(n) ? n : fallback; };
+  const textMetrics = document.createElement('canvas').getContext('2d');
+  function ink(value) {
+    if (!value) return { hex: '000000', alpha: 0 };
+    const v = value.trim();
+    if (/^(#[0-9a-f]{3,8}|rgba?\(|transparent$)/i.test(v)) return color(v);
+    textMetrics.fillStyle = '#000001'; textMetrics.fillStyle = v;    // 命名色 / hsl() / color()：交给浏览器规范化
+    const norm = textMetrics.fillStyle;
+    return norm === '#000001' ? { hex: '000000', alpha: 0 } : color(norm);
+  }
   function uniformScale(style) {
     if (style.scale === 'none') return 1;
     const [x, y = x, z = 1] = style.scale.split(/\s+/).map(Number);
@@ -1761,10 +1783,10 @@ function collectEditableScene(slideIndex) {
     return zoomCache.get(element);
   }
   const pixelScale = element => canvas.contains(element) ? fontScale * localZoom(element) : sx;
-  const textMetrics = document.createElement('canvas').getContext('2d');
   const contextCache = new Map();
   function context(element) {
     if (!element || element === canvas || !canvas.contains(element)) return [];
+    if (element.ownerSVGElement) return context(element.ownerSVGElement);   // SVG 内部只有文档序：变换 / 透明度不改变兄弟叠放
     if (contextCache.has(element)) return contextCache.get(element);
     const style = getComputedStyle(element), parent = context(element.parentElement);
     const stacking = (style.zIndex !== 'auto' && (style.position !== 'static' || ['flex', 'grid'].includes(getComputedStyle(element.parentElement).display))) || ['fixed', 'sticky'].includes(style.position) || style.isolation === 'isolate' || style.transform !== 'none' || style.scale !== 'none' || Number(style.opacity) < 1 || style.filter !== 'none' || style.mixBlendMode !== 'normal';
@@ -1784,17 +1806,32 @@ function collectEditableScene(slideIndex) {
     const key = [...ownContext, phase, 0, paint.length];
     paint.push({ item, key });
   }
+  /* 转图片时烤进图里的可见文字（整棵子树转图片才有；只转背景时文字是隐藏的，不算）——门禁据此精确容忍「文字在图片里」 */
+  function bakedTexts(root) {
+    const out = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || p.closest('script,style') || p.closest('defs,marker,symbol,clipPath,mask,pattern,filter')) continue;
+      const cs = getComputedStyle(p);
+      if (cs.visibility !== 'visible' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
+      const t = n.textContent.replace(/\s+/g, ' ').trim();
+      if (t.length >= 2) out.push(t);
+    }
+    return out;
+  }
+  const note = (kind, tag, reason, geometry, texts = []) => { warnings.add(reason); notes.push({ kind, tag, reason, x: geometry.x, y: geometry.y, width: geometry.width, height: geometry.height, texts }); };
   const firstFontFamily = style => {
       const first = (style.fontFamily.match(/"?([^";,]+)"?/) || [])[1]?.trim() || 'Microsoft YaHei';
       return /monospace/i.test(first) ? 'Courier New' : first;      // CSS 泛型等宽 → PPT 可解析的真实字体
   };
   function font(style, element) {
-    const ink = color(style.color);
+    const textColor = color(style.color);
     const scale = pixelScale(element);
     return {
       // 保留网页字体的首个具名字族，与 HTML 观感一致；缺字体的机器由 Office 自行回退。
       fontFamily: firstFontFamily(style),
-      fontSize: Math.max(2, px(style.fontSize) * scale), color: ink.hex, opacity: ink.alpha,
+      fontSize: Math.max(2, px(style.fontSize) * scale), color: textColor.hex, opacity: textColor.alpha,
       bold: Number(style.fontWeight) >= 600 || style.fontWeight === 'bold', italic: style.fontStyle === 'italic',
       underline: style.textDecorationLine.includes('underline'), charSpacing: px(style.letterSpacing) * scale,
     };
@@ -1848,8 +1885,9 @@ function collectEditableScene(slideIndex) {
     const area = { left: Math.max(bounds.left, rect.left - padding.left * factor), top: Math.max(bounds.top, rect.top - padding.top * factor), right: Math.min(bounds.right, rect.right + padding.right * factor), bottom: Math.min(bounds.bottom, rect.bottom + padding.bottom * factor) };
     area.width = area.right - area.left; area.height = area.bottom - area.top;
     const target = targets.push({ element, kind, padding, zoom }) - 1;
-    emit({ type: 'image', ...box(area), target }, element, kind === 'background');
-    if (reason) warnings.add(reason);
+    const geometry = box(area);
+    emit({ type: 'image', ...geometry, target }, element, kind === 'background');
+    if (reason) note('raster', element.tagName.toLowerCase(), `${reason}（<${element.tagName.toLowerCase()}>）`, geometry, kind === 'subtree' ? bakedTexts(element) : []);
   }
   function simpleTable(table) {
     const rows = [...table.rows];
@@ -1918,145 +1956,378 @@ function collectEditableScene(slideIndex) {
     }
     emit(result, table); return true;
   }
-  function svgPaint(value, defs) {
+
+  /* ═══ SVG 图表分解 ═══
+     每个可绘节点 → 原生对象（形状 / 连接线 / 自由曲线 / 文本框），可在 PPT 里逐件编辑；不支持的特性
+     （滤镜、蒙版、<use>…）把该节点整体转成图片并记录原因——绝不静默跳过。
+     坐标一律经节点 CTM（getScreenCTM）映射到画布：viewBox、preserveAspectRatio、transform、嵌套 svg
+     都由浏览器算好，不再按「盒宽 / viewBox 宽」各轴分别缩放（图框与 viewBox 宽高比不一致时整图错位）。 */
+  const SVG_SKIP = 'defs,marker,symbol,clipPath,mask,pattern,filter,style,title,desc,metadata,view,cursor';
+  const SVG_CONTAINER = new Set(['svg', 'g', 'a', 'switch']);
+  const SVG_RASTER = { use: '引用图形 <use>', image: '内嵌图片', foreignobject: '内嵌 HTML' };
+  const rasterErr = message => Object.assign(new Error(message), { raster: true });
+  /* CTM → 旋转角（顺时针度数）+ 两轴缩放；两轴不正交（斜切）时返回 null */
+  const decompose = m => {
+    const c1 = Math.hypot(m.a, m.b), c2 = Math.hypot(m.c, m.d);
+    if (!c1 || !c2 || Math.abs(m.a * m.c + m.b * m.d) > 1e-4 * c1 * c2) return null;
+    return { rot: Math.atan2(m.b, m.a) * 180 / Math.PI, sx: c1, sy: c2, det: m.a * m.d - m.b * m.c };
+  };
+  const mapPt = (m, x, y) => { const p = new DOMPoint(x, y).matrixTransform(m); return { x: (p.x - bounds.left) * sx, y: (p.y - bounds.top) * sy }; };
+  const strokeWidth = (style, m) => px(style.strokeWidth) * (style.vectorEffect === 'non-scaling-stroke' ? sx : Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)));
+  const svgEffect = style => style.filter !== 'none' ? '含滤镜' : style.clipPath !== 'none' ? '含裁切'
+    : style.maskImage && style.maskImage !== 'none' ? '含蒙版' : style.mixBlendMode !== 'normal' ? '含混合模式' : '';
+  const markers = style => ({ start: style.markerStart !== 'none', mid: style.markerMid !== 'none', end: style.markerEnd !== 'none' });
+  const arrowEnds = (style, shape) => {
+    const mark = markers(style);
+    if (mark.mid) throw rasterErr('逐段箭头 marker-mid');
+    if (mark.start || mark.end) { shape.arrow = mark.end; shape.arrowStart = mark.start; }
+  };
+  /* 计算样式颜色 → { hex, alpha }；渐变单列 { ref }。走计算样式：继承、class、命名色、currentColor 全部由浏览器解析 */
+  const paintOf = value => {
     if (!value || value === 'none') return null;
-    if (value.startsWith('url(')) {
-      const id = value.replace(/url\(#([^)]+)\)/, '$1');
-      return defs.get(id) || null;                       // { from, to } 渐变
-    }
-    let hex = value.trim();
-    if (hex.startsWith('#')) {
-      if (hex.length === 4) hex = '#' + [...hex.slice(1)].map(c => c + c).join('');
-      return { hex: hex.slice(1).toUpperCase(), alpha: 1 };
-    }
-    const rgb = color(value);
-    return rgb.alpha ? rgb : null;
+    const url = value.match(/^url\(["']?#([^"')]+)["']?\)/);
+    if (url) return { ref: url[1] };
+    const c = ink(value);
+    return c.alpha ? c : null;
+  };
+  const paintInfo = (node, style, svg) => {
+    let opacity = 1;
+    for (let n = node; n; n = n.parentElement) { opacity *= num(getComputedStyle(n).opacity, 1); if (n === svg) break; }   // opacity 不继承：逐级累乘
+    return { opacity, fill: paintOf(style.fill), stroke: paintOf(style.stroke), fillOpacity: num(style.fillOpacity), strokeOpacity: num(style.strokeOpacity) };
+  };
+  function stopsOf(g) {
+    const own = [...g.children].filter(c => c.tagName.toLowerCase() === 'stop');
+    if (own.length) return own;
+    const ref = (g.href && g.href.baseVal) || g.getAttribute('href') || g.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+    const parent = ref && document.getElementById(ref.replace(/^#/, ''));
+    return parent ? stopsOf(parent) : [];
   }
-  /* SVG 图表分解：rect/line/text → 原生形状/连接线/文本框（可编辑）；path 弧线走抠图。
-     坐标：viewBox 用户单位 × 缩放映射到画布，再复用 box() 换算场景坐标。 */
-  function parsePathD(d) {
-    /* deck 图表词汇表：绝对坐标 M/L/H/V/Q/Z（弧线=带 Q 拐角的折线或二次曲线） */
-    const tokens = d.match(/[MLHVQZ]|-?[\d.]+/g) || [];
+  /* 渐变 → { stops, ang }（线性，OOXML 角度）或 { stops, cx, cy }（径向，包围盒百分比 × 100000） */
+  function gradientOf(ref, frame, d) {
+    const g = document.getElementById(ref);
+    if (!g) throw rasterErr(`引用的渐变 #${ref} 不存在`);
+    const kind = g.tagName.toLowerCase();
+    if (kind !== 'lineargradient' && kind !== 'radialgradient') throw rasterErr('图案填充');
+    let stops = stopsOf(g).map(s => {
+      const cs = getComputedStyle(s), c = ink(cs.stopColor);
+      return { pos: s.offset.baseVal.value, hex: c.hex, alpha: num(cs.stopOpacity) * c.alpha };
+    });
+    if (!stops.length) throw rasterErr('渐变没有色标');
+    if (stops.some(s => !Number.isFinite(s.pos))) stops = stops.map((s, i) => ({ ...s, pos: i / Math.max(1, stops.length - 1) }));
+    stops.sort((a, b) => a.pos - b.pos);
+    if (!d) throw rasterErr('斜切变换下的渐变');
+    const user = g.gradientUnits.baseVal === 1;                   // SVG_UNIT_TYPE_USERSPACEONUSE
+    /* objectBoundingBox 下的坐标是「相对引用元素包围盒」的分数。百分比的 baseVal.value 会被浏览器按视口解析，
+       必须读指定单位（unitType 2 = 百分比，1 = 纯数）；userSpaceOnUse 才直接用解析后的值 */
+    const coord = len => user ? len.value : len.unitType === 2 ? len.valueInSpecifiedUnits / 100 : len.unitType === 1 ? len.valueInSpecifiedUnits : NaN;
+    if (kind === 'lineargradient') {
+      const x1 = coord(g.x1.baseVal), y1 = coord(g.y1.baseVal), x2 = coord(g.x2.baseVal), y2 = coord(g.y2.baseVal);
+      if (![x1, y1, x2, y2].every(Number.isFinite)) throw rasterErr('绝对单位的包围盒渐变');
+      const dx = x2 - x1, dy = y2 - y1;
+      const ang = Math.atan2(dy * (user ? d.sy : frame.h * d.sy), dx * (user ? d.sx : frame.w * d.sx)) * 180 / Math.PI;
+      return { stops, ang: Math.round(((ang % 360) + 360) % 360 * 60000) };
+    }
+    const cx = coord(g.cx.baseVal), cy = coord(g.cy.baseVal);
+    if (!user) {
+      if (!Number.isFinite(cx) || !Number.isFinite(cy)) throw rasterErr('绝对单位的径向渐变');
+      return { stops, cx: Math.round(cx * 100000), cy: Math.round(cy * 100000) };
+    }
+    // 用户坐标径向渐变：圆心换算到元素包围盒百分比；包围盒非正方形时圆会被拉成椭圆，偏差大则转图片
+    if (!(frame.w > 0 && frame.h > 0) || Math.abs(frame.h / frame.w - 1) > 0.05) throw rasterErr('非正方形区域上的径向渐变');
+    return { stops, cx: Math.round((cx - frame.x) / frame.w * 100000), cy: Math.round((cy - frame.y) / frame.h * 100000) };
+  }
+  /* 给形状挂填充 / 描边；两者皆无返回 null（本来就不绘制，不是丢失） */
+  function decorate(shape, style, m, paint, frame) {
+    if (paint.fill?.ref) shape.gradient = gradientOf(paint.fill.ref, frame, decompose(m));
+    else if (paint.fill) { shape.fill = paint.fill.hex; shape.opacity = paint.fill.alpha * paint.fillOpacity * paint.opacity; }
+    const width = strokeWidth(style, m);
+    if (paint.stroke && width > 0 && paint.strokeOpacity > 0) {
+      if (paint.stroke.ref) throw rasterErr('描边渐变');
+      shape.border = { color: paint.stroke.hex, opacity: paint.stroke.alpha * paint.strokeOpacity * paint.opacity, width, dash: style.strokeDasharray !== 'none' };
+    }
+    return shape.gradient || shape.fill || shape.border ? shape : null;
+  }
+  /* 折线 + 三次贝塞尔的紧包围盒（含曲线极值点，与浏览器 getBoundingClientRect 同口径） */
+  function cubicBounds(segs) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, cur = null, start = null;
+    const take = (x, y) => { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; };
+    for (const s of segs) {
+      if (s.t === 'Z') { cur = start; continue; }
+      if (s.t === 'M' || !cur) { cur = start = s.p; take(cur[0], cur[1]); continue; }
+      take(s.p[0], s.p[1]);
+      if (s.t === 'C') {
+        const at = (t, k) => { const u = 1 - t; return u * u * u * cur[k] + 3 * u * u * t * s.c1[k] + 3 * u * t * t * s.c2[k] + t * t * t * s.p[k]; };
+        for (const k of [0, 1]) {                                    // 极值点：B'(t) = At² + Bt + C 的根
+          const A = -3 * cur[k] + 9 * s.c1[k] - 9 * s.c2[k] + 3 * s.p[k], B = 6 * cur[k] - 12 * s.c1[k] + 6 * s.c2[k], C = 3 * (s.c1[k] - cur[k]), disc = B * B - 4 * A * C;
+          const roots = Math.abs(A) < 1e-12 ? (Math.abs(B) < 1e-12 ? [] : [-C / B]) : disc < 0 ? [] : [(-B + Math.sqrt(disc)) / (2 * A), (-B - Math.sqrt(disc)) / (2 * A)];
+          for (const t of roots) if (t > 0 && t < 1) take(at(t, 0), at(t, 1));
+        }
+      }
+      cur = s.p;
+    }
+    return Number.isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+  }
+  /* SVG 弧 → 三次贝塞尔（端点参数化 → 圆心参数化，每段 ≤ 90°） */
+  function arcCubics(x1, y1, rx, ry, phi, large, sweep, x2, y2) {
+    if (x1 === x2 && y1 === y2) return [];
+    rx = Math.abs(rx); ry = Math.abs(ry);
+    if (!rx || !ry) return [{ c1: [x1, y1], c2: [x2, y2], p: [x2, y2] }];          // 半径为零：退化为直线
+    const rad = phi * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+    const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2, xp = cos * dx + sin * dy, yp = -sin * dx + cos * dy;
+    const lambda = xp * xp / (rx * rx) + yp * yp / (ry * ry);
+    if (lambda > 1) { rx *= Math.sqrt(lambda); ry *= Math.sqrt(lambda); }         // 端点超出椭圆：按规范放大半径
+    const den = rx * rx * yp * yp + ry * ry * xp * xp;
+    const coef = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, den ? (rx * rx * ry * ry - den) / den : 0));
+    const cxp = coef * rx * yp / ry, cyp = -coef * ry * xp / rx;
+    const cx = cos * cxp - sin * cyp + (x1 + x2) / 2, cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
+    const angle = (ux, uy, vx, vy) => { const l = Math.hypot(ux, uy) * Math.hypot(vx, vy); return l ? Math.acos(Math.min(1, Math.max(-1, (ux * vx + uy * vy) / l))) * ((ux * vy - uy * vx) < 0 ? -1 : 1) : 0; };
+    const t1 = angle(1, 0, (xp - cxp) / rx, (yp - cyp) / ry);
+    let dt = angle((xp - cxp) / rx, (yp - cyp) / ry, (-xp - cxp) / rx, (-yp - cyp) / ry);
+    if (!sweep && dt > 0) dt -= 2 * Math.PI; else if (sweep && dt < 0) dt += 2 * Math.PI;
+    const out = [], n = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2)));
+    for (let i = 1; i <= n; i++) {
+      const a0 = t1 + dt * (i - 1) / n, a1 = t1 + dt * i / n, k = 4 / 3 * Math.tan((a1 - a0) / 4);
+      const at = (a, s) => [cos * rx * (Math.cos(a) - s * k * Math.sin(a)) - sin * ry * (Math.sin(a) + s * k * Math.cos(a)) + cx,
+                            sin * rx * (Math.cos(a) - s * k * Math.sin(a)) + cos * ry * (Math.sin(a) + s * k * Math.cos(a)) + cy];
+      out.push({ c1: at(a0, 1), c2: at(a1, -1), p: [cos * rx * Math.cos(a1) - sin * ry * Math.sin(a1) + cx, sin * rx * Math.cos(a1) + cos * ry * Math.sin(a1) + cy] });
+    }
+    out.at(-1).p = [x2, y2];
+    return out;
+  }
+  /* 完整 path 数据解析：绝对 / 相对、隐式重复、H/V、C/S/Q/T（升格为三次贝塞尔）、A（分段贝塞尔）、Z */
+  function parsePathD(data) {
+    const tokens = data.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) || [];
     const segs = [];
-    let i = 0, cx = 0, cy = 0, start = [0, 0];
-    const num = () => parseFloat(tokens[i++]);
+    let i = 0, cx = 0, cy = 0, mx = 0, my = 0, prev = '', lastC2 = null, lastQ = null;
+    const num = () => { if (i >= tokens.length) throw new Error('路径数据不完整'); const v = parseFloat(tokens[i++]); if (!Number.isFinite(v)) throw new Error('路径数据含非法数字'); return v; };
+    const X = rel => num() + (rel ? cx : 0), Y = rel => num() + (rel ? cy : 0);
     while (i < tokens.length) {
-      const cmd = tokens[i++];
-      if (cmd === 'M') { cx = num(); cy = num(); start = [cx, cy]; segs.push({ t: 'M', p: [cx, cy] }); }
-      else if (cmd === 'L') { cx = num(); cy = num(); segs.push({ t: 'L', p: [cx, cy] }); }
-      else if (cmd === 'H') { cx = num(); segs.push({ t: 'L', p: [cx, cy] }); }
-      else if (cmd === 'V') { cy = num(); segs.push({ t: 'L', p: [cx, cy] }); }
-      else if (cmd === 'Q') { const c = [num(), num()], p2 = [num(), num()]; cx = p2[0]; cy = p2[1]; segs.push({ t: 'Q', c, p: p2 }); }
-      else if (cmd === 'Z') { segs.push({ t: 'Z' }); cx = start[0]; cy = start[1]; }
+      let cmd = tokens[i];
+      if (/^[a-zA-Z]$/.test(cmd)) i++; else if (!prev) throw new Error('路径不以命令开头'); else cmd = prev;   // 隐式重复：同一命令的后续参数组
+      const rel = cmd !== cmd.toUpperCase(), key = cmd.toUpperCase();
+      if (key === 'M') { cx = X(rel); cy = Y(rel); mx = cx; my = cy; segs.push({ t: 'M', p: [cx, cy] }); cmd = rel ? 'l' : 'L'; }
+      else if (key === 'L') { cx = X(rel); cy = Y(rel); segs.push({ t: 'L', p: [cx, cy] }); }
+      else if (key === 'H') { cx = X(rel); segs.push({ t: 'L', p: [cx, cy] }); }
+      else if (key === 'V') { cy = Y(rel); segs.push({ t: 'L', p: [cx, cy] }); }
+      else if (key === 'C' || key === 'S') {
+        const first = key === 'C' ? [X(rel), Y(rel)] : /[CS]/.test(prev.toUpperCase()) && lastC2 ? [2 * cx - lastC2[0], 2 * cy - lastC2[1]] : [cx, cy];
+        c2 = [X(rel), Y(rel)];
+        const p = [X(rel), Y(rel)];
+        segs.push({ t: 'C', c1: first, c2, p }); lastC2 = c2; cx = p[0]; cy = p[1];
+      } else if (key === 'Q' || key === 'T') {
+        const ctrl = key === 'Q' ? [X(rel), Y(rel)] : /[QT]/.test(prev.toUpperCase()) && lastQ ? [2 * cx - lastQ[0], 2 * cy - lastQ[1]] : [cx, cy];
+        const p = [X(rel), Y(rel)];
+        segs.push({ t: 'C', c1: [cx + 2 / 3 * (ctrl[0] - cx), cy + 2 / 3 * (ctrl[1] - cy)], c2: [p[0] + 2 / 3 * (ctrl[0] - p[0]), p[1] + 2 / 3 * (ctrl[1] - p[1])], p });
+        lastQ = ctrl; cx = p[0]; cy = p[1];
+      } else if (key === 'A') {
+        const rx = num(), ry = num(), rot = num(), large = num(), sweep = num(), x = X(rel), y = Y(rel);
+        for (const s of arcCubics(cx, cy, rx, ry, rot, !!large, !!sweep, x, y)) segs.push({ t: 'C', ...s });
+        cx = x; cy = y;
+      } else if (key === 'Z') { segs.push({ t: 'Z' }); cx = mx; cy = my; }
+      else throw new Error(`不支持的路径命令「${cmd}」`);
+      prev = cmd;
     }
     return segs;
   }
+  function buildFreeform(segs, node, style, m, paint, userFrame) {
+    const bb = cubicBounds(segs);
+    if (!bb || (bb.w < 0.05 && bb.h < 0.05)) return null;
+    const width = Math.max(bb.w, 1), height = Math.max(bb.h, 1);    // 直线型路径宽或高为 0：补到 1px，PPTX 形状尺寸必须大于零
+    const ox = bb.x - (width - bb.w) / 2, oy = bb.y - (height - bb.h) / 2;
+    const rel = p => [Math.round((p[0] - ox) * 100) / 100, Math.round((p[1] - oy) * 100) / 100];
+    const shape = { type: 'freeform', x: ox, y: oy, width, height,
+      segs: segs.map(s => { if (s.t === 'Z') return { t: 'Z' }; const o = { t: s.t, p: rel(s.p) }; if (s.c1) { o.c1 = rel(s.c1); o.c2 = rel(s.c2); } return o; }) };
+    if (style.fillRule === 'evenodd') shape.fillRule = 'evenodd';
+    arrowEnds(style, shape);
+    return decorate(shape, style, m, paint, userFrame);
+  }
+  /* SVG 文字：每个「定位行」一个文本框；行内 tspan 保留各自字号 / 颜色 / 粗细 */
+  function textItems(node, style, m, paint, d) {
+    if (!d || d.det < 0) throw rasterErr('文字含斜切或镜像变换');
+    if (style.writingMode && style.writingMode !== 'horizontal-tb') throw rasterErr('竖排文字');
+    if (paint.fill?.ref) throw rasterErr('渐变文字');
+    const scale = d.sx;
+    const runOf = (text, el) => {
+      const st = getComputedStyle(el), c = paintOf(st.fill), size = Math.max(2, px(st.fontSize) * scale);
+      textMetrics.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      const metric = textMetrics.measureText(text);
+      return { text, el, width: metric.width * scale, ascent: Number.isFinite(metric.fontBoundingBoxAscent) ? metric.fontBoundingBoxAscent * scale : size * 0.85,
+        fontFamily: firstFontFamily(st), fontSize: size, color: c ? c.hex : '000000', opacity: c ? c.alpha * num(st.fillOpacity) * paint.opacity : 0,
+        bold: Number(st.fontWeight) >= 600 || st.fontWeight === 'bold', italic: st.fontStyle === 'italic', underline: st.textDecorationLine.includes('underline') };
+    };
+    const first = (el, name) => el[name].baseVal.numberOfItems ? el[name].baseVal.getItem(0).value : null;   // text 的 x/y/dx/dy 都是列表，取首个
+    const lines = [];
+    let cur = { x: first(node, 'x') ?? 0, y: (first(node, 'y') ?? 0) + (first(node, 'dy') ?? 0) }, line = null;
+    const flush = () => { if (line && line.runs.length) lines.push(line); line = null; };
+    const walk = el => {
+      for (const child of el.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const text = child.textContent.replace(/\s+/g, ' ');
+          if (!text) continue;
+          if (!line) line = { x: cur.x, y: cur.y, runs: [] };
+          line.runs.push(runOf(text, el));
+        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName.toLowerCase() === 'tspan') {
+          if (child.hasAttribute('rotate') || child.hasAttribute('textLength')) throw rasterErr('逐字旋转或强制拉伸的文字');
+          const x = first(child, 'x'), y = first(child, 'y'), dx = first(child, 'dx'), dy = first(child, 'dy');
+          if (x !== null || y !== null || dy) { flush(); cur.x = x ?? cur.x; cur.y = (y ?? cur.y) + (dy ?? 0); }   // 带定位的 tspan 另起一行
+          cur.x += dx ?? 0;
+          walk(child);
+        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName.toLowerCase() === 'textpath') throw rasterErr('沿路径排布的文字');
+      }
+    };
+    walk(node); flush();
+    const out = [];
+    for (const l of lines) {
+      const head = l.runs[0], tail = l.runs.at(-1);
+      if (/^\s/.test(head.text)) l.runs[0] = runOf(head.text.replace(/^\s+/, ''), head.el);
+      if (/\s$/.test(tail.text)) l.runs[l.runs.length - 1] = runOf(tail.text.replace(/\s+$/, ''), tail.el);
+      if (!l.runs.some(r => r.text.trim() && r.opacity > 0)) continue;
+      const anchor = getComputedStyle(l.runs[0].el).textAnchor || 'start', lead = l.runs[0];
+      let by = l.y;                                                  // dominant-baseline：基线相对 y 的偏移
+      if (/^(middle|central)$/.test(style.dominantBaseline)) by += 0.35 * lead.fontSize / scale;
+      else if (/^(hanging|text-before-edge|top)$/.test(style.dominantBaseline)) by += 0.8 * lead.fontSize / scale;
+      else if (/^(text-after-edge|bottom|text-bottom)$/.test(style.dominantBaseline)) by -= 0.2 * lead.fontSize / scale;
+      const pt = mapPt(m, l.x, by), width = l.runs.reduce((s, r) => s + r.width, 0), ascent = Math.max(...l.runs.map(r => r.ascent));
+      out.push({ type: 'text', x: anchor === 'middle' ? pt.x - width / 2 : anchor === 'end' ? pt.x - width : pt.x, y: pt.y - ascent, width: width + 2,
+        height: Math.max(...l.runs.map(r => r.fontSize)) * 1.35, wrap: false, rot: d.rot,
+        paragraphs: [{ align: anchor === 'middle' ? 'center' : anchor === 'end' ? 'right' : 'left', runs: l.runs.map(({ el, width, ascent, ...run }) => run) }] });
+    }
+    return out.length ? out : null;
+  }
+  function drawSvgNode(node, tag, style, m, paint, clip) {
+    if (!paint.opacity) return null;
+    const effect = svgEffect(style);
+    if (effect) throw rasterErr(effect);
+    if (clip) throw rasterErr('超出 svg 视口被裁切');
+    const d = decompose(m);
+    if (tag === 'rect' || tag === 'circle' || tag === 'ellipse') {
+      if (!d) throw rasterErr('斜切变换');
+      const at = name => node[name].baseVal.value;
+      let cx, cy, w, h, geometry = 'rect', radius = 0;
+      if (tag === 'rect') {
+        w = at('width'); h = at('height');
+        if (w <= 0 || h <= 0) return null;                          // SVG 规范：零尺寸不绘制
+        cx = at('x') + w / 2; cy = at('y') + h / 2;
+        const corner = (len, whole) => len.unitType === 2 ? len.valueInSpecifiedUnits / 100 * whole : len.value;   // rx / ry 的百分比相对矩形自身宽高
+        radius = Math.min(corner(node.rx.baseVal, w) || corner(node.ry.baseVal, h), w / 2, h / 2);
+        if (radius > 0) geometry = 'roundRect';
+      } else {
+        cx = at('cx'); cy = at('cy');
+        const rx = tag === 'circle' ? at('r') : at('rx'), ry = tag === 'circle' ? at('r') : at('ry');
+        if (rx <= 0 || ry <= 0) return null;
+        w = rx * 2; h = ry * 2; geometry = 'ellipse';
+      }
+      const c = mapPt(m, cx, cy), fw = Math.max(w * d.sx, 1), fh = Math.max(h * d.sy, 1);
+      const shape = { type: 'shape', x: c.x - fw / 2, y: c.y - fh / 2, width: fw, height: fh, geometry, rot: d.rot };
+      if (radius) shape.radius = radius * Math.min(d.sx, d.sy);
+      arrowEnds(style, shape);
+      return decorate(shape, style, m, paint, { x: cx - w / 2, y: cy - h / 2, w, h });
+    }
+    if (tag === 'line') {
+      const a = mapPt(m, node.x1.baseVal.value, node.y1.baseVal.value), b = mapPt(m, node.x2.baseVal.value, node.y2.baseVal.value);
+      const width = Math.abs(b.x - a.x), height = Math.abs(b.y - a.y);
+      if ((width < 0.05 && height < 0.05) || !paint.stroke) return null;
+      if (paint.stroke.ref) throw rasterErr('描边渐变');
+      const sw = strokeWidth(style, m);
+      if (!(sw > 0) || !(paint.strokeOpacity > 0)) return null;
+      const shape = { type: 'shape', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width, height, geometry: 'line', flipH: b.x < a.x, flipV: b.y < a.y,
+        stroke: { color: paint.stroke.hex, width: sw, opacity: paint.stroke.alpha * paint.strokeOpacity * paint.opacity, dash: style.strokeDasharray !== 'none' } };
+      arrowEnds(style, shape);
+      return shape;
+    }
+    if (tag === 'path' || tag === 'polygon' || tag === 'polyline') {
+      let segs;
+      if (tag === 'path') {
+        const data = node.getAttribute('d');
+        if (!data) return null;
+        segs = parsePathD(data);
+      } else {
+        const list = node.points, pts = [];
+        for (let i = 0; i < list.numberOfItems; i++) { const p = list.getItem(i); pts.push([p.x, p.y]); }
+        if (pts.length < 2) return null;
+        segs = [{ t: 'M', p: pts[0] }, ...pts.slice(1).map(p => ({ t: 'L', p }))];
+        if (tag === 'polygon') segs.push({ t: 'Z' });
+      }
+      const map = p => { const c = mapPt(m, p[0], p[1]); return [c.x, c.y]; };
+      const mapped = segs.map(s => { if (s.t === 'Z') return s; const o = { t: s.t, p: map(s.p) }; if (s.c1) { o.c1 = map(s.c1); o.c2 = map(s.c2); } return o; });
+      return buildFreeform(mapped, node, style, m, paint, cubicBounds(segs));
+    }
+    if (tag === 'text') return textItems(node, style, m, paint, d);
+    throw rasterErr('不支持的 SVG 元素');
+  }
+  /* 不支持的 SVG 节点整体转图片：裁剪区 = 包围盒 + 描边 / 箭头 / 滤镜外沿，目标记录「根 svg + 下标路径」供抠图时定位 */
+  function rasterSvg(node, m, style, reason, svg) {
+    const rect = node.getBoundingClientRect();
+    const k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) / sx;      // 用户单位 → 屏幕 px
+    const mark = markers(style);
+    const pad = Math.ceil(px(style.strokeWidth) * (style.stroke !== 'none' ? k / 2 : 0) + (mark.start || mark.end ? 12 * k : 0) + (style.filter !== 'none' ? 40 * k : 0));
+    const area = { left: Math.max(bounds.left, rect.left - pad), top: Math.max(bounds.top, rect.top - pad), right: Math.min(bounds.right, rect.right + pad), bottom: Math.min(bounds.bottom, rect.bottom + pad) };
+    if (area.right - area.left <= 0 || area.bottom - area.top <= 0) return;
+    area.width = area.right - area.left; area.height = area.bottom - area.top;
+    const path = [];
+    for (let p = node; p !== svg; p = p.parentElement) path.unshift([...p.parentNode.childNodes].indexOf(p));
+    const target = targets.push({ element: node, kind: 'svg', svg, path, pad: [rect.left - area.left, rect.top - area.top, area.right - rect.right, area.bottom - rect.bottom] }) - 1;
+    const geometry = box(area);
+    emit({ type: 'image', ...geometry, target }, node);
+    note('raster', node.tagName.toLowerCase(), `<${node.tagName.toLowerCase()}> ${reason} —— 已按图片保留`, geometry, bakedTexts(node));
+  }
+  /* 节点是否被某个 overflow:hidden 的 svg 视口裁切（根 svg 或嵌套 svg）：返回该视口在画布上的矩形。
+     注意 getBoundingClientRect 对 SVG 图形返回的是未裁切的几何框，对嵌套 <svg> 返回的是其内容包围盒——视口框须按 x/y/width/height 自己算 */
+  const clipBox = (node, svg, rect) => {
+    const c = box(rect);
+    for (let a = node; a && a !== svg.parentElement; a = a.parentElement) {
+      if (a !== svg && a.tagName.toLowerCase() !== 'svg') continue;
+      if (!['hidden', 'clip'].includes(getComputedStyle(a).overflow)) continue;
+      let r;
+      if (a === svg) r = box(svg.getBoundingClientRect());
+      else {
+        const pm = a.parentElement.getScreenCTM?.();
+        if (!pm) continue;
+        const p1 = mapPt(pm, a.x.baseVal.value, a.y.baseVal.value), p2 = mapPt(pm, a.x.baseVal.value + a.width.baseVal.value, a.y.baseVal.value + a.height.baseVal.value);
+        r = { x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y), width: Math.abs(p2.x - p1.x), height: Math.abs(p2.y - p1.y) };
+      }
+      if (c.x < r.x - 1 || c.y < r.y - 1 || c.x + c.width > r.x + r.width + 1 || c.y + c.height > r.y + r.height + 1) return r;
+    }
+    return null;
+  };
   function visitSvg(svg) {
     if (svg.classList.contains('fx-layer') || svg.classList.contains('ambient-layer')) return;   // 动画层不进快照
-    const rect0 = svg.getBoundingClientRect();
-    if (!visibleRect(rect0)) return;
-    const vb = svg.viewBox.baseVal;
-    if (!vb.width || !vb.height) return;
-    const ux = rect0.width / vb.width, uy = rect0.height / vb.height;
-    const defs = new Map();
-    for (const g of svg.querySelectorAll('linearGradient')) {
-      const stops = [...g.querySelectorAll('stop')].map(stop => svgPaint(stop.getAttribute('stop-color'), defs));
-      const solid = stops.filter(Boolean);
-      defs.set(g.id, solid.length >= 2 ? { from: solid[0].hex, to: solid[solid.length - 1].hex } : null);
-    }
-    const canvasRect = vr => {
-      const left = (vr.left - bounds.left) * sx, top = (vr.top - bounds.top) * sy;
-      return { x: left, y: top, width: vr.width * sx, height: vr.height * sy };
-    };
-    const vrOf = (x, y, w, h) => ({ left: rect0.left + x * ux, top: rect0.top + y * uy, width: w * ux, height: h * uy });
-    for (const node of svg.querySelectorAll('rect, circle, ellipse, line, text, path')) {
-      const style = getComputedStyle(node);
-      if (style.display === 'none' || style.visibility === 'hidden' || node.closest('defs')) continue;
-      const tag = node.tagName;
-      const elOpacity = (() => { const v = parseFloat(node.getAttribute('opacity')); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; })();
-      if (tag === 'circle' || tag === 'ellipse') {
-        const isCircle = tag === 'circle';
-        const cx = px(node.getAttribute('cx')), cy = px(node.getAttribute('cy'));
-        const rx = isCircle ? px(node.getAttribute('r')) : px(node.getAttribute('rx'));
-        const ry = isCircle ? px(node.getAttribute('r')) : px(node.getAttribute('ry'));
-        if (rx <= 0 || ry <= 0) continue;
-        const fill = svgPaint(node.getAttribute('fill'), defs);
-        const stroke = svgPaint(node.getAttribute('stroke'), defs);
-        const sw = px(node.getAttribute('stroke-width')) || 1;
-        const shape = { type: 'shape', ...canvasRect(vrOf(cx - rx, cy - ry, rx * 2, ry * 2)), geometry: 'ellipse' };
-        if (fill && fill.from) shape.gradient = fill;
-        else if (fill) { shape.fill = fill.hex; shape.opacity = fill.alpha * elOpacity; }
-        if (stroke && sw > 0) shape.border = { color: stroke.hex, opacity: stroke.alpha * elOpacity, width: sw * ux, dash: !!node.getAttribute('stroke-dasharray') };
-        emit(shape, node, true);
-      } else if (tag === 'rect') {
-        const x = px(node.getAttribute('x')), y = px(node.getAttribute('y'));
-        const w = px(node.getAttribute('width')), h = px(node.getAttribute('height'));
-        if (w <= 0 || h <= 0) continue;
-        const rx = px(node.getAttribute('rx'));
-        const fill = svgPaint(node.getAttribute('fill'), defs);
-        const stroke = svgPaint(node.getAttribute('stroke'), defs);
-        const sw = px(node.getAttribute('stroke-width')) || 1;
-        const shape = { type: 'shape', ...canvasRect(vrOf(x, y, w, h)), geometry: rx > 0 ? 'roundRect' : 'rect', radius: rx * ux };
-        if (fill && fill.from) shape.gradient = fill;
-        else if (fill) { shape.fill = fill.hex; shape.opacity = fill.alpha * elOpacity; }
-        if (stroke && sw > 0) shape.border = { color: stroke.hex, opacity: stroke.alpha * elOpacity, width: sw * ux, dash: !!node.getAttribute('stroke-dasharray') };
-        emit(shape, node, true);
-      } else if (tag === 'line') {
-        const x1 = px(node.getAttribute('x1')), y1 = px(node.getAttribute('y1'));
-        const x2 = px(node.getAttribute('x2')), y2 = px(node.getAttribute('y2'));
-        const width = Math.abs(x2 - x1), height = Math.abs(y2 - y1);
-        if (width < 0.01 && height < 0.01) continue;
-        const stroke = svgPaint(node.getAttribute('stroke'), defs);
-        if (!stroke) continue;
-        const shape = { type: 'shape', ...canvasRect(vrOf(Math.min(x1, x2), Math.min(y1, y2), width, height)),
-          geometry: 'line', stroke: { color: stroke.hex, width: (px(node.getAttribute('stroke-width')) || 1.5) * ux },
-          arrow: node.hasAttribute('marker-end'), dash: !!node.getAttribute('stroke-dasharray'),
-          flipH: x2 < x1, flipV: y2 < y1 };
-        emit(shape, node, true);
-      } else if (tag === 'text') {
-        const content = node.textContent.trim();
-        if (!content) continue;
-        const x = px(node.getAttribute('x')), y = px(node.getAttribute('y'));
-        const fontSize = (px(node.getAttribute('font-size')) || parseFloat(getComputedStyle(node).fontSize) || 10) * uy;
-        const weight = Number(node.getAttribute('font-weight') || getComputedStyle(node).fontWeight || 400);
-        const fill = svgPaint(node.getAttribute('fill') || getComputedStyle(node).fill, defs);
-        const w = (textMetrics.font = `${getComputedStyle(node).fontWeight} ${getComputedStyle(node).fontSize} ${getComputedStyle(node).fontFamily}`, textMetrics.measureText(content).width) * ux;
-        const anchor = node.getAttribute('text-anchor') || 'start';
-        const xvp = rect0.left + x * ux, yvp = rect0.top + y * uy;
-        const left = anchor === 'middle' ? xvp - w / 2 : anchor === 'end' ? xvp - w : xvp;
-        const height = fontSize * 1.35;
-        const family = firstFontFamily(getComputedStyle(node));
-        const text = { type: 'text', ...canvasRect({ left, top: yvp - fontSize * 0.85, width: w, height }), width: w + 2, wrap: false,
-          paragraphs: [{ align: anchor === 'middle' ? 'center' : anchor === 'end' ? 'right' : 'left',
-            runs: [{ text: content, fontFamily: family, fontSize, color: fill ? fill.hex : '000000', opacity: fill ? fill.alpha * elOpacity : elOpacity, bold: weight >= 600 }] }] };
-        emit(text, node);
-      } else if (tag === 'path') {
-        const d = node.getAttribute('d');
-        if (!d) continue;
-        const segs = parsePathD(d);
-        if (segs.length < 2) continue;
-        const pts = [];
-        for (const sg of segs) { if (sg.p) pts.push(sg.p); if (sg.c) pts.push(sg.c); }   // Z（闭合）段没有坐标，不能进包围盒
-        if (!pts.length) continue;
-        const minX = Math.min(...pts.map(p => p[0])), maxX = Math.max(...pts.map(p => p[0]));
-        const minY = Math.min(...pts.map(p => p[1])), maxY = Math.max(...pts.map(p => p[1]));
-        const stroke = svgPaint(node.getAttribute('stroke'), defs);
-        if (!stroke) continue;
-        const rel = vrOf(minX, minY, maxX - minX, maxY - minY);
-        const origin = [rect0.left + minX * ux, rect0.top + minY * uy];
-        const relSegs = segs.map(sg => {
-          const relPt = p => [Math.round((p[0] - minX) * ux * 100) / 100, Math.round((p[1] - minY) * uy * 100) / 100];
-          if (sg.t === 'Z') return { t: 'Z' };                                  // 闭合段原样保留（导出端映射为 <a:close/>）
-          const out = { t: sg.t, p: relPt(sg.p) };
-          if (sg.c) out.c = relPt(sg.c);
-          return out;
-        });
-        const shape = { type: 'freeform', ...canvasRect(rel), segs: relSegs,
-          stroke: { color: stroke.hex, width: (px(node.getAttribute('stroke-width')) || 1.5) * ux, dash: !!node.getAttribute('stroke-dasharray') } };
-        emit(shape, node, true);
-      }
+    if (!visibleRect(svg.getBoundingClientRect())) return;
+    const skipped = new Set();                                      // 已随祖先整体转图片的节点
+    for (const node of svg.querySelectorAll('*')) {
+      if (skipped.has(node) || node.closest(SVG_SKIP) || node.parentElement?.closest('text')) continue;   // text 的子节点由 text 统一处理
+      const tag = node.tagName.toLowerCase(), style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility !== 'visible') continue;
+      const m = node.getScreenCTM?.();
+      if (!m) continue;                                             // 未渲染
+      const rect = node.getBoundingClientRect();
+      const rasterNode = reason => {
+        if (!(rect.width > 0 || rect.height > 0)) return;           // 零尺寸的定位件不产对象
+        rasterSvg(node, m, style, reason, svg);
+        for (const d of node.querySelectorAll('*')) skipped.add(d);
+      };
+      if (SVG_CONTAINER.has(tag)) { const effect = svgEffect(style); if (effect) rasterNode(effect); continue; }
+      if (Object.hasOwn(SVG_RASTER, tag)) { rasterNode(SVG_RASTER[tag]); continue; }
+      try {
+        const item = drawSvgNode(node, tag, style, m, paintInfo(node, style, svg), clipBox(node, svg, rect));
+        for (const one of Array.isArray(item) ? item : item ? [item] : []) { sources.set(one, node); emit(one, node); }
+      } catch (e) { rasterNode(e.raster ? e.message : `无法分解（${e.message}）`); }
     }
   }
+  /* 单个对象转 PPTX 失败时的降级入口（exportEditable 调用）：把源节点整体转成图片，导出不因一个对象而中止 */
+  const fallback = node => {
+    const rect = node.getBoundingClientRect();
+    if (!visibleRect(rect)) return null;
+    let target;
+    if (node instanceof SVGElement && node.ownerSVGElement) {
+      let root = node.ownerSVGElement;
+      while (root.ownerSVGElement) root = root.ownerSVGElement;
+      const path = [];
+      for (let p = node; p !== root; p = p.parentElement) path.unshift([...p.parentNode.childNodes].indexOf(p));
+      target = { element: node, kind: 'svg', svg: root, path, pad: [0, 0, 0, 0] };
+    } else target = { element: node, kind: 'subtree', padding: { left: 0, top: 0, right: 0, bottom: 0 }, zoom: localZoom(node) };
+    return { type: 'image', ...box(rect), target: targets.push(target) - 1 };
+  };
   function visit(element) {
     const style = getComputedStyle(element), rect = element.getBoundingClientRect();
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(element.tagName) || style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return;
@@ -2146,11 +2417,11 @@ function collectEditableScene(slideIndex) {
     return 0;
   });
   elements.push(...paint.map(entry => entry.item));
-  window.__aicoEditableCapture = { targets, canvas };
-  return { name: canvas.querySelector('section[data-label]')?.getAttribute('data-label') || `第 ${slideIndex + 1} 页`, elements, warnings: [...warnings] };
+  window.__aicoEditableCapture = { targets, canvas, sources, fallback, bakedTexts };
+  return { name: canvas.querySelector('section[data-label]')?.getAttribute('data-label') || `第 ${slideIndex + 1} 页`, elements, warnings: [...warnings], notes };
 }
 /* ═══ COLLECTOR:END ═══ */
-/* —— 页内元素抠图：foreignObject 透明底 PNG（图片类对象用） —— */
+/* —— 页内元素抠图：透明底 PNG（图片类对象用）。HTML 元素走 foreignObject + 克隆体，SVG 节点走 svgNodeImage —— */
     async function elementPng(target) {
         const element = target.element;
         // 直通：<img> 且源为 data URL 时保留原始字节——照片经 foreignObject+2x PNG 重拍会膨胀数十倍（无滤镜/变换时像素与源一致）
@@ -2163,33 +2434,37 @@ function collectEditableScene(slideIndex) {
                 return { blob: new Blob([bytes], { type: 'image/' + m[1] }), ext: m[1] === 'jpeg' ? 'jpg' : 'png' };
             }
         }
-        const rect = element.getBoundingClientRect();
-        const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
         const deckCss = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
-        const clone = element.cloneNode(true);
-        if (target.kind === 'background') {
-            clone.querySelectorAll('*').forEach(n => { n.style.visibility = 'hidden'; });
-            clone.style.color = 'transparent';                     // 自身裸文本节点一并隐藏（否则图内烤字+可编辑文字双份）
-            clone.style.textShadow = 'none';
+        let svg, w, h;
+        if (target.kind === 'svg') ({ svg, w, h } = svgNodeImage(target, deckCss));   // SVG 节点：克隆整棵 svg，只留目标可见
+        else {
+            const rect = element.getBoundingClientRect();
+            w = Math.max(1, Math.round(rect.width)); h = Math.max(1, Math.round(rect.height));
+            const clone = element.cloneNode(true);
+            if (target.kind === 'background') {
+                clone.querySelectorAll('*').forEach(n => { n.style.visibility = 'hidden'; });
+                clone.style.color = 'transparent';                     // 自身裸文本节点一并隐藏（否则图内烤字+可编辑文字双份）
+                clone.style.textShadow = 'none';
+            }
+            // 克隆体强制钉在裁剪原点：绝对定位/偏移样式会让内容飞出裁剪画布，导出成全透明空图（元素消失根因）
+            for (const [prop, value] of [['position', 'absolute'], ['left', '0'], ['top', '0'], ['margin', '0'],
+                                         ['width', rect.width + 'px'], ['height', rect.height + 'px']]) {
+                clone.style.setProperty(prop, value, 'important');
+            }
+            const wrap = document.createElement('div');
+            wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+            const style = document.createElement('style');
+            style.textContent = deckCss + '\n' + CAPTURE_CSS + ANCESTOR_CSS;
+            wrap.appendChild(style);
+            wrap.appendChild(inAncestors(clone, element, window.__aicoEditableCapture.canvas));
+            svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');   // HTML 元素：foreignObject + 克隆体
+            svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            svg.setAttribute('width', w); svg.setAttribute('height', h);
+            const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+            fo.setAttribute('width', '100%'); fo.setAttribute('height', '100%');
+            fo.appendChild(wrap);
+            svg.appendChild(fo);
         }
-        // 克隆体强制钉在裁剪原点：绝对定位/偏移样式会让内容飞出裁剪画布，导出成全透明空图（元素消失根因）
-        for (const [prop, value] of [['position', 'absolute'], ['left', '0'], ['top', '0'], ['margin', '0'],
-                                     ['width', rect.width + 'px'], ['height', rect.height + 'px']]) {
-            clone.style.setProperty(prop, value, 'important');
-        }
-        const wrap = document.createElement('div');
-        wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-        const style = document.createElement('style');
-        style.textContent = deckCss + '\n' + CAPTURE_CSS;
-        wrap.appendChild(style);
-        wrap.appendChild(clone);
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        svg.setAttribute('width', w); svg.setAttribute('height', h);
-        const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
-        fo.setAttribute('width', '100%'); fo.setAttribute('height', '100%');
-        fo.appendChild(wrap);
-        svg.appendChild(fo);
         return new Promise((res, rej) => {
             const img = new Image();
             img.onload = () => {
@@ -2197,12 +2472,70 @@ function collectEditableScene(slideIndex) {
                 canvas.width = w * SCALE; canvas.height = h * SCALE;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                canvas.toBlob(b => b ? res(b) : rej(new Error('canvas.toBlob 失败')), 'image/png');
+                const done = () => canvas.toBlob(b => b ? res(b) : rej(new Error('canvas.toBlob 失败')), 'image/png');
+                if (target.kind !== 'svg') return done();
+                const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;   // 兜底图必须真有内容：全透明 = 抠图失败，交给调用方按失败记录
+                for (let i = 3; i < data.length; i += 4) if (data[i] > 8) return done();
+                rej(new Error('转出的图片是空白的'));
             };
             img.onerror = () => rej(new Error('元素抠图失败'));
             img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
         });
     }
+
+/* —— SVG 节点抠图：外层 svg 的坐标系 = 裁剪区左上角；克隆的根 svg 钉回原位，目标之外全部 visibility:hidden。
+   祖先链只隐藏自身不隐藏其后代（visibility 可被子级覆盖），目标的渲染上下文（viewBox / defs / 继承 / 变换）原样保留 —— */
+function svgNodeImage(target, deckCss) {
+    const element = target.element, root = target.svg;
+    const rect = element.getBoundingClientRect(), rb = root.getBoundingClientRect(), cb = window.__aicoEditableCapture.canvas.getBoundingClientRect();
+    const left = Math.max(cb.left, rect.left - target.pad[0]), top = Math.max(cb.top, rect.top - target.pad[1]);
+    const right = Math.min(cb.right, rect.right + target.pad[2]), bottom = Math.min(cb.bottom, rect.bottom + target.pad[3]);
+    const w = Math.max(1, Math.round(right - left)), h = Math.max(1, Math.round(bottom - top));
+    const clone = root.cloneNode(true);
+    let node = clone;
+    for (const k of target.path) node = node?.childNodes[k];
+    if (!node) throw new Error('SVG 克隆体里找不到目标节点');
+    // defs / marker / filter 等定义类元素不直接渲染，也不许动：<use> / marker 渲染的是被引用元素的计算样式
+    for (const d of clone.querySelectorAll('*')) if (d !== node && !d.contains(node) && !node.contains(d) && !d.closest('defs,marker,symbol,clipPath,mask,pattern,filter')) d.style.setProperty('visibility', 'hidden', 'important');
+    for (let a = node.parentElement; a && a !== clone; a = a.parentElement) a.style.setProperty('visibility', 'hidden', 'important');
+    node.style.setProperty('visibility', 'visible', 'important');
+    // 钉回原位：作为 HTML 文档里的内嵌 svg（在 foreignObject 里）按 CSS 定位，外层 svg 的坐标系 = 裁剪区左上角
+    for (const [prop, value] of [['position', 'absolute'], ['left', rb.left - left + 'px'], ['top', rb.top - top + 'px'], ['width', rb.width + 'px'], ['height', rb.height + 'px']])
+        clone.style.setProperty(prop, value, 'important');
+    const outer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    outer.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    outer.setAttribute('width', w); outer.setAttribute('height', h);
+    const host = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+    host.setAttribute('width', '100%'); host.setAttribute('height', '100%');
+    const wrap = document.createElement('div');
+    wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    const style = document.createElement('style');
+    style.textContent = deckCss + '\n' + CAPTURE_CSS + ANCESTOR_CSS;
+    wrap.appendChild(style);
+    wrap.appendChild(inAncestors(clone, element, window.__aicoEditableCapture.canvas));
+    host.appendChild(wrap); outer.appendChild(host);
+    return { svg: outer, w, h };
+}
+
+/* 抠图时的祖先上下文：依赖祖先的规则（如 .quote-dark .q-line 的背景、.ridge 的透明度）和继承属性（字号 / 颜色）
+   在克隆体里也要照常生效——外包一层「同标签 + 同类名」的惰性祖先，自身不绘制、不参与布局，只为让 CSS 命中 */
+const INERT_ANCESTOR = 'background:none!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;display:block!important;position:static!important;overflow:visible!important;transform:none!important;filter:none!important;opacity:1!important;flex:none!important;';
+const ANCESTOR_CSS = '[data-aico-ancestor]::before,[data-aico-ancestor]::after{content:none!important;display:none!important}';
+function inAncestors(node, element, canvas) {
+    const chain = [];
+    for (let a = element.parentElement; a && a.nodeType === 1 && a !== document.body; a = a.parentElement) {   // 到画布（section.slide）为止
+        chain.push(a);
+        if (a === canvas) break;
+    }
+    for (const a of chain.reverse()) {
+        const wrapper = document.createElement(a.tagName.toLowerCase());
+        wrapper.setAttribute('class', a.getAttribute('class') || '');
+        wrapper.setAttribute('data-aico-ancestor', '');
+        wrapper.setAttribute('style', INERT_ANCESTOR);
+        wrapper.appendChild(node); node = wrapper;
+    }
+    return node;
+}
 
     /* —— 可编辑 OOXML 绘图（自 build_editable_pptx.py Drawing 移植） —— */
     const ALIGN = { left: 'l', center: 'ctr', right: 'r' };
@@ -2210,8 +2543,8 @@ function collectEditableScene(slideIndex) {
     const TABLE_URI = 'http://schemas.openxmlformats.org/drawingml/2006/table';
     class EditableDrawing {
         constructor(w, h) { this.sx = WIDTH / w; this.sy = HEIGHT / h; }
-        x(v) { return Math.round(v * this.sx); }
-        y(v) { return Math.round(v * this.sy); }
+        x(v) { if (!Number.isFinite(v)) throw new Error('坐标不是有限数（NaN / Infinity）'); return Math.round(v * this.sx); }   // 护栏：坏数值不进文件
+        y(v) { if (!Number.isFinite(v)) throw new Error('坐标不是有限数（NaN / Infinity）'); return Math.round(v * this.sy); }
         points(v) { return Math.round(v * this.sy / 127); }
         box(el, line = false) {
             const left = this.x(el.x), top = this.y(el.y);
@@ -2219,11 +2552,26 @@ function collectEditableScene(slideIndex) {
             if ((!line && (width === 0 || height === 0)) || (width === 0 && height === 0)) throw new Error('元素尺寸必须大于零；直线允许一边为零');
             return [left, top, width, height];
         }
-        transform(box, prefix = 'a') { const [l, t, w, h] = box; return `<${prefix}:xfrm><a:off x="${l}" y="${t}"/><a:ext cx="${w}" cy="${h}"/></${prefix}:xfrm>`; }
+        transform(box, prefix = 'a', rot = 0) {                // rot：顺时针角度（SVG / CSS 旋转），写进 xfrm@rot
+            const [l, t, w, h] = box, deg = Math.round(((rot % 360) + 360) % 360 * 60000);
+            return `<${prefix}:xfrm${deg ? ` rot="${deg}"` : ''}><a:off x="${l}" y="${t}"/><a:ext cx="${w}" cy="${h}"/></${prefix}:xfrm>`;
+        }
+        /* 渐变：线性 { stops, ang } / 径向 { stops, cx, cy }；只有一个色标时退化为纯色 */
+        gradFill(g, opacity = 1) {
+            if (!g?.stops?.length) return null;
+            const stops = g.stops.map(s => `<a:gs pos="${Math.round(Math.min(1, Math.max(0, s.pos)) * 100000)}">${solidFill(s.hex, s.alpha * opacity)}</a:gs>`).join('');
+            if (g.stops.length < 2) return solidFill(g.stops[0].hex, g.stops[0].alpha * opacity);
+            const vec = 'ang' in g ? `<a:lin ang="${g.ang}" scaled="1"/>` : `<a:path path="circle"><a:fillToRect l="${g.cx}" t="${g.cy}" r="${g.cx}" b="${g.cy}"/></a:path>`;
+            return `<a:gradFill rotWithShape="1"><a:gsLst>${stops}</a:gsLst>${vec}</a:gradFill>`;
+        }
+        /* 箭头：SVG marker-start → 头端三角，marker-end → 尾端三角（颜色跟随线色） */
+        arrowEnds(el) {
+            return (el.arrowStart ? '<a:headEnd type="triangle" w="med" len="med"/>' : '') + (el.arrow ? '<a:tailEnd type="triangle" w="med" len="med"/>' : '');
+        }
         ln(border, tag = 'ln') {
             if (!border) return `<a:${tag}><a:noFill/></a:${tag}>`;
             const w = this.y(border.width || 0);
-            const fill = border.color ? `<a:solidFill><a:srgbClr val="${border.color}"/></a:solidFill>` : '<a:noFill/>';
+            const fill = border.color ? solidFill(border.color, border.opacity ?? 1) : '<a:noFill/>';
             const dash = border.dash ? '<a:prstDash val="dash"/>' : '<a:prstDash val="solid"/>';
             return `<a:${tag} w="${w}">${fill}${dash}</a:${tag}>`;
         }
@@ -2255,7 +2603,7 @@ function collectEditableScene(slideIndex) {
         }
         text(el, id) {
             return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="文字 ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`
-                + `<p:spPr>${this.transform(this.box(el))}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/>${this.ln()}</p:spPr>`
+                + `<p:spPr>${this.transform(this.box(el), 'a', el.rot || 0)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/>${this.ln()}</p:spPr>`
                 + `<p:txBody>${this.textBody(el.paragraphs, false, el.wrap !== false, el.topInset || 0)}</p:txBody></p:sp>`;
         }
         shape(el, id) {
@@ -2267,30 +2615,23 @@ function collectEditableScene(slideIndex) {
             const flips = (el.flipH ? ' flipH="1"' : '') + (el.flipV ? ' flipV="1"' : '');
             let props = isLine
                 ? `<a:xfrm${flips ? ' ' + flips.trim() : ''}><a:off x="${box[0]}" y="${box[1]}"/><a:ext cx="${box[2]}" cy="${box[3]}"/></a:xfrm>`
-                : this.transform(box);
+                : this.transform(box, 'a', el.rot || 0);
             props += `<a:prstGeom prst="${el.geometry}"><a:avLst>${adj}</a:avLst></a:prstGeom>`;
             if (isLine) {
                 const stroke = el.stroke || { color: '000000', width: 1.5 };
                 const dash = stroke.dash || el.dash ? '<a:prstDash val="dash"/>' : '<a:prstDash val="solid"/>';
-                const arrow = el.arrow ? '<a:tailEnd type="triangle" w="med" len="med"/>' : '';
-                props += `<a:ln w="${this.y(stroke.width || 1.5)}">${solidFill(stroke.color, 1)}${dash}${arrow}</a:ln>`;
+                props += `<a:ln w="${this.y(stroke.width || 1.5)}">${solidFill(stroke.color, stroke.opacity ?? 1)}${dash}${this.arrowEnds(el)}</a:ln>`;
                 return `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="直线 ${id}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr>${props}</p:spPr></p:cxnSp>`;
             }
-            if (el.gradient) {
-                props += `<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="${el.gradient.from}"/></a:gs>`
-                    + `<a:gs pos="100000"><a:srgbClr val="${el.gradient.to}"/></a:gs></a:gsLst><a:lin ang="5400000" scaled="1"/></a:gradFill>`;
-            } else if (el.fill) {
-                props += solidFill(el.fill, el.opacity ?? 1);
-            } else {
-                props += '<a:noFill/>';
-            }
+            props += this.gradFill(el.gradient) ?? (el.fill ? solidFill(el.fill, el.opacity ?? 1) : '<a:noFill/>');
             if (el.border) props += this.ln(el.border);
             return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="形状 ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${props}</p:spPr></p:sp>`;
         }
         freeform(el, id) {
             const w = Math.max(1, Math.round(el.width || 1)), h = Math.max(1, Math.round(el.height || 1));
             const flat = [];
-            for (const seg of el.segs) { flat.push(seg.p); if (seg.c) flat.push(seg.c); }
+            for (const seg of el.segs) { if (seg.p) flat.push(seg.p); if (seg.c1) flat.push(seg.c1); if (seg.c2) flat.push(seg.c2); if (seg.c) flat.push(seg.c); }   // Z（闭合）段没有坐标，不能进包围盒
+            if (!flat.length) throw new Error('路径没有可绘制的坐标');
             const minX = Math.min(...flat.map(p => p[0])), maxX = Math.max(...flat.map(p => p[0]));
             const minY = Math.min(...flat.map(p => p[1])), maxY = Math.max(...flat.map(p => p[1]));
             const spanX = Math.max(1e-6, maxX - minX), spanY = Math.max(1e-6, maxY - minY);
@@ -2299,14 +2640,18 @@ function collectEditableScene(slideIndex) {
                 const pt = p => `<a:pt x="${Math.round((p[0] - minX) / spanX * w)}" y="${Math.round((p[1] - minY) / spanY * h)}"/>`;
                 if (seg.t === 'M') commands.push(`<a:moveTo>${pt(seg.p)}</a:moveTo>`);
                 else if (seg.t === 'L') commands.push(`<a:lnTo>${pt(seg.p)}</a:lnTo>`);
+                else if (seg.t === 'C') commands.push(`<a:cubicBezTo>${pt(seg.c1)}${pt(seg.c2)}${pt(seg.p)}</a:cubicBezTo>`);
                 else if (seg.t === 'Q') commands.push(`<a:cubicBezTo>${pt(seg.c)}${pt(seg.c)}${pt(seg.p)}</a:cubicBezTo>`);
                 else if (seg.t === 'Z') commands.push('<a:close/>');
             }
-            const stroke = el.stroke || { color: '000000', width: 1.5 };
-            const dash = stroke.dash ? '<a:prstDash val="dash"/>' : '<a:prstDash val="solid"/>';
-            const geom = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect/><a:pathLst><a:path w="${w}" h="${h}">${commands.join('')}</a:path></a:pathLst></a:custGeom>`;
-            const props = this.transform(this.box(el)) + geom
-                + `<a:ln w="${this.y(stroke.width || 1.5)}">${solidFill(stroke.color, 1)}${dash}</a:ln>`;
+            if (!commands.length) throw new Error('路径没有可绘制的线段');
+            const stroke = el.border || el.stroke || {};            // 描边由 decorate 挂在 border；stroke 兼容旧清单
+            const line = stroke.color
+                ? `<a:ln w="${this.y(stroke.width || 1.5)}">${solidFill(stroke.color, stroke.opacity ?? 1)}${stroke.dash ? '<a:prstDash val="dash"/>' : '<a:prstDash val="solid"/>'}${stroke.color && this.arrowEnds(el)}</a:ln>`
+                : `<a:ln><a:noFill/></a:ln>`;
+            const geom = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect/><a:pathLst><a:path w="${w}" h="${h}"${el.fillRule === 'evenodd' ? ' fill="evenodd"' : ''}>${commands.join('')}</a:path></a:pathLst></a:custGeom>`;
+            const props = this.transform(this.box(el), 'a', el.rot || 0) + geom
+                + (this.gradFill(el.gradient) ?? (el.fill ? solidFill(el.fill, el.opacity ?? 1) : '<a:noFill/>')) + line;
             return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="自由曲线 ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${props}</p:spPr></p:sp>`;
         }
         table(el, id) {
@@ -2325,34 +2670,70 @@ function collectEditableScene(slideIndex) {
         }
     }
 
-    /* —— 可编辑装配：场景 → 原生对象 XML → PPTX —— */
+    /* —— 可编辑装配：场景 → 原生对象 XML → PPTX。
+       不变量：任何单个对象出问题都不中止整份导出——原生转换失败的 SVG 对象降级为图片，降级也失败则跳过并记录。
+       全过程写入 window.__deckExportReport（每页：对象数 / 转图片清单 / 错误清单），导出保真门禁据此断言。 —— */
     async function exportEditable(deck) {
+        if (window.__deckExportFault) throw new Error(window.__deckExportFault);     // 故障注入点：供门禁回归验证「失败必须快速且可诊断」
         const drawing = new EditableDrawing(W, H);
-        const deckCss = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
         const files = [];
         const mediaByHash = new Map();
         let mediaSeq = 0;
         const slideXmls = [], slideRels = [];
+        const report = { ok: false, error: null, slides: [] };
+        window.__deckExportReport = report;
         for (let i = 0; i < deck.slides.length; i++) {
             deck.flashHint('playerHint', `导出可编辑 PPTX ${i + 1}/${deck.slides.length}…`, 2000);
-            const scene = collectEditableScene(i);
+            const entry = { name: `第 ${i + 1} 页`, elements: 0, raster: [], errors: [] };
+            report.slides.push(entry);
+            let scene;
+            try { scene = collectEditableScene(i); }
+            catch (e) {                                               // 收集器自身异常：整页转图片，页不丢
+                console.error(`[deck-export] 第 ${i + 1} 页场景收集失败，整页按图片导出：`, e);
+                const capture = { targets: [], canvas: document.querySelectorAll('section.slide')[i], sources: new WeakMap() };
+                window.__aicoEditableCapture = capture;
+                scene = { name: `第 ${i + 1} 页`, notes: [], elements: [{ type: 'image', x: 0, y: 0, width: W, height: H,
+                    target: capture.targets.push({ element: capture.canvas, kind: 'subtree', padding: { left: 0, top: 0, right: 0, bottom: 0 }, zoom: 1 }) - 1 }] };
+            }
+            entry.name = scene.name;
+            entry.raster = scene.notes.filter(n => n.kind === 'raster');
             const rels = [[1, 'slideLayout', '../slideLayouts/slideLayout1.xml']];
             const objects = [];
             let id = 2;
+            const addPicture = async el => {                          // 抠图 → 去重入媒体库 → <p:pic>
+                const pass = await elementPng(window.__aicoEditableCapture.targets[el.target]);
+                const blob = pass.blob ?? pass, ext = pass.ext ?? 'png';
+                const u8 = new Uint8Array(await blob.arrayBuffer());
+                const key = u8.length + ':' + crc32(u8);
+                let name = mediaByHash.get(key);
+                if (!name) { name = `image${++mediaSeq}.${ext}`; mediaByHash.set(key, name); files.push({ name: `ppt/media/${name}`, data: u8 }); }
+                const rel = rels.length + 1;
+                rels.push([rel, 'image', `../media/${name}`]);
+                return picture(id++, name, rel, drawing.x(el.x), drawing.y(el.y), drawing.x(el.width), drawing.y(el.height));
+            };
             for (const el of scene.elements) {
-                if (el.type === 'image') {
-                    const target = window.__aicoEditableCapture.targets[el.target];
-                    const pass = await elementPng(target);
-                    const blob = pass.blob ?? pass, ext = pass.ext ?? 'png';
-                    const u8 = new Uint8Array(await blob.arrayBuffer());
-                    const key = u8.length + ':' + crc32(u8);
-                    let name = mediaByHash.get(key);
-                    if (!name) { name = `image${++mediaSeq}.${ext}`; mediaByHash.set(key, name); files.push({ name: `ppt/media/${name}`, data: u8 }); }
-                    const rel = rels.length + 1;
-                    rels.push([rel, 'image', `../media/${name}`]);
-                    objects.push(picture(id++, name, rel, drawing.x(el.x), drawing.y(el.y), drawing.x(el.width), drawing.y(el.height)));
-                } else {
-                    objects.push(drawing[el.type](el, id++));
+                entry.elements++;
+                try { objects.push(el.type === 'image' ? await addPicture(el) : drawing[el.type](el, id++)); }
+                catch (e) {
+                    const capture = window.__aicoEditableCapture, source = el.type === 'image' ? null : capture.sources?.get(el);
+                    const message = `${el.type} 对象导出失败（${e.message}）`;
+                    if (!source) {                                    // 无源节点可降级：记录并跳过，导出继续
+                        entry.errors.push({ message: message + '，已跳过', type: el.type, x: el.x, y: el.y, width: el.width, height: el.height });
+                        console.error(`[deck-export] ${entry.name} ${message}，已跳过`, el);
+                        continue;
+                    }
+                    const tag = source.tagName.toLowerCase(), r = source.getBoundingClientRect(), b = capture.canvas.getBoundingClientRect();
+                    const geometry = { x: (r.left - b.left) * W / b.width, y: (r.top - b.top) * H / b.height, width: r.width * W / b.width, height: r.height * H / b.height };
+                    try {                                             // 源节点整体转图片顶上
+                        const image = capture.fallback(source);
+                        if (!image) throw new Error('源节点不可见');
+                        objects.push(await addPicture(image));
+                        entry.raster.push({ tag, reason: `<${tag}> 原生对象转换失败（${e.message}）—— 已按图片保留`, ...geometry, texts: capture.bakedTexts ? capture.bakedTexts(source) : [] });
+                        console.warn(`[deck-export] ${entry.name} <${tag}> 原生对象转换失败（${e.message}），已按图片保留`);
+                    } catch (e2) {
+                        entry.errors.push({ message: `${message}，转图片也失败（${e2.message}），已跳过`, type: el.type, ...geometry });
+                        console.error(`[deck-export] ${entry.name} ${message}，转图片也失败（${e2.message}），已跳过`);
+                    }
                 }
             }
             slideXmls.push(xml(
@@ -2385,7 +2766,30 @@ function collectEditableScene(slideIndex) {
         files.push({ name: 'ppt/theme/theme1.xml', data: TPL_THEME });
         slideXmls.forEach((sx, i) => files.push({ name: `ppt/slides/slide${i + 1}.xml`, data: sx }));
         slideRels.forEach((rels, i) => files.push({ name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: relationships(rels) }));
-        downloadPptx(zipStore(files), deck, '可编辑 PPTX 已下载 ✓（文字/形状/图表对象可直接编辑）');
+        report.ok = true;
+        const count = key => report.slides.reduce((n, s) => n + s[key].length, 0);
+        const raster = count('raster'), errors = count('errors');
+        if (raster) {                                               // 同页同原因合并，避免刷屏
+            const lines = report.slides.flatMap(s => {
+                const count = new Map();
+                for (const r of s.raster) count.set(r.reason, (count.get(r.reason) || 0) + 1);
+                return [...count].map(([reason, k]) => `  ${s.name} ${reason}${k > 1 ? ` ×${k}` : ''}`);
+            });
+            console.warn(`[deck-export] ${raster} 个图形按图片保留（可整体移动 / 缩放，不可逐件编辑）：\n` + lines.join('\n'));
+        }
+        downloadPptx(zipStore(files), deck, '可编辑 PPTX 已下载 ✓（文字/形状/图表对象可直接编辑）'
+            + (errors ? `；${errors} 个对象导出失败已跳过，详见控制台 [deck-export]` : raster ? `；${raster} 个复杂图形按图片保留，详见控制台 [deck-export]` : ''));
+    }
+
+    function failNotice(deck, message) {                              // 提示条缺失（deck 未放 #playerHint）时自建一次性提示：失败必须对用户可见
+        if (document.getElementById('playerHint')) return deck.flashHint('playerHint', message, 6000);
+        const el = document.createElement('div');
+        el.id = 'playerHint';
+        el.textContent = message;
+        el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483647;max-width:80vw;padding:12px 20px;border-radius:10px;'
+            + 'background:#7f1d1d;color:#fff;font:15px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
     }
 
     function bind(deck) {
@@ -2395,7 +2799,13 @@ function collectEditableScene(slideIndex) {
                 if (btn.dataset.busy) return;
                 const label = btn.textContent;
                 btn.dataset.busy = '1'; btn.textContent = '⤓ 导出中…';
-                try { await fn(deck); } catch (e) { deck.flashHint('playerHint', '导出失败：' + e.message, 4000); }
+                try { await fn(deck); }
+                catch (e) {                                          // 失败必须可诊断：控制台留完整错误与堆栈，提示条指向控制台
+                    console.error('[deck-export] 导出失败：', e);
+                    if (!(window.__deckExportReport?.slides)) window.__deckExportReport = { ok: false, error: null, slides: [] };   // 报告可能还没来得及建
+                    window.__deckExportReport.ok = false; window.__deckExportReport.error = e.message;
+                    failNotice(deck, '导出失败：' + e.message + '（详见浏览器控制台 [deck-export]）');
+                }
                 delete btn.dataset.busy; btn.textContent = label;
             });
         };
