@@ -133,18 +133,18 @@ def page1():
     gate(668, '闸口①', '设计确认')
     o.append(L(694, 114, 706, 114, T4, 1.6))
     chip(714, 884, '加工 SQL')
-    chip(930, 1100, '质检 SQL')
+    chip(930, 1160, 'DQ 规则 SQL')
     o.append(P('M704 114 V70 H916 V114 H920', T4, 1.6, f'{pid}-an'))      # 分叉：质检与编码并行
     o.append(T(810, 62, '并行', 12.5, T3, anchor='middle'))
-    chip(1140, 1280, 'UT 报告')
-    o.append(P('M820 140 V158 H1128 V118', T4, 1.6))                       # 汇合
-    o.append(L(1100, 114, 1132, 114, T4, 1.6, f'{pid}-an'))
-    o.append(L(1280, 114, 1284, 114, T4, 1.6))
-    gate(1310, '闸口②', '交付确认')
-    chip(1340, 1450, '制品包')
-    o.append(L(1336, 114, 1340, 114, T4, 1.6))
-    o.append(L(1450, 114, 1700, 114, T4, 1.6, f'{pid}-an'))
-    o.append(T(1587, 80, '下游：可测试的数据资产', 12.5, T3, anchor='middle'))
+    chip(1200, 1340, 'UT 报告')
+    o.append(P('M820 140 V158 H1188 V118', T4, 1.6))                       # 汇合
+    o.append(L(1160, 114, 1192, 114, T4, 1.6, f'{pid}-an'))
+    o.append(L(1340, 114, 1346, 114, T4, 1.6))
+    gate(1370, '闸口②', '交付确认')
+    chip(1400, 1510, '制品包')
+    o.append(L(1396, 114, 1400, 114, T4, 1.6))
+    o.append(L(1510, 114, 1700, 114, T4, 1.6, f'{pid}-an'))
+    o.append(T(1605, 80, '下游：可测试的数据资产', 12.5, T3, anchor='middle'))
 
     # ── 工具层 ──
     o.append(R(16, 196, 1708, 96, fill=TOOL_BG, rx=10))
@@ -160,9 +160,9 @@ def page1():
 
     strip(150, 634, '预处理 · 预检 · 装配校验（51 条）· 关联实测', '结构闭合 · 引用存在 · 关联安全 ｜ 只管形式，不管方案')
     strip(714, 884, '切片 · 静态检查', '字段覆盖 · 表达式对账')
-    strip(930, 1100, '闭包切片 · 质检校验', '需求对照 · 幻觉列')
-    strip(1140, 1280, 'UT 两阶段', '预检 + 执行')
-    strip(1340, 1450, '制品装配', '')
+    strip(930, 1160, '闭包切片 · DQ 规则校验', '需求对照 · 幻觉列')
+    strip(1200, 1340, 'UT 两阶段', '预检 + 执行')
+    strip(1400, 1510, '制品装配', '')
 
     # ── 模型岗 ──
     o.append(T(34, 408, '模型岗', 16, NAVY, 700))
@@ -181,24 +181,24 @@ def page1():
 
     role(392, 242, '设计岗', '读紧凑视图', '写设计决策', '每个关联带一条安全结论')
     role(799, 95, '编码岗 × N', '读单规则切片', '写加工 SQL', '每条规则起一个 · 表达式直搬')
-    role(1015, 95, '质检岗', '读需求闭包切片', '写质检 SQL', '不读设计口径与加工 SQL')
+    role(1050, 135, 'DQ 岗', '只读需求闭包切片', '独立写 DQ 规则 SQL', '不读设计与加工 SQL，不复核别人的产出')
     o.append(T(1470, 424, 'UT 与制品阶段没有模型岗：纯工具执行', 13, T3, anchor='middle'))
 
     # ── 失败处置：回环画在最下一层 ──
     o.append(T(34, 606, '失败处置', 16, RED, 700))
     o.append(T(34, 630, '回环到根因', 12.5, T3))
-    xd = 1240                                             # UT 工具条内：失败从这里出发
+    xd = 1300                                             # UT 工具条内：失败从这里出发
     o.append(P(f'M{xd} 284 V722 H1076', RED, 3.2))        # 干线：UT → 人定根因
     # 细回环：SQL 报错类 → 原岗自修
     o.append(P(f'M{xd} 548 H799 V500', RED, 1.6, f'{pid}-ar', '6 4'))
-    o.append(L(1015, 548, 1015, 502, RED, 1.6, f'{pid}-ar', '6 4'))
+    o.append(L(1050, 548, 1050, 502, RED, 1.6, f'{pid}-ar', '6 4'))
     o.append(T(907, 538, 'SQL 报错类 → 自修复', 13, RED, 700, anchor='middle'))
-    o.append(T(1128, 538, '恢复原会话 · 最多 3 轮', 12.5, RED, anchor='middle'))
+    o.append(T(1175, 538, '恢复原会话 · 最多 3 轮', 12.5, RED, anchor='middle'))
     # 禁走：告警不回质检岗
-    o.append(L(xd, 452, 1124, 452, T3, 1.4, f'{pid}-ag', '5 4'))
-    o.append(BAN(1182, 452))
-    o.append(T(1176, 426, '告警不自动回修', 12.5, T2, 700, anchor='middle'))
-    o.append(T(1176, 443, '攒到闸口② 人判', 12.5, T2, anchor='middle'))
+    o.append(L(xd, 452, 1199, 452, T3, 1.4, f'{pid}-ag', '5 4'))
+    o.append(BAN(1247, 452))
+    o.append(T(1242, 426, '告警不自动回修', 12.5, T2, 700, anchor='middle'))
+    o.append(T(1242, 443, '攒到闸口② 人判', 12.5, T2, anchor='middle'))
 
     def badge(cx, cy, n):
         o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="12" fill="{RED}"/>')
@@ -213,7 +213,7 @@ def page1():
     o.append(T(1040, 652, '人定根因：带定位证据交人，不空转', 14, AMBER_DK, 700, anchor='middle'))
     o.append(T(1040, 674, '选项：修源端 ｜ 补采纳已声明条件 ｜ 知情接受并留痕', 12.5, T3, anchor='middle'))
     o.append(P('M1004 722 H392 V502', RED, 3.2, f'{pid}-ar'))
-    o.append(T(1160, 712, '数据类问题', 13.5, RED, 700, anchor='middle'))
+    o.append(T(1188, 712, '数据类问题', 13.5, RED, 700, anchor='middle'))
     badge(900, 722, 4)
     o.append(T(878, 704, '自修复：带答案回环，只带裁决，不带分析', 13.5, RED, 700, anchor='middle'))
     badge(392, 600, 5)
@@ -226,7 +226,7 @@ def page1():
     o.append(T(704, 670, '模型在报错压力下会把「做对」换成「过检」', 12.5, T2, anchor='end'))
     o.append(T(704, 690, '去重消症状 · 置空打补丁 · 改字段类型', 12.5, T2, anchor='end'))
     # 图例
-    lx, ly = 1272, 636
+    lx, ly = 1332, 636
     o.append(L(lx, ly, lx + 46, ly, RED, 3))
     o.append(T(lx + 58, ly + 5, '必须经人裁决的回环（数据类）', 13, T2))
     o.append(L(lx, ly + 30, lx + 46, ly + 30, RED, 1.6, dash='6 4'))
@@ -370,12 +370,12 @@ def page2():
     o.append(T(1140, 426, '工具逐表归因：重复来自客户表 c，不是订单表 o', 13, T2))
     o.append(T(1140, 450, '带证据上报人，由人定收敛口径', 13, T2))
     # 差分质检
-    o.append(T(1470, 108, '差分质检', 16.5, NAVY, 700))
+    o.append(T(1470, 108, '差分比对', 16.5, NAVY, 700))
     o.append(R(1470, 126, 176, 58, NAVY, rx=8))
     o.append(T(1558, 151, '主链路', 15, '#fff', 700, anchor='middle'))
     o.append(T(1558, 172, '设计 → 编码', 12.5, '#dce7f8', anchor='middle'))
     o.append(R(1470, 224, 176, 58, '#fff', BLUE, 1.4, 8))
-    o.append(T(1558, 259, '质检岗 · 独立重算', 15, BLUE, 700, anchor='middle'))
+    o.append(T(1558, 259, 'DQ 岗 · 独立重算', 15, BLUE, 700, anchor='middle'))
     o.append(L(1646, 155, 1688, 197, T4, 1.6, f'{pid}-ag'))
     o.append(L(1646, 253, 1688, 211, T4, 1.6, f'{pid}-ag'))
     o.append(f'<circle cx="1704" cy="204" r="20" fill="#fff" stroke="{BLUE}" stroke-width="1.8"/>')
@@ -387,7 +387,7 @@ def page2():
     # 收口
     o.append(HUMAN(1152, 512, 13, 12))
     o.append(T(1176, 518, '机器能判的判完，剩下的语义终裁交人（闸口①②）', 15.5, AMBER_DK, 700))
-    o.append(T(1176, 546, '质检岗是探测器不是裁判：非零行是告警，不是结论', 13, T2))
+    o.append(T(1176, 546, 'DQ 岗是探测器不是裁判：非零行是告警，不是结论', 13, T2))
 
     # ── 底部：点睛 + 证据（降为脚注级）──
     o.append(L(0, 640, 1740, 640, LINE, 1))
@@ -441,9 +441,9 @@ def page3():
 
     # 改造前（参照，灰调）：质检排在设计确认之前
     o.append(T(0, 104, '改造前', 18, T2, 700))
-    o.append(T(0, 128, '质检排在设计确认之前', 12.5, T3))
+    o.append(T(0, 128, 'DQ 排在设计确认之前', 12.5, T3))
     bar(tm(0), tm(40), 80, 70, '设计岗', MUTED)
-    bar(tm(40), tm(60), 80, 70, '质检岗', MUTED_DQ, color=NAVY)
+    bar(tm(40), tm(60), 80, 70, 'DQ 岗', MUTED_DQ, color=NAVY)
     gate(tm(60), 115, '闸口①', 71)
     bar(tm(60), tm(78), 80, 70, '编码岗', MUTED)
     bar(tm(78), tm(86), 80, 70, 'UT', MUTED_UT, TOOL_BD, T2, 14)
@@ -471,7 +471,7 @@ def page3():
     bar(tm(0), tm(40), 336, 82, '设计岗', NAVY)
     gate(tm(40), 377, '闸口①', 330)
     bar(tm(40), tm(60), 336, 39, '编码岗 × N', NAVY, size=14)
-    bar(tm(40), tm(60), 379, 39, '质检岗', BLUE, size=14)
+    bar(tm(40), tm(60), 379, 39, 'DQ 岗', BLUE, size=14)
     bar(tm(60), tm(68), 336, 82, 'UT', TOOL_BG, TOOL_BD, NAVY, 15)
     gate(tm(68), 377, '闸口②', 330)
 
@@ -479,7 +479,7 @@ def page3():
     o.append(T(0, 470, '脚本化', 18, NAVY, 700))
     o.append(R(96, 442, tm(86) - 96, 44, TOOL_BG, TOOL_BD, 1.2, 6))
     for cx, s in ((358, '预处理 · 预检（投影）'), (880, '装配校验 51 条 · 关联实测'),
-                  (1240, '切片 · 静态检查 · 质检校验'), (1408, 'UT 两阶段'), (1512, '制品装配')):
+                  (1240, '切片 · 静态检查 · DQ 校验'), (1408, 'UT 两阶段'), (1512, '制品装配')):
         o.append(T(cx, 470, s, 13, NAVY, 700, anchor='middle'))
     o.append(T(1616, 470, '0 次模型调用', 13.5, BLUE, 700, anchor='middle'))
 
@@ -492,7 +492,7 @@ def page3():
     # 同一个架构的另一面
     o.append(L(216, 616, 1740, 616, LINE, 1))
     o.append(T(0, 621, '同一个架构，准确性的另一面', 13.5, T3, 700))
-    for x, s in ((96, '质检岗读不到设计口径，才有独立的差分重算'),
+    for x, s in ((96, 'DQ 岗读不到设计口径，才有独立的差分重算'),
                  (700, '产物过闸才算数，交接偏差查得出'),
                  (1240, '同输入必同结果，零静默放行')):
         o.append(R(x, 638, 30, 22, NAVY, rx=4))
