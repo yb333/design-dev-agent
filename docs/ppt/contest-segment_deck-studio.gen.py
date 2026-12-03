@@ -413,7 +413,7 @@ def page2():
 # ══════════════════════════════════════════════════════════════════
 def page3():
     pid = 'p3'
-    o = [svg_open(pid, 760)]
+    o = [svg_open(pid, 790)]
     X0, S = 640, 12.0                                   # 横轴：1 分钟 = 12px
 
     def tm(m):
@@ -429,6 +429,16 @@ def page3():
         o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="13" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="2"/>')
         o.append(T(cx, ly, name, 13, AMBER_DK, 700, anchor='middle'))
 
+    def pbox(x0, x1, y, name, sub=None, tool=False):
+        """执行计划里的一个步骤框。"""
+        fill, stroke = (TOOL_BG, TOOL_BD) if tool else ('#fff', NAVY)
+        o.append(R(x0, y, x1 - x0, 44, fill, stroke, 1.4, 8))
+        if sub:
+            o.append(T((x0 + x1) / 2, y + 19, name, 14.5, NAVY, 700, anchor='middle'))
+            o.append(T((x0 + x1) / 2, y + 37, sub, 12.5, T2, anchor='middle'))
+        else:
+            o.append(T((x0 + x1) / 2, y + 28, name, 14.5, NAVY, 700, anchor='middle'))
+
     # 图例
     o.append(R(96, 14, 22, 14, NAVY, rx=3))
     o.append(T(126, 26, '模型岗', 13, T2))
@@ -437,69 +447,95 @@ def page3():
     o.append(f'<circle cx="288" cy="21" r="9" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="1.6"/>')
     o.append(T(304, 26, '人闸口', 13, T2))
 
-    # 焦点带：计划驱动并行省下的等待
-    o.append(R(tm(40), 60, tm(60) - tm(40), 366, BLUE, op=0.10))
+    # ── 执行计划：按执行序的串并行图（串行=箭头，并行=分叉 / 汇合）──
+    o.append(T(96, 74, '执行计划', 19, NAVY, 700))
+    o.append(T(198, 74, '工具从设计派生，按计划发起', 13.5, T3))
+    pbox(96, 216, 112, '① 设计岗')
+    o.append(L(216, 134, 240, 134, T4, 1.8, f'{pid}-an'))
+    pbox(246, 426, 112, '② 装配校验 · 关联实测', tool=True)
+    o.append(L(426, 134, 450, 134, T4, 1.8, f'{pid}-an'))
+    gate(464, 134, '闸口①', 104)
+    o.append(L(478, 134, 512, 134, T4, 1.8, f'{pid}-an'))
+    o.append(L(520, 90, 520, 178, NAVY, 5))                             # 分叉
+    o.append(T(528, 76, '同批并行发起', 12.5, BLUE, 700))
+    o.append(L(520, 106, 528, 106, T4, 1.8, f'{pid}-an'))
+    pbox(536, 826, 84, '③ 编码岗 · 规则组 1', 'R1 ∥ R2 ∥ R3　组内并行')
+    o.append(L(826, 106, 850, 106, T4, 1.8, f'{pid}-an'))
+    o.append(T(838, 76, '组间串行', 12.5, T3, 700, anchor='middle'))
+    pbox(856, 1046, 84, '规则组 2', 'R4 ∥ R5')
+    o.append(L(1046, 106, 1080, 106, T4, 1.8, f'{pid}-an'))
+    o.append(L(520, 162, 528, 162, T4, 1.8, f'{pid}-an'))
+    pbox(536, 826, 140, 'DQ 岗', '有 DQ 需求才起')
+    o.append(L(826, 162, 1080, 162, T4, 1.8))
+    o.append(T(840, 182, '无 DQ 需求：计划里明示跳过', 12.5, T3))
+    o.append(L(1088, 90, 1088, 178, NAVY, 5))                           # 汇合
+    o.append(L(1088, 134, 1114, 134, T4, 1.8, f'{pid}-an'))
+    pbox(1120, 1260, 112, '④ UT 两阶段', tool=True)
+    o.append(L(1260, 134, 1284, 134, T4, 1.8, f'{pid}-an'))
+    gate(1298, 134, '闸口②', 104)
+    o.append(L(1312, 134, 1346, 134, T4, 1.8, f'{pid}-an'))
+    pbox(1352, 1502, 112, '⑤ 制品装配', tool=True)
 
-    # 改造前（参照，灰调）：质检排在设计确认之前
-    o.append(T(0, 104, '改造前', 18, T2, 700))
-    o.append(T(0, 128, 'DQ 排在设计确认之前', 12.5, T3))
-    bar(tm(0), tm(40), 80, 70, '设计岗', MUTED)
-    bar(tm(40), tm(60), 80, 70, 'DQ 岗', MUTED_DQ, color=NAVY)
-    gate(tm(60), 115, '闸口①', 71)
-    bar(tm(60), tm(78), 80, 70, '编码岗', MUTED)
-    bar(tm(78), tm(86), 80, 70, 'UT', MUTED_UT, TOOL_BD, T2, 14)
-    gate(tm(86), 115, '闸口②', 71)
+    # ── 改造前（参照，灰调）：没有执行计划，DQ 排在设计确认之前 ──
+    o.append(T(0, 262, '改造前', 18, T2, 700))
+    o.append(T(0, 286, 'DQ 排在设计确认之前', 12.5, T3))
+    bar(tm(0), tm(40), 240, 44, '设计岗', MUTED, size=14)
+    bar(tm(40), tm(60), 240, 44, 'DQ 岗', MUTED_DQ, color=NAVY, size=14)
+    gate(tm(60), 262, '闸口①', 231)
+    bar(tm(60), tm(78), 240, 44, '编码岗', MUTED, size=14)
+    bar(tm(78), tm(86), 240, 44, 'UT', MUTED_UT, TOOL_BD, T2, 13)
+    gate(tm(86), 262, '闸口②', 231)
 
-    # 现行 · 装置一：上下文工程——原始输入经脚本投影压细后喂给设计岗
-    o.append(T(96, 262, '上下文工程', 20, NAVY, 700))
-    o.append(T(96, 286, '脚本投影，不是模型摘要', 13.5, T3))
-    o.append(R(96, 336, 204, 82, '#f1f3f6', T4, 1.4, 8, '6 4'))
-    o.append(T(198, 372, '需求 + 字段映射', 14, T2, 700, anchor='middle'))
-    o.append(T(198, 400, '133KB', 18, NAVY, 700, anchor='middle'))
-    o.append(L(300, 336, 372, 374, BLUE, 1.8))
-    o.append(L(300, 418, 372, 380, BLUE, 1.8))
-    o.append(R(384, 371, 116, 12, BLUE, rx=3))
-    o.append(T(442, 358, '紧凑视图 24KB', 13, BLUE, 700, anchor='middle'))
-    o.append(T(512, 366, '−82%', 26, BLUE, 700))
-    o.append(L(500, 377, 634, 377, T4, 1.6, f'{pid}-an'))
-    o.append(T(0, 382, '现行', 18, BLUE, 700))
+    # ── 装置一：上下文工程——原始输入经脚本投影压细后喂给设计岗 ──
+    o.append(T(96, 322, '上下文工程', 20, NAVY, 700))
+    o.append(T(96, 344, '脚本投影，不是模型摘要', 13.5, T3))
+    o.append(T(96, 366, '推：常用输入由脚本预先投影；拉：9 个岗位工具按需取料', 13, T2))
+    o.append(T(96, 386, '闭包切片 · 预填表单 · 零参数派生 · 输出即用', 12.5, T3))
+    o.append(R(96, 398, 204, 80, '#f1f3f6', T4, 1.4, 8, '6 4'))
+    o.append(T(198, 433, '需求 + 字段映射', 14, T2, 700, anchor='middle'))
+    o.append(T(198, 461, '133KB', 18, NAVY, 700, anchor='middle'))
+    o.append(L(300, 398, 372, 435, BLUE, 1.8))
+    o.append(L(300, 478, 372, 441, BLUE, 1.8))
+    o.append(R(384, 438, 116, 12, BLUE, rx=3))
+    o.append(T(442, 425, '紧凑视图 24KB', 13, BLUE, 700, anchor='middle'))
+    o.append(T(512, 433, '−82%', 26, BLUE, 700))
+    o.append(L(500, 444, 634, 444, T4, 1.6, f'{pid}-an'))
+    o.append(T(0, 444, '按计划执行', 18, BLUE, 700))
 
-    # 现行 · 装置二：计划驱动并行——焦点数字
-    o.append(P(f'M{tm(40) + 4:g} 186 V196 H{tm(60) - 4:g} V186', BLUE, 2.2))
-    o.append(T(1240, 240, '少等 20 分钟', 38, BLUE, 700, anchor='middle'))
-    o.append(T(1240, 268, '计划驱动并行 · 内网实测', 13.5, BLUE, 700, anchor='middle'))
-    o.append(T(1240, 296, '并行分组写进设计，执行计划由工具派生', 13, T2, anchor='middle'))
-    bar(tm(0), tm(40), 336, 82, '设计岗', NAVY)
-    gate(tm(40), 377, '闸口①', 330)
-    bar(tm(40), tm(60), 336, 39, '编码岗 × N', NAVY, size=14)
-    bar(tm(40), tm(60), 379, 39, 'DQ 岗', BLUE, size=14)
-    bar(tm(60), tm(68), 336, 82, 'UT', TOOL_BG, TOOL_BD, NAVY, 15)
-    gate(tm(68), 377, '闸口②', 330)
+    # ── 装置二：计划驱动并行——按上面的计划执行，焦点数字 ──
+    o.append(R(tm(40), 228, tm(60) - tm(40), 262, BLUE, op=0.10))
+    o.append(P(f'M{tm(40) + 4:g} 306 V316 H{tm(60) - 4:g} V306', BLUE, 2.2))
+    o.append(T(1240, 356, '少等 20 分钟', 34, BLUE, 700, anchor='middle'))
+    o.append(T(1240, 384, '计划驱动并行 · 实测', 13.5, BLUE, 700, anchor='middle'))
+    bar(tm(0), tm(40), 396, 82, '设计岗', NAVY)
+    gate(tm(40), 437, '闸口①', 390)
+    bar(1120, 1290, 396, 38, '组 1：R1 ∥ R2 ∥ R3', NAVY, size=13)
+    o.append(L(1290, 415, 1312, 415, T4, 1.6, f'{pid}-an'))
+    bar(1316, 1440, 396, 38, '组 2：R4 ∥ R5', NAVY, size=13)
+    bar(1120, 1440, 438, 40, 'DQ 岗 · 与编码同批发起', BLUE, size=13)
+    bar(1440, 1536, 396, 82, 'UT', TOOL_BG, TOOL_BD, NAVY, 15)
+    gate(1536, 437, '闸口②', 390)
 
-    # 现行 · 装置三：脚本化——整条流水线下面铺一层确定性脚本
-    o.append(T(0, 470, '脚本化', 18, NAVY, 700))
-    o.append(R(96, 442, tm(86) - 96, 44, TOOL_BG, TOOL_BD, 1.2, 6))
-    for cx, s in ((358, '预处理 · 预检（投影）'), (880, '装配校验 51 条 · 关联实测'),
-                  (1240, '切片 · 静态检查 · DQ 校验'), (1408, 'UT 两阶段'), (1512, '制品装配')):
-        o.append(T(cx, 470, s, 13, NAVY, 700, anchor='middle'))
-    o.append(T(1616, 470, '0 次模型调用', 13.5, BLUE, 700, anchor='middle'))
-
-    # 补充说明：挂在各自装置下
-    o.append(T(96, 308, '推：常用输入由脚本预先投影；拉：9 个岗位工具按需取料', 13, T2))
-    o.append(T(96, 328, '闭包切片 · 预填表单 · 零参数派生 · 输出即用', 12.5, T3))
-    o.append(T(96, 556, '确定性步骤全交给脚本：装配 + 51 条校验 4 毫秒，预处理 0.4 秒', 13.5, T2))
-    o.append(T(96, 580, '落盘即缓存：算过的不重算，失败只重跑失败段', 13.5, T2))
+    # ── 装置三：脚本化——整条流水线下面铺一层确定性脚本 ──
+    o.append(T(0, 540, '脚本化', 18, NAVY, 700))
+    o.append(R(96, 512, tm(86) - 96, 44, TOOL_BG, TOOL_BD, 1.2, 6))
+    o.append(T(112, 540, '0 次模型调用', 13.5, BLUE, 700))
+    for cx, s in ((358, '预处理 · 预检（投影）'), (880, '装配校验 51 条 · 关联实测 · 建表 DDL'),
+                  (1262, '切片 · 静态检查 · DQ 校验'), (1468, 'UT 两阶段'), (1600, '制品装配')):
+        o.append(T(cx, 540, s, 13, NAVY, 700, anchor='middle'))
+    o.append(T(96, 592, '确定性步骤全交给脚本：装配 + 51 条校验 4 毫秒，预处理 0.4 秒', 13.5, T2))
+    o.append(T(96, 616, '落盘即缓存：算过的不重算，失败只重跑失败段', 13.5, T2))
 
     # 同一个架构的另一面
-    o.append(L(216, 616, 1740, 616, LINE, 1))
-    o.append(T(0, 621, '同一个架构，准确性的另一面', 13.5, T3, 700))
+    o.append(L(216, 680, 1740, 680, LINE, 1))
+    o.append(T(0, 685, '同一个架构，准确性的另一面', 13.5, T3, 700))
     for x, s in ((96, 'DQ 岗读不到设计口径，才有独立的差分重算'),
                  (700, '产物过闸才算数，交接偏差查得出'),
                  (1240, '同输入必同结果，零静默放行')):
-        o.append(R(x, 638, 30, 22, NAVY, rx=4))
-        o.append(T(x + 15, 655, '准', 14, '#fff', 700, anchor='middle'))
-        o.append(T(x + 42, 655, s, 14.5, NAVY, 700))
-    o.append(T(0, 726, '时间轴时长为示意；实测数：闸口①少等 20 分钟（内网，基线 40 分钟）、视图 −82% 与校验耗时（本地）', 12.5, T3))
+        o.append(R(x, 698, 30, 22, NAVY, rx=4))
+        o.append(T(x + 15, 715, '准', 14, '#fff', 700, anchor='middle'))
+        o.append(T(x + 42, 715, s, 14.5, NAVY, 700))
+    o.append(T(0, 772, '时间轴时长为示意；实测数：闸口①少等 20 分钟（基线 40 分钟）、视图 −82%、校验与预处理耗时', 12.5, T3))
     o.append('</svg>')
     return section(4, '1.3 上下文工程·并行·脚本化', '1.3 · 设计开发段 / 上下文工程 · 并行 · 脚本化',
                    '上下文工程、计划驱动并行、脚本化：<span class="key">输入更小，等待更短，调用更少</span>',
