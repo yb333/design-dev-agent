@@ -251,109 +251,101 @@ def page1():
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 1 页（新画）· 多 agent 协作架构：对着大模型三处靠不住，三件事分开并用结构保证
-# 左：大模型靠不住的三处；右：三条泳道（脚本 / 模型岗 / 人），交付路径在三条道之间来回；
-# 末端：效果数字。回路只留一个框、一条回主线的箭头。展开页的名字标在图上对应的位置。
+# 第 1 页 · 多 agent 协作架构：标题=通过三件事分开解决了大模型无法自证正确；下面是架构图
+# 三条泳道（脚本 / 模型岗 / 人），交付路径在三条道之间来回，没有一步是模型自己查自己；
+# 每条道的头上写这条道的规矩和它的来由；三个展开点同样式（蓝底标签），编号与展开页页眉一致；
+# 最右深蓝块是效果；回路只留一个框、一条回主线的箭头。
 # ══════════════════════════════════════════════════════════════════
 def page1_new():
     pid = 'pn'
     o = [svg_open(pid, 720)]
 
-    def trait(cy, n, title, l1, l2):
-        o.append(f'<circle cx="14" cy="{cy}" r="13" fill="{NAVY}"/>')
-        o.append(T(14, cy + 4.5, n, 13, '#fff', 700, anchor='middle'))
-        o.append(T(40, cy + 6, title, 18, NAVY, 700))
-        o.append(T(40, cy + 34, l1, 13.5, T2))
-        o.append(T(40, cy + 56, l2, 13.5, T2))
-
-    def snode(x0, name, sub, sub_c=T3):
-        o.append(R(x0, 83, 150, 64, '#fff', TOOL_BD, 1.2, 8))
-        o.append(T(x0 + 75, 121 if not sub else 113, name, 15, NAVY, 700, anchor='middle'))
+    def snode(x0, name, sub):
+        o.append(R(x0, 83, 180, 64, '#fff', TOOL_BD, 1.2, 8))
+        o.append(T(x0 + 90, 113 if sub else 121, name, 15, NAVY, 700, anchor='middle'))
         if sub:
-            o.append(T(x0 + 75, 135, sub, 12.5, sub_c, None if sub_c == T3 else 700, anchor='middle'))
+            o.append(T(x0 + 90, 135, sub, 12.5, T3, anchor='middle'))
 
-    def mnode(x0, y0, h, name, sub, hook=None):
-        o.append(R(x0, y0, 150, h, NAVY, rx=8))
-        o.append(T(x0 + 75, y0 + 21, name, 15, '#fff', 700, anchor='middle'))
-        o.append(T(x0 + 75, y0 + 41, sub, 12.5, '#dce7f8', anchor='middle'))
-        if hook:
-            o.append(T(x0 + 75, y0 + 74, hook, 12.5, BLUELT, 700, anchor='middle'))
+    def mnode(x0, y0, h, name, sub):
+        o.append(R(x0, y0, 180, h, NAVY, rx=8))
+        o.append(T(x0 + 90, y0 + 21, name, 15, '#fff', 700, anchor='middle'))
+        o.append(T(x0 + 90, y0 + 41, sub, 12.5, '#dce7f8', anchor='middle'))
 
     def human(cx, name):
         o.append(HUMAN(cx, 445, 20, 14))
         o.append(T(cx + 30, 450, name, 15, AMBER_DK, 700))
 
-    # ── 左：大模型靠不住的三处 ──
-    o.append(T(0, 20, '大模型靠不住的三处', 16, NAVY, 700))
-    trait(117, '1', '当不了尺子', '输出是采样出来的，', '同一份东西查两遍可以不一样')
-    trait(249, '2', '会改到能过', '面对检查，把「做对」', '换成「过检」')
-    trait(400, '3', '查不了自己', '没有外部反馈，自我纠错', '基本无效，还偏爱自己的输出')
-    # 引线：特点 → 对应的规矩（①→脚本道，②→模型岗道，③→箭头）
-    o.append(P('M340 139 H474', BLUE, 1.6, f'{pid}-ab'))
-    o.append(P('M340 271 H474', BLUE, 1.6, f'{pid}-ab'))
-    o.append(P('M340 421 H432 V550 H474', BLUE, 1.6, f'{pid}-ab'))
+    def pill(x, y, s):
+        """展开点标签：三个同样式，标在各自的位置上；前面的编号与展开页的页眉一致。"""
+        o.append(R(x, y, 140, 34, BLUE, rx=17))
+        o.append(T(x + 70, y + 23, s, 15, '#fff', 700, anchor='middle'))
 
-    # ── 右：三条泳道 ──
-    o.append(T(470, 20, '编排岗负责调度：起岗位、跑脚本，自己不写产物', 13, T3))
-    o.append(R(470, 40, 1010, 150, TOOL_BG, rx=10))
-    o.append(R(470, 205, 1010, 150, SPINE_BG, rx=10))
-    o.append(R(470, 370, 1010, 150, '#fdf6e3', rx=10))
-    for y, name, c in ((104, '脚本', NAVY), (236, '模型岗', NAVY), (401, '人', AMBER_DK)):
-        o.append(T(484, y, name, 16, c, 700))
-    for x, y, line in ((484, 130, '检查是脚本在做，'), (484, 148, '不是模型'),
-                       (484, 262, '只能改自己写的产物，'), (484, 280, '改不了检查标准'),
-                       (484, 427, '只做裁决，'), (484, 445, '拿不准的交人')):
-        o.append(T(x, y, line, 12.5, T2))
+    # ── 三条泳道：道头写规矩和来由 ──
+    o.append(T(0, 20, '编排岗负责调度：起岗位、跑脚本，自己不写产物', 13, T3))
+    o.append(R(0, 40, 1340, 150, TOOL_BG, rx=10))
+    o.append(R(0, 205, 1340, 150, SPINE_BG, rx=10))
+    o.append(R(0, 370, 1340, 150, '#fdf6e3', rx=10))
+    for y, name, c in ((76, '脚本', NAVY), (241, '模型岗', NAVY), (406, '人', AMBER_DK)):
+        o.append(T(16, y, name, 16, c, 700))
+    for y, line, c in ((108, '检查是脚本在做，不是模型', T2), (130, '模型的输出是采样出来的，', T3), (148, '当不了尺子', T3),
+                       (273, '只能改自己写的产物，', T2), (291, '改不了检查标准', T2), (313, '面对检查，模型会改到「能过」', T3),
+                       (432, '只做裁决，拿不准的交人', T2), (452, '口径、数据这类问题，模型没有依据判', T3)):
+        o.append(T(16, y, line, 12.5, c))
 
-    # 交付路径：脚本 → 模型岗 → 脚本 → 人 → 模型岗 → 脚本 → 人 → 脚本 → 效果
-    o.append(T(640, 68, '需求 · 字段映射', 12.5, T3))
-    o.append(L(715, 147, 715, 232, T4, 1.6, f'{pid}-ag'))                    # 精简输入 → 设计岗
-    o.append(P('M790 280 H850 V153', T4, 1.6, f'{pid}-ag'))                  # 设计 → 设计检查
-    o.append(T(842, 215, '设计', 12, T3, anchor='end'))
-    o.append(L(885, 147, 885, 419, T4, 1.6, f'{pid}-ag'))                    # 检查结果 → 设计确认
-    o.append(T(895, 240, '检查结果', 12, T3))
-    o.append(P('M907 445 H960 V248 H976', T4, 1.6, f'{pid}-ag'))             # 设计确认 → 编码岗、DQ 岗
-    o.append(P('M960 312 H976', T4, 1.6, f'{pid}-ag'))
-    o.append(P('M1130 312 H1140 V115 H1146', T4, 1.6, f'{pid}-ag'))          # 加工 SQL、DQ 规则 → 检查
-    o.append(L(1130, 248, 1140, 248, T4, 1.6))
-    o.append(L(1225, 147, 1225, 419, T4, 1.6, f'{pid}-ag'))                  # UT 报告 → 交付确认
-    o.append(T(1235, 240, 'UT 报告', 12, T3))
-    o.append(P('M1247 445 H1285 V115 H1316', T4, 1.6, f'{pid}-ag'))          # 交付确认 → 制品包
-    o.append(L(1470, 115, 1494, 115, T4, 1.6, f'{pid}-ag'))                  # 制品包 → 效果
+    # ── 交付路径：脚本 → 模型岗 → 脚本 → 人 → 模型岗 → 脚本 → 人 → 脚本 → 效果 ──
+    o.append(T(240, 68, '需求 · 字段映射', 12.5, T3))
+    o.append(L(330, 147, 330, 242, T4, 1.6, f'{pid}-ag'))                    # 精简输入 → 设计岗
+    o.append(P('M420 280 H500 V153', T4, 1.6, f'{pid}-ag'))                  # 设计 → 设计检查
+    o.append(T(492, 215, '设计', 12, T3, anchor='end'))
+    o.append(L(550, 147, 550, 419, T4, 1.6, f'{pid}-ag'))                    # 检查结果 → 设计确认
+    o.append(T(562, 240, '检查结果', 12, T3))
+    o.append(P('M572 445 H660 V248 H676', T4, 1.6, f'{pid}-ag'))             # 设计确认 → 编码岗、DQ 岗
+    o.append(P('M660 312 H676', T4, 1.6, f'{pid}-ag'))
+    o.append(P('M860 312 H870 V115 H896', T4, 1.6, f'{pid}-ag'))             # 加工 SQL、DQ 规则 → 检查
+    o.append(L(860, 248, 870, 248, T4, 1.6))
+    o.append(L(990, 147, 990, 419, T4, 1.6, f'{pid}-ag'))                    # UT 报告 → 交付确认
+    o.append(T(1002, 240, 'UT 报告', 12, T3))
+    o.append(P('M1012 445 H1055 V115 H1116', T4, 1.6, f'{pid}-ag'))          # 交付确认 → 制品包
+    o.append(L(1300, 115, 1374, 115, T4, 1.6, f'{pid}-ag'))                  # 制品包 → 效果
 
-    snode(640, '精简输入', '输入压缩', BLUE)
-    snode(810, '设计检查', '到库里实测')
-    snode(1150, 'SQL·DQ 检查', 'UT')
-    snode(1320, '制品包', '')
-    mnode(640, 238, 84, '设计岗', '写设计', '产出可验证')
-    mnode(980, 222, 52, '编码岗', '写加工 SQL')
-    mnode(980, 286, 52, 'DQ 岗', '写 DQ 规则')
-    o.append(T(1055, 218, '并行', 12.5, BLUE, 700, anchor='middle'))
-    human(885, '设计确认')
-    human(1225, '交付确认')
-    # 第三条规矩落在箭头上
-    o.append(T(484, 550, '岗位之间只传产物，不传上下文', 13.5, BLUE, 700))
+    snode(240, '精简输入', '输入压缩')
+    snode(460, '设计检查', '到库里实测')
+    snode(900, 'SQL·DQ 检查', 'UT')
+    snode(1120, '制品包', '')
+    mnode(240, 248, 64, '设计岗', '写设计')
+    mnode(680, 222, 52, '编码岗', '写加工 SQL')
+    mnode(680, 286, 52, 'DQ 岗', '写 DQ 规则')
+    o.append(T(770, 218, '并行', 12.5, T3, 700, anchor='middle'))
+    human(550, '设计确认')
+    human(990, '交付确认')
+
+    # ── 三个展开点：同样式，各标在自己的位置上（与道名同一行）──
+    pill(84, 55, '1.4 交付更快')
+    pill(84, 220, '1.2 产出可验证')
+    # 落在箭头上的规矩
+    o.append(T(16, 550, '岗位之间只传产物，不传上下文', 13.5, BLUE, 700))
+    o.append(T(262, 550, '模型查不了自己，检查者不能读到生成者的思路', 12, T3))
 
     # ── 效果 ──
-    o.append(R(1500, 40, 240, 480, NAVY, rx=12))
-    o.append(T(1620, 92, '效果', 16, '#9fc0f0', 700, anchor='middle'))
-    o.append(T(1620, 134, '准确率', 22, '#fff', 700, anchor='middle'))
-    o.append(T(1620, 214, '80.5%', 44, '#8fa6cc', 700, anchor='middle'))
-    o.append(T(1620, 266, '↓', 30, '#9fc0f0', 700, anchor='middle'))
-    o.append(T(1620, 352, '93.4%', 60, '#fff', 700, anchor='middle'))
-    o.append(T(1620, 394, '+12.9 个百分点', 15, '#dce7f8', anchor='middle'))
+    o.append(R(1380, 40, 360, 480, NAVY, rx=12))
+    o.append(T(1560, 100, '效果', 16, '#9fc0f0', 700, anchor='middle'))
+    o.append(T(1560, 148, '准确率', 24, '#fff', 700, anchor='middle'))
+    o.append(T(1560, 232, '80.5%', 52, '#8fa6cc', 700, anchor='middle'))
+    o.append(T(1560, 282, '↓', 30, '#9fc0f0', 700, anchor='middle'))
+    o.append(T(1560, 394, '93.4%', 72, '#fff', 700, anchor='middle'))
+    o.append(T(1560, 438, '+12.9 个百分点', 17, '#dce7f8', anchor='middle'))
 
     # ── 回路：一个框、一条回主线的箭头 ──
-    o.append(L(1055, 527, 1055, 576, RED, 1.4, f'{pid}-ar', '5 4'))
-    o.append(T(1043, 558, '任何一步出错', 12.5, RED, 700, anchor='end'))
-    o.append(R(640, 584, 830, 92, '#fdf3f2', RED, 1.4, 10))
-    o.append(T(664, 616, '出错走回路', 17, RED, 700))
-    o.append(T(664, 650, '自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑', 14, T1))
-    o.append(P('M1470 630 H1490 V280 H1482', RED, 1.6, f'{pid}-ar'))
-    o.append(T(1470, 268, '答案带回原岗位，接着跑', 12.5, RED, 700, anchor='end'))
+    o.append(L(770, 527, 770, 576, T3, 1.4, f'{pid}-ag', '5 4'))
+    o.append(T(758, 558, '任何一步出错', 12.5, T2, 700, anchor='end'))
+    o.append(R(200, 584, 1140, 92, '#fff', LINE, 1.4, 10))
+    pill(224, 606, '1.3 出错走回路')
+    o.append(T(388, 636, '自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑', 14, T1))
+    o.append(P('M1340 630 H1360 V280 H1352', T3, 1.6, f'{pid}-ag'))
+    o.append(T(1344, 268, '答案带回原岗位，接着跑', 12.5, T2, 700, anchor='end'))
     o.append('</svg>')
     return section(2, '1.1 架构', '1.1 · 设计开发段 / 架构',
-                   '多 agent 协作架构：<span class="key">模型生成、脚本校验、人做裁决，出错走回路</span>',
+                   '通过“模型生成、脚本检查、人裁决”三件事分开，<span class="key">解决了大模型无法自证正确的问题</span>',
                    '大模型写得出“像对的”，证明不了“是对的”——判断对错的标准不在模型里，'
                    '只能放在它外面，而且要放在它够不着的地方',
                    '\n'.join(o))

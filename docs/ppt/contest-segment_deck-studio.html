@@ -315,97 +315,85 @@ table.ys .group { border: 3px solid #10192e; }
 <section class="slide" data-label="1.1 架构">
   <div class="brand-corner"><i></i><i></i></div>
   <div class="eyebrow">1.1 · 设计开发段 / 架构</div>
-  <h3 class="title">多 agent 协作架构：<span class="key">模型生成、脚本校验、人做裁决，出错走回路</span></h3>
+  <h3 class="title">通过“模型生成、脚本检查、人裁决”三件事分开，<span class="key">解决了大模型无法自证正确的问题</span></h3>
   <p class="claim">大模型写得出“像对的”，证明不了“是对的”——判断对错的标准不在模型里，只能放在它外面，而且要放在它够不着的地方</p>
   <div class="body-area" style="margin-top:18px">
 <svg viewBox="0 0 1740 720" width="1740" height="720" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="pn-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="pn-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="pn-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="pn-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<text x="0" y="20" font-size="16" fill="#16294a" font-weight="700">大模型靠不住的三处</text>
-<circle cx="14" cy="117" r="13" fill="#16294a"/>
-<text x="14" y="121.5" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">1</text>
-<text x="40" y="123" font-size="18" fill="#16294a" font-weight="700">当不了尺子</text>
-<text x="40" y="151" font-size="13.5" fill="#4b5b73">输出是采样出来的，</text>
-<text x="40" y="173" font-size="13.5" fill="#4b5b73">同一份东西查两遍可以不一样</text>
-<circle cx="14" cy="249" r="13" fill="#16294a"/>
-<text x="14" y="253.5" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">2</text>
-<text x="40" y="255" font-size="18" fill="#16294a" font-weight="700">会改到能过</text>
-<text x="40" y="283" font-size="13.5" fill="#4b5b73">面对检查，把「做对」</text>
-<text x="40" y="305" font-size="13.5" fill="#4b5b73">换成「过检」</text>
-<circle cx="14" cy="400" r="13" fill="#16294a"/>
-<text x="14" y="404.5" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">3</text>
-<text x="40" y="406" font-size="18" fill="#16294a" font-weight="700">查不了自己</text>
-<text x="40" y="434" font-size="13.5" fill="#4b5b73">没有外部反馈，自我纠错</text>
-<text x="40" y="456" font-size="13.5" fill="#4b5b73">基本无效，还偏爱自己的输出</text>
-<path d="M340 139 H474" fill="none" stroke="#2f6fd0" stroke-width="1.6" marker-end="url(#pn-ab)" stroke-linejoin="round"/>
-<path d="M340 271 H474" fill="none" stroke="#2f6fd0" stroke-width="1.6" marker-end="url(#pn-ab)" stroke-linejoin="round"/>
-<path d="M340 421 H432 V550 H474" fill="none" stroke="#2f6fd0" stroke-width="1.6" marker-end="url(#pn-ab)" stroke-linejoin="round"/>
-<text x="470" y="20" font-size="13" fill="#7b8899">编排岗负责调度：起岗位、跑脚本，自己不写产物</text>
-<rect x="470" y="40" width="1010" height="150" rx="10" fill="#eef4fd"/>
-<rect x="470" y="205" width="1010" height="150" rx="10" fill="#f3f5f8"/>
-<rect x="470" y="370" width="1010" height="150" rx="10" fill="#fdf6e3"/>
-<text x="484" y="104" font-size="16" fill="#16294a" font-weight="700">脚本</text>
-<text x="484" y="236" font-size="16" fill="#16294a" font-weight="700">模型岗</text>
-<text x="484" y="401" font-size="16" fill="#9a5b00" font-weight="700">人</text>
-<text x="484" y="130" font-size="12.5" fill="#4b5b73">检查是脚本在做，</text>
-<text x="484" y="148" font-size="12.5" fill="#4b5b73">不是模型</text>
-<text x="484" y="262" font-size="12.5" fill="#4b5b73">只能改自己写的产物，</text>
-<text x="484" y="280" font-size="12.5" fill="#4b5b73">改不了检查标准</text>
-<text x="484" y="427" font-size="12.5" fill="#4b5b73">只做裁决，</text>
-<text x="484" y="445" font-size="12.5" fill="#4b5b73">拿不准的交人</text>
-<text x="640" y="68" font-size="12.5" fill="#7b8899">需求 · 字段映射</text>
-<line x1="715" y1="147" x2="715" y2="232" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
-<path d="M790 280 H850 V153" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
-<text x="842" y="215" font-size="12" fill="#7b8899" text-anchor="end">设计</text>
-<line x1="885" y1="147" x2="885" y2="419" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
-<text x="895" y="240" font-size="12" fill="#7b8899">检查结果</text>
-<path d="M907 445 H960 V248 H976" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
-<path d="M960 312 H976" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
-<path d="M1130 312 H1140 V115 H1146" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
-<line x1="1130" y1="248" x2="1140" y2="248" stroke="#aab5c3" stroke-width="1.6"/>
-<line x1="1225" y1="147" x2="1225" y2="419" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
-<text x="1235" y="240" font-size="12" fill="#7b8899">UT 报告</text>
-<path d="M1247 445 H1285 V115 H1316" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
-<line x1="1470" y1="115" x2="1494" y2="115" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
-<rect x="640" y="83" width="150" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="715" y="113" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">精简输入</text>
-<text x="715" y="135" font-size="12.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">输入压缩</text>
-<rect x="810" y="83" width="150" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="885" y="113" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">设计检查</text>
-<text x="885" y="135" font-size="12.5" fill="#7b8899" text-anchor="middle">到库里实测</text>
-<rect x="1150" y="83" width="150" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1225" y="113" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">SQL·DQ 检查</text>
-<text x="1225" y="135" font-size="12.5" fill="#7b8899" text-anchor="middle">UT</text>
-<rect x="1320" y="83" width="150" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1395" y="121" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">制品包</text>
-<rect x="640" y="238" width="150" height="84" rx="8" fill="#16294a"/>
-<text x="715" y="259" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
-<text x="715" y="279" font-size="12.5" fill="#dce7f8" text-anchor="middle">写设计</text>
-<text x="715" y="312" font-size="12.5" fill="#63b3ff" font-weight="700" text-anchor="middle">产出可验证</text>
-<rect x="980" y="222" width="150" height="52" rx="8" fill="#16294a"/>
-<text x="1055" y="243" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">编码岗</text>
-<text x="1055" y="263" font-size="12.5" fill="#dce7f8" text-anchor="middle">写加工 SQL</text>
-<rect x="980" y="286" width="150" height="52" rx="8" fill="#16294a"/>
-<text x="1055" y="307" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">DQ 岗</text>
-<text x="1055" y="327" font-size="12.5" fill="#dce7f8" text-anchor="middle">写 DQ 规则</text>
-<text x="1055" y="218" font-size="12.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">并行</text>
-<circle cx="885" cy="445" r="20" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="885" y="450.04" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="915" y="450" font-size="15" fill="#9a5b00" font-weight="700">设计确认</text>
-<circle cx="1225" cy="445" r="20" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="1225" y="450.04" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="1255" y="450" font-size="15" fill="#9a5b00" font-weight="700">交付确认</text>
-<text x="484" y="550" font-size="13.5" fill="#2f6fd0" font-weight="700">岗位之间只传产物，不传上下文</text>
-<rect x="1500" y="40" width="240" height="480" rx="12" fill="#16294a"/>
-<text x="1620" y="92" font-size="16" fill="#9fc0f0" font-weight="700" text-anchor="middle">效果</text>
-<text x="1620" y="134" font-size="22" fill="#fff" font-weight="700" text-anchor="middle">准确率</text>
-<text x="1620" y="214" font-size="44" fill="#8fa6cc" font-weight="700" text-anchor="middle">80.5%</text>
-<text x="1620" y="266" font-size="30" fill="#9fc0f0" font-weight="700" text-anchor="middle">↓</text>
-<text x="1620" y="352" font-size="60" fill="#fff" font-weight="700" text-anchor="middle">93.4%</text>
-<text x="1620" y="394" font-size="15" fill="#dce7f8" text-anchor="middle">+12.9 个百分点</text>
-<line x1="1055" y1="527" x2="1055" y2="576" stroke="#c5221f" stroke-width="1.4" marker-end="url(#pn-ar)" stroke-dasharray="5 4"/>
-<text x="1043" y="558" font-size="12.5" fill="#c5221f" font-weight="700" text-anchor="end">任何一步出错</text>
-<rect x="640" y="584" width="830" height="92" rx="10" fill="#fdf3f2" stroke="#c5221f" stroke-width="1.4"/>
-<text x="664" y="616" font-size="17" fill="#c5221f" font-weight="700">出错走回路</text>
-<text x="664" y="650" font-size="14" fill="#1f2a3d">自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑</text>
-<path d="M1470 630 H1490 V280 H1482" fill="none" stroke="#c5221f" stroke-width="1.6" marker-end="url(#pn-ar)" stroke-linejoin="round"/>
-<text x="1470" y="268" font-size="12.5" fill="#c5221f" font-weight="700" text-anchor="end">答案带回原岗位，接着跑</text>
+<text x="0" y="20" font-size="13" fill="#7b8899">编排岗负责调度：起岗位、跑脚本，自己不写产物</text>
+<rect x="0" y="40" width="1340" height="150" rx="10" fill="#eef4fd"/>
+<rect x="0" y="205" width="1340" height="150" rx="10" fill="#f3f5f8"/>
+<rect x="0" y="370" width="1340" height="150" rx="10" fill="#fdf6e3"/>
+<text x="16" y="76" font-size="16" fill="#16294a" font-weight="700">脚本</text>
+<text x="16" y="241" font-size="16" fill="#16294a" font-weight="700">模型岗</text>
+<text x="16" y="406" font-size="16" fill="#9a5b00" font-weight="700">人</text>
+<text x="16" y="108" font-size="12.5" fill="#4b5b73">检查是脚本在做，不是模型</text>
+<text x="16" y="130" font-size="12.5" fill="#7b8899">模型的输出是采样出来的，</text>
+<text x="16" y="148" font-size="12.5" fill="#7b8899">当不了尺子</text>
+<text x="16" y="273" font-size="12.5" fill="#4b5b73">只能改自己写的产物，</text>
+<text x="16" y="291" font-size="12.5" fill="#4b5b73">改不了检查标准</text>
+<text x="16" y="313" font-size="12.5" fill="#7b8899">面对检查，模型会改到「能过」</text>
+<text x="16" y="432" font-size="12.5" fill="#4b5b73">只做裁决，拿不准的交人</text>
+<text x="16" y="452" font-size="12.5" fill="#7b8899">口径、数据这类问题，模型没有依据判</text>
+<text x="240" y="68" font-size="12.5" fill="#7b8899">需求 · 字段映射</text>
+<line x1="330" y1="147" x2="330" y2="242" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
+<path d="M420 280 H500 V153" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
+<text x="492" y="215" font-size="12" fill="#7b8899" text-anchor="end">设计</text>
+<line x1="550" y1="147" x2="550" y2="419" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
+<text x="562" y="240" font-size="12" fill="#7b8899">检查结果</text>
+<path d="M572 445 H660 V248 H676" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
+<path d="M660 312 H676" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
+<path d="M860 312 H870 V115 H896" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
+<line x1="860" y1="248" x2="870" y2="248" stroke="#aab5c3" stroke-width="1.6"/>
+<line x1="990" y1="147" x2="990" y2="419" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
+<text x="1002" y="240" font-size="12" fill="#7b8899">UT 报告</text>
+<path d="M1012 445 H1055 V115 H1116" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
+<line x1="1300" y1="115" x2="1374" y2="115" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pn-ag)"/>
+<rect x="240" y="83" width="180" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="330" y="113" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">精简输入</text>
+<text x="330" y="135" font-size="12.5" fill="#7b8899" text-anchor="middle">输入压缩</text>
+<rect x="460" y="83" width="180" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="550" y="113" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">设计检查</text>
+<text x="550" y="135" font-size="12.5" fill="#7b8899" text-anchor="middle">到库里实测</text>
+<rect x="900" y="83" width="180" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="990" y="113" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">SQL·DQ 检查</text>
+<text x="990" y="135" font-size="12.5" fill="#7b8899" text-anchor="middle">UT</text>
+<rect x="1120" y="83" width="180" height="64" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="1210" y="121" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">制品包</text>
+<rect x="240" y="248" width="180" height="64" rx="8" fill="#16294a"/>
+<text x="330" y="269" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
+<text x="330" y="289" font-size="12.5" fill="#dce7f8" text-anchor="middle">写设计</text>
+<rect x="680" y="222" width="180" height="52" rx="8" fill="#16294a"/>
+<text x="770" y="243" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">编码岗</text>
+<text x="770" y="263" font-size="12.5" fill="#dce7f8" text-anchor="middle">写加工 SQL</text>
+<rect x="680" y="286" width="180" height="52" rx="8" fill="#16294a"/>
+<text x="770" y="307" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">DQ 岗</text>
+<text x="770" y="327" font-size="12.5" fill="#dce7f8" text-anchor="middle">写 DQ 规则</text>
+<text x="770" y="218" font-size="12.5" fill="#7b8899" font-weight="700" text-anchor="middle">并行</text>
+<circle cx="550" cy="445" r="20" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="550" y="450.04" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
+<text x="580" y="450" font-size="15" fill="#9a5b00" font-weight="700">设计确认</text>
+<circle cx="990" cy="445" r="20" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="990" y="450.04" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
+<text x="1020" y="450" font-size="15" fill="#9a5b00" font-weight="700">交付确认</text>
+<rect x="84" y="55" width="140" height="34" rx="17" fill="#2f6fd0"/>
+<text x="154" y="78" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">1.4 交付更快</text>
+<rect x="84" y="220" width="140" height="34" rx="17" fill="#2f6fd0"/>
+<text x="154" y="243" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">1.2 产出可验证</text>
+<text x="16" y="550" font-size="13.5" fill="#2f6fd0" font-weight="700">岗位之间只传产物，不传上下文</text>
+<text x="262" y="550" font-size="12" fill="#7b8899">模型查不了自己，检查者不能读到生成者的思路</text>
+<rect x="1380" y="40" width="360" height="480" rx="12" fill="#16294a"/>
+<text x="1560" y="100" font-size="16" fill="#9fc0f0" font-weight="700" text-anchor="middle">效果</text>
+<text x="1560" y="148" font-size="24" fill="#fff" font-weight="700" text-anchor="middle">准确率</text>
+<text x="1560" y="232" font-size="52" fill="#8fa6cc" font-weight="700" text-anchor="middle">80.5%</text>
+<text x="1560" y="282" font-size="30" fill="#9fc0f0" font-weight="700" text-anchor="middle">↓</text>
+<text x="1560" y="394" font-size="72" fill="#fff" font-weight="700" text-anchor="middle">93.4%</text>
+<text x="1560" y="438" font-size="17" fill="#dce7f8" text-anchor="middle">+12.9 个百分点</text>
+<line x1="770" y1="527" x2="770" y2="576" stroke="#7b8899" stroke-width="1.4" marker-end="url(#pn-ag)" stroke-dasharray="5 4"/>
+<text x="758" y="558" font-size="12.5" fill="#4b5b73" font-weight="700" text-anchor="end">任何一步出错</text>
+<rect x="200" y="584" width="1140" height="92" rx="10" fill="#fff" stroke="#d5d9de" stroke-width="1.4"/>
+<rect x="224" y="606" width="140" height="34" rx="17" fill="#2f6fd0"/>
+<text x="294" y="629" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">1.3 出错走回路</text>
+<text x="388" y="636" font-size="14" fill="#1f2a3d">自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑</text>
+<path d="M1340 630 H1360 V280 H1352" fill="none" stroke="#7b8899" stroke-width="1.6" marker-end="url(#pn-ag)" stroke-linejoin="round"/>
+<text x="1344" y="268" font-size="12.5" fill="#4b5b73" font-weight="700" text-anchor="end">答案带回原岗位，接着跑</text>
 </svg>
   </div>
   <div class="page-num">02 / 6</div>
