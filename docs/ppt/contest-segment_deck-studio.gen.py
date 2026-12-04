@@ -14,6 +14,7 @@ END = '<!-- CS:SECTIONS:END -->'
 TOTAL = 6                  # deck 总页数（封面 + 4 内容页 + 结束页），页码用
 P1_VERSION = 'new'         # 第一页用哪一版：'new' = 新画（编排岗 / 回路 / 主线 / 脚本底座四层）；'old' = 之前的四层图（画法原样保留）
 LOOP_VERSION = 'new'       # 回路页用哪一版：'new' = 新画（后向校验）；'old' = 之前的版本（画法原样保留）
+P4_VERSION = 'new'         # 性能页用哪一版：'new' = 新画（闭包切片 / 按计划并行 / 脚本代劳）；'old' = 之前的版本（画法原样保留）
 
 # 云山 token + 语义色（琥珀只表人闸口，红只表失败回环与反模式）
 NAVY, DEEP, BLUE, BLUELT = '#16294a', '#0d2240', '#2f6fd0', '#63b3ff'
@@ -720,7 +721,157 @@ def page2():
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 4 页 · 输入压缩、执行计划并行、脚本化
+# 第 4 页（新画）· 性能：标题=模型只做判断，其余交给脚本：交付更快，模型调用更少
+# 三个装置各带一个同样式的小标题：闭包切片（种子 → 沿引用逐层往外带 → 带不出新的为止，带不动的标存疑）/
+# 按计划并行（执行计划 + 时间轴，焦点数字「少等 20 分钟」）/ 脚本代劳（0 次模型调用）。
+# 图高 790，铺满版心。旧版留在 page3（P4_VERSION = 'old'）。
+# ══════════════════════════════════════════════════════════════════
+def page3_new():
+    pid = 'q4'
+    o = [svg_open(pid, 790)]
+
+    def wlab(cx, cy, s, size, color):
+        """画在灰格底上的小标签：先垫一块底色，字才看得清。"""
+        w = size * sum(1 if ord(ch) > 127 else 0.56 for ch in s) + 12
+        o.append(R(cx - w / 2, cy - size - 5, w, size + 11, '#f6f7f9', rx=4))
+        o.append(T(cx, cy, s, size, color, 700, anchor='middle'))
+
+    # ── 一、闭包切片：沿引用算，不靠检索、不靠摘要 ──
+    o.append(T(0, 24, '闭包切片：沿引用算，不靠检索、不靠摘要', 18, NAVY, 700))
+    o.append(T(430, 24, '种子是需求里提到的字段；沿引用一层层往外带，带不出新的为止', 14, T3))
+    o.append(R(0, 40, 900, 246, '#f6f7f9', rx=10))
+    for j in range(6):                                  # 整份字段映射：灰格都没被引用到
+        for k in range(24):
+            o.append(R(10 + 36 * k, 50 + 36 * j, 28, 28, '#e4e8ee', rx=4))
+    o.append(T(14, 280, '整份字段映射：300 多个字段，灰格都没被引用到', 13.5, T3))
+    wlab(145, 136, '种子：需求里提到的字段', 13.5, NAVY)
+    o.append(R(60, 146, 170, 56, NAVY, rx=8))
+    o.append(T(145, 180, '订单金额', 17, '#fff', 700, anchor='middle'))
+    for x0, y0, w, name, layer in ((300, 80, 190, '原价 × 数量', '第一层'), (560, 80, 190, '单价、数量', '第二层'),
+                                   (300, 194, 130, '折扣', None), (560, 188, 190, '客户折扣率', None)):
+        o.append(R(x0, y0, w, 54, '#fff', BLUE, 1.6, 8))
+        o.append(T(x0 + w / 2, y0 + 34, name, 17, NAVY, 700, anchor='middle'))
+        if layer:
+            wlab(x0 + w / 2, 70, layer, 12.5, T3)
+    # 引用：从种子往外，一层层带
+    o.append(P('M230 174 H260 V108 H292', BLUE, 2, f'{pid}-ab'))
+    o.append(P('M260 174 V221 H292', BLUE, 2, f'{pid}-ab'))
+    o.append(L(490, 108, 552, 108, BLUE, 2, f'{pid}-ab'))
+    o.append(L(430, 221, 552, 221, BLUE, 2, f'{pid}-ab'))
+    wlab(283, 160, '引用', 13, BLUE)
+    wlab(521, 100, '引用', 13, BLUE)
+    wlab(491, 213, '引用', 13, BLUE)
+    # 边界：引用解析不出来的，标存疑
+    o.append(P('M365 248 V269 H552', AMBER, 1.6, f'{pid}-ag', '6 4'))
+    o.append(R(560, 254, 290, 30, '#fff', AMBER, 1.6, 8, '6 4'))
+    o.append(T(705, 275, '地区规则调整（人话）→ 标「存疑」', 13.5, AMBER_DK, 700, anchor='middle'))
+    # 切出来的是什么
+    o.append(L(755, 166, 952, 166, NAVY, 2.2, f'{pid}-an'))
+    o.append(R(960, 50, 330, 210, '#fff', NAVY, 1.4, 8))
+    o.append(T(980, 82, '切片：只有被引用到的这几行', 16, NAVY, 700))
+    for y, line, c in ((116, '订单金额 ← 原价 × 数量', T1), (148, '原价 ← 单价 × 数量', T1),
+                       (180, '折扣 ← 客户折扣率', T1), (212, '存疑：地区规则调整（带不动，标出来）', AMBER_DK)):
+        o.append(T(980, y, line, 14.5, c))
+    o.append(T(980, 246, '其余字段不进上下文', 14, T3))
+    o.append(R(1330, 50, 410, 226, '#fff', NAVY, 1.6, 10))
+    o.append(T(1535, 90, '设计岗的输入', 17, T2, anchor='middle'))
+    o.append(T(1535, 166, '−82%', 64, NAVY, 700, anchor='middle'))
+    o.append(T(1535, 212, '133KB → 24KB', 17, T2, anchor='middle'))
+    o.append(T(1535, 244, '脚本算，不让模型写摘要', 14, T1, 700, anchor='middle'))
+    o.append(T(1535, 272, '同一份源，每次切出来一模一样', 13.5, T3, anchor='middle'))
+    o.append(T(0, 312, '三种岗位三种切片，都由脚本从同一份产物里切：设计岗读紧凑视图，编码岗一条规则一个切片，DQ 岗读需求闭包', 14, T3))
+
+    # ── 二、按计划并行：并行是从设计里算出来的 ──
+    o.append(T(0, 342, '按计划并行：并行不是临场决定的，是从设计里算出来的', 18, NAVY, 700))
+    o.append(T(520, 342, '规则按依赖分组：组内并行、组间串行；有 DQ 需求才起 DQ 岗', 14, T3))
+
+    def pbox(x0, x1, y, name, tool=False):
+        fill, stroke = (TOOL_BG, TOOL_BD) if tool else ('#fff', NAVY)
+        o.append(R(x0, y, x1 - x0, 46, fill, stroke, 1.4, 8))
+        o.append(T((x0 + x1) / 2, y + 30, name, 16, NAVY, 700, anchor='middle'))
+
+    pbox(0, 170, 384, '① 设计岗')
+    o.append(L(170, 407, 205, 407, T4, 1.8, f'{pid}-an'))
+    pbox(210, 480, 384, '② 设计检查 · 实测', tool=True)
+    o.append(L(480, 407, 515, 407, T4, 1.8, f'{pid}-an'))
+    o.append(HUMAN(547, 407, 22, 15))
+    o.append(T(547, 368, '设计确认', 14, AMBER_DK, 700, anchor='middle'))
+    o.append(L(571, 407, 598, 407, T4, 1.8, f'{pid}-an'))
+    o.append(L(606, 364, 606, 450, NAVY, 5))                               # 分叉
+    o.append(L(606, 381, 622, 381, T4, 1.8, f'{pid}-an'))
+    o.append(L(606, 433, 622, 433, T4, 1.8, f'{pid}-an'))
+    pbox(626, 946, 358, '③ 编码岗 · 规则组 1：R1 ∥ R2 ∥ R3')
+    o.append(L(946, 381, 976, 381, T4, 1.8, f'{pid}-an'))
+    pbox(986, 1276, 358, '规则组 2：R4 ∥ R5')
+    pbox(626, 1276, 410, 'DQ 岗：有 DQ 需求才起；没有需求，计划里明示跳过')
+    o.append(L(1276, 381, 1284, 381, T4, 1.8))
+    o.append(L(1276, 433, 1284, 433, T4, 1.8))
+    o.append(L(1288, 364, 1288, 450, NAVY, 5))                             # 汇合
+    o.append(L(1288, 407, 1318, 407, T4, 1.8, f'{pid}-an'))
+    pbox(1324, 1474, 384, '④ UT', tool=True)
+    o.append(L(1474, 407, 1505, 407, T4, 1.8, f'{pid}-an'))
+    o.append(HUMAN(1537, 407, 22, 15))
+    o.append(T(1537, 368, '交付确认', 14, AMBER_DK, 700, anchor='middle'))
+    o.append(L(1561, 407, 1585, 407, T4, 1.8, f'{pid}-an'))
+    pbox(1590, 1740, 384, '⑤ 制品装配', tool=True)
+
+    # 时间轴：改造前 / 按计划执行
+    X0, S = 250, 12.5                                                      # 横轴：1 分钟 = 12.5px
+    MUTED, MUTED_DQ, MUTED_UT = '#8a9ab0', '#b4c9ea', '#e3e8ee'
+
+    def tm(m):
+        return X0 + S * m
+
+    def bar(x0, x1, y, h, name, fill, stroke='none', color='#fff', size=16):
+        o.append(R(x0, y, x1 - x0, h, fill, stroke, 1.2, 6))
+        o.append(T((x0 + x1) / 2, y + h / 2 + size * 0.36, name, size, color, 700, anchor='middle'))
+
+    def gate(cx, cy, name, ly):
+        o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="18" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="2"/>')
+        o.append(T(cx, ly, name, 14, AMBER_DK, 700, anchor='middle'))
+
+    o.append(R(tm(40), 466, tm(60) - tm(40), 200, BLUE, op=0.10))          # 省下的那一段
+    o.append(T(0, 500, '改造前', 17, T2, 700))
+    o.append(T(0, 522, 'DQ 排在设计确认之前', 13, T3))
+    bar(tm(0), tm(40), 484, 46, '设计岗', MUTED)
+    bar(tm(40), tm(60), 484, 46, 'DQ 岗', MUTED_DQ, color=NAVY)
+    gate(tm(60), 507, '设计确认', 478)
+    bar(tm(60), tm(78), 484, 46, '编码岗', MUTED)
+    bar(tm(78), tm(86), 484, 46, 'UT', MUTED_UT, TOOL_BD, T2, 14)
+    gate(tm(86), 507, '交付确认', 478)
+    o.append(T(0, 614, '按计划执行', 17, BLUE, 700))
+    bar(tm(0), tm(40), 578, 60, '设计岗', NAVY)
+    gate(tm(40), 608, '设计确认', 656)
+    bar(780, 940, 574, 30, '规则组 1', NAVY, size=13.5)
+    o.append(L(940, 589, 966, 589, T4, 1.6, f'{pid}-an'))
+    bar(970, 1090, 574, 30, '规则组 2', NAVY, size=13.5)
+    bar(780, 1090, 610, 30, 'DQ 岗', BLUE, size=13.5)
+    bar(1090, 1200, 578, 60, 'UT', TOOL_BG, TOOL_BD, NAVY, 15)
+    gate(1200, 608, '交付确认', 656)
+    o.append(L(1004, 556, 1414, 556, BLUE, 2, f'{pid}-ab'))
+    o.append(R(1420, 476, 320, 180, NAVY, rx=12))
+    o.append(T(1580, 546, '少等 20 分钟', 40, '#fff', 700, anchor='middle'))
+    o.append(T(1580, 586, '到设计确认 · 实测', 15, '#dce7f8', anchor='middle'))
+    o.append(T(1580, 626, '基线 40 分钟', 14, '#9fc0f0', anchor='middle'))
+
+    # ── 三、脚本代劳：确定性的事不叫模型 ──
+    o.append(T(0, 692, '脚本代劳：确定性的事不叫模型', 18, NAVY, 700))
+    o.append(T(340, 692, '检查、装配、切片、出包全是脚本，不花模型调用', 14, T3))
+    o.append(R(0, 702, 1740, 56, TOOL_BG, TOOL_BD, 1.2, 6))
+    o.append(T(16, 737, '0 次模型调用', 17, BLUE, 700))
+    for cx, txt in ((330, '预处理 · 预检 · 输入压缩'), (680, '设计检查 51 条 · 关联实测 · 建表 DDL'),
+                    (1160, '切片 · SQL 检查 · DQ 检查'), (1500, 'UT · 制品装配')):
+        o.append(T(cx, 737, txt, 14, NAVY, 700, anchor='middle'))
+    o.append(T(0, 782, '检查与装配 4 毫秒，预处理 0.4 秒；算过的不重算，失败只重跑失败的那一段。时间轴时长为示意', 14, T2))
+    o.append('</svg>')
+    return section(5, '1.4 性能', '1.4 · 设计开发段 / 性能',
+                   '模型只做判断，其余交给脚本：<span class="key">交付更快，模型调用更少</span>',
+                   '模型是整条链路里最慢、最贵的一步；快不快只看三件事：调用多少次，每次喂多少，能不能同时跑',
+                   '\n'.join(o))
+
+
+# ══════════════════════════════════════════════════════════════════
+# 第 4 页 · 性能（旧版，P4_VERSION = 'old' 时启用；输入压缩、执行计划并行、脚本化）
 # 焦点：一张时间轴（改造前 / 现行），三个省时点标在它起作用的位置
 # ══════════════════════════════════════════════════════════════════
 def page3():
@@ -856,7 +1007,8 @@ def page3():
 
 
 SECTIONS = ((page1_new() if P1_VERSION == 'new' else page1()) + '\n' + page2() + '\n'
-            + (page_loop_new() if LOOP_VERSION == 'new' else page_loop()) + '\n' + page3())
+            + (page_loop_new() if LOOP_VERSION == 'new' else page_loop()) + '\n'
+            + (page3_new() if P4_VERSION == 'new' else page3()))
 
 
 def main():
@@ -869,7 +1021,7 @@ def main():
         j = html.index('<section class="slide ending"')
         new = html[:i] + BEGIN + '\n' + SECTIONS + END + '\n\n' + html[j:]
     DECK.write_text(new, encoding='utf-8')
-    print(f'已重写 4 个内容页 → {DECK.name}（第一页 {P1_VERSION} 版）')
+    print(f'已重写 4 个内容页 → {DECK.name}（第一页 {P1_VERSION} / 回路 {LOOP_VERSION} / 性能 {P4_VERSION}）')
 
 
 if __name__ == '__main__':

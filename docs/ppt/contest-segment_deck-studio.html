@@ -654,125 +654,281 @@ table.ys .group { border: 3px solid #10192e; }
 
 <section class="slide" data-label="1.4 性能">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.4 · 设计开发段 / 输入压缩 · 并行 · 脚本化</div>
-  <h3 class="title">用脚本压缩上下文、动态生成执行计划：<span class="key">交付更快，模型调用更少</span></h3>
-  <p class="claim">实测结果：设计岗输入 −82%，设计确认少等 20 分钟，校验与装配零模型调用（51 条校验 4 毫秒）</p>
+  <div class="eyebrow">1.4 · 设计开发段 / 性能</div>
+  <h3 class="title">模型只做判断，其余交给脚本：<span class="key">交付更快，模型调用更少</span></h3>
+  <p class="claim">模型是整条链路里最慢、最贵的一步；快不快只看三件事：调用多少次，每次喂多少，能不能同时跑</p>
   <div class="body-area" style="margin-top:18px">
-<svg viewBox="0 0 1740 790" width="1740" height="790" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p3-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p3-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p3-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p3-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<rect x="96" y="14" width="22" height="14" rx="3" fill="#16294a"/>
-<text x="126" y="26" font-size="13" fill="#4b5b73">模型岗</text>
-<rect x="192" y="14" width="22" height="14" rx="3" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1"/>
-<text x="222" y="26" font-size="13" fill="#4b5b73">脚本</text>
-<circle cx="288" cy="21" r="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
-<text x="304" y="26" font-size="13" fill="#4b5b73">人的确认</text>
-<text x="96" y="74" font-size="19" fill="#16294a" font-weight="700">执行计划</text>
-<text x="198" y="74" font-size="13.5" fill="#7b8899">工具从设计派生，按计划发起</text>
-<rect x="96" y="112" width="120" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="156" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">① 设计岗</text>
-<line x1="216" y1="134" x2="240" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="246" y="112" width="180" height="44" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<text x="336" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">② 设计检查 · 关联实测</text>
-<line x1="426" y1="134" x2="450" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<circle cx="464" cy="134" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="464" y="104" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
-<line x1="478" y1="134" x2="512" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<line x1="520" y1="90" x2="520" y2="178" stroke="#16294a" stroke-width="5"/>
-<text x="528" y="76" font-size="12.5" fill="#2f6fd0" font-weight="700">同批并行发起</text>
-<line x1="520" y1="106" x2="528" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="536" y="84" width="290" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="681" y="103" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">③ 编码岗 · 规则组 1</text>
-<text x="681" y="121" font-size="12.5" fill="#4b5b73" text-anchor="middle">R1 ∥ R2 ∥ R3　组内并行</text>
-<line x1="826" y1="106" x2="850" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<text x="838" y="76" font-size="12.5" fill="#7b8899" font-weight="700" text-anchor="middle">一组做完再做下一组</text>
-<rect x="856" y="84" width="190" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="951" y="103" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">规则组 2</text>
-<text x="951" y="121" font-size="12.5" fill="#4b5b73" text-anchor="middle">R4 ∥ R5</text>
-<line x1="1046" y1="106" x2="1080" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<line x1="520" y1="162" x2="528" y2="162" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="536" y="140" width="290" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="681" y="159" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
-<text x="681" y="177" font-size="12.5" fill="#4b5b73" text-anchor="middle">有 DQ 需求才起</text>
-<line x1="826" y1="162" x2="1080" y2="162" stroke="#aab5c3" stroke-width="1.8"/>
-<text x="840" y="182" font-size="12.5" fill="#7b8899">无 DQ 需求：计划里明示跳过</text>
-<line x1="1088" y1="90" x2="1088" y2="178" stroke="#16294a" stroke-width="5"/>
-<line x1="1088" y1="134" x2="1114" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="1120" y="112" width="140" height="44" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<text x="1190" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">④ UT 两阶段</text>
-<line x1="1260" y1="134" x2="1284" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<circle cx="1298" cy="134" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1298" y="104" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
-<line x1="1312" y1="134" x2="1346" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="1352" y="112" width="150" height="44" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<text x="1427" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">⑤ 制品装配</text>
-<text x="0" y="262" font-size="18" fill="#4b5b73" font-weight="700">改造前</text>
-<text x="0" y="286" font-size="12.5" fill="#7b8899">DQ 排在设计确认之前</text>
-<rect x="640" y="240" width="480" height="44" rx="6" fill="#8a9ab0"/>
-<text x="880" y="267.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
-<rect x="1120" y="240" width="240" height="44" rx="6" fill="#b4c9ea"/>
-<text x="1240" y="267.04" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
-<circle cx="1360" cy="262" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1360" y="231" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
-<rect x="1360" y="240" width="216" height="44" rx="6" fill="#8a9ab0"/>
-<text x="1468" y="267.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">编码岗</text>
-<rect x="1576" y="240" width="96" height="44" rx="6" fill="#e3e8ee" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1624" y="266.68" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="middle">UT</text>
-<circle cx="1672" cy="262" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1672" y="231" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
-<text x="96" y="322" font-size="20" fill="#16294a" font-weight="700">输入压缩</text>
-<text x="96" y="344" font-size="13.5" fill="#7b8899">脚本派生，不是模型摘要</text>
-<text x="96" y="366" font-size="13" fill="#4b5b73">推：常用输入由脚本预先派生；拉：9 个岗位工具按需取料</text>
-<text x="96" y="386" font-size="12.5" fill="#7b8899">闭包切片 · 预填表单 · 零参数派生 · 输出即用</text>
-<rect x="96" y="398" width="204" height="80" rx="8" fill="#f1f3f6" stroke="#aab5c3" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="198" y="433" font-size="14" fill="#4b5b73" font-weight="700" text-anchor="middle">需求 + 字段映射</text>
-<text x="198" y="461" font-size="18" fill="#16294a" font-weight="700" text-anchor="middle">133KB</text>
-<line x1="300" y1="398" x2="372" y2="435" stroke="#2f6fd0" stroke-width="1.8"/>
-<line x1="300" y1="478" x2="372" y2="441" stroke="#2f6fd0" stroke-width="1.8"/>
-<rect x="384" y="438" width="116" height="12" rx="3" fill="#2f6fd0"/>
-<text x="442" y="425" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">精简输入 24KB</text>
-<text x="512" y="433" font-size="26" fill="#2f6fd0" font-weight="700">−82%</text>
-<line x1="500" y1="444" x2="634" y2="444" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-an)"/>
-<text x="0" y="444" font-size="18" fill="#2f6fd0" font-weight="700">按计划执行</text>
-<rect x="1120" y="228" width="240" height="262" rx="6" fill="#2f6fd0" opacity="0.1"/>
-<path d="M1124 306 V316 H1356 V306" fill="none" stroke="#2f6fd0" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1240" y="356" font-size="34" fill="#2f6fd0" font-weight="700" text-anchor="middle">少等 20 分钟</text>
-<text x="1240" y="384" font-size="13.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">按执行计划并行 · 实测</text>
-<rect x="640" y="396" width="480" height="82" rx="6" fill="#16294a"/>
-<text x="880" y="442.76" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
-<circle cx="1120" cy="437" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1120" y="390" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
-<rect x="1120" y="396" width="170" height="38" rx="6" fill="#16294a"/>
-<text x="1205" y="419.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">组 1：R1 ∥ R2 ∥ R3</text>
-<line x1="1290" y1="415" x2="1312" y2="415" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-an)"/>
-<rect x="1316" y="396" width="124" height="38" rx="6" fill="#16294a"/>
-<text x="1378" y="419.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">组 2：R4 ∥ R5</text>
-<rect x="1120" y="438" width="320" height="40" rx="6" fill="#2f6fd0"/>
-<text x="1280" y="462.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">DQ 岗 · 与编码同批发起</text>
-<rect x="1440" y="396" width="96" height="82" rx="6" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1488" y="442.4" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">UT</text>
-<circle cx="1536" cy="437" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1536" y="390" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
-<text x="0" y="540" font-size="18" fill="#16294a" font-weight="700">脚本化</text>
-<rect x="96" y="512" width="1576" height="44" rx="6" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="112" y="540" font-size="13.5" fill="#2f6fd0" font-weight="700">0 次模型调用</text>
-<text x="358" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">预处理 · 预检（输入压缩）</text>
-<text x="880" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">设计检查 51 条 · 关联实测 · 建表 DDL</text>
-<text x="1262" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">切片 · SQL 检查 · DQ 检查</text>
-<text x="1468" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">UT 两阶段</text>
-<text x="1600" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">制品装配</text>
-<text x="96" y="592" font-size="13.5" fill="#4b5b73">确定性步骤全交给脚本：装配 + 51 条校验 4 毫秒，预处理 0.4 秒</text>
-<text x="96" y="616" font-size="13.5" fill="#4b5b73">落盘即缓存：算过的不重算，失败只重跑失败段</text>
-<line x1="216" y1="680" x2="1740" y2="680" stroke="#d5d9de" stroke-width="1"/>
-<text x="0" y="685" font-size="13.5" fill="#7b8899" font-weight="700">同一个架构，准确性的另一面</text>
-<rect x="96" y="698" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="111" y="715" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="138" y="715" font-size="14.5" fill="#16294a" font-weight="700">DQ 岗读不到设计口径，才有独立的重算</text>
-<rect x="700" y="698" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="715" y="715" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="742" y="715" font-size="14.5" fill="#16294a" font-weight="700">产物过了检查才算数，交接偏差查得出</text>
-<rect x="1240" y="698" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="1255" y="715" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="1282" y="715" font-size="14.5" fill="#16294a" font-weight="700">同输入必同结果，零静默放行</text>
-<text x="0" y="772" font-size="12.5" fill="#7b8899">时间轴时长为示意；实测数：设计确认少等 20 分钟（基线 40 分钟）、输入 −82%、校验与预处理耗时</text>
+<svg viewBox="0 0 1740 790" width="1740" height="790" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="q4-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="q4-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="q4-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="q4-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
+<text x="0" y="24" font-size="18" fill="#16294a" font-weight="700">闭包切片：沿引用算，不靠检索、不靠摘要</text>
+<text x="430" y="24" font-size="14" fill="#7b8899">种子是需求里提到的字段；沿引用一层层往外带，带不出新的为止</text>
+<rect x="0" y="40" width="900" height="246" rx="10" fill="#f6f7f9"/>
+<rect x="10" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="46" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="82" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="118" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="154" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="190" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="226" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="262" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="298" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="334" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="370" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="406" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="442" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="478" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="514" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="550" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="586" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="622" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="658" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="694" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="730" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="766" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="802" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="838" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="10" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="46" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="82" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="118" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="154" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="190" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="226" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="262" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="298" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="334" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="370" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="406" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="442" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="478" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="514" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="550" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="586" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="622" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="658" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="694" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="730" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="766" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="802" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="838" y="86" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="10" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="46" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="82" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="118" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="154" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="190" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="226" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="262" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="298" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="334" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="370" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="406" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="442" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="478" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="514" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="550" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="586" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="622" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="658" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="694" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="730" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="766" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="802" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="838" y="122" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="10" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="46" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="82" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="118" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="154" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="190" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="226" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="262" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="298" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="334" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="370" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="406" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="442" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="478" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="514" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="550" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="586" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="622" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="658" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="694" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="730" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="766" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="802" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="838" y="158" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="10" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="46" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="82" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="118" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="154" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="190" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="226" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="262" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="298" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="334" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="370" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="406" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="442" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="478" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="514" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="550" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="586" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="622" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="658" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="694" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="730" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="766" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="802" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="838" y="194" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="10" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="46" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="82" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="118" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="154" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="190" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="226" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="262" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="298" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="334" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="370" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="406" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="442" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="478" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="514" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="550" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="586" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="622" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="658" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="694" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="730" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="766" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="802" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<rect x="838" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
+<text x="14" y="280" font-size="13.5" fill="#7b8899">整份字段映射：300 多个字段，灰格都没被引用到</text>
+<rect x="64.75" y="117.5" width="160.5" height="24.5" rx="4" fill="#f6f7f9"/>
+<text x="145" y="136" font-size="13.5" fill="#16294a" font-weight="700" text-anchor="middle">种子：需求里提到的字段</text>
+<rect x="60" y="146" width="170" height="56" rx="8" fill="#16294a"/>
+<text x="145" y="180" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">订单金额</text>
+<rect x="300" y="80" width="190" height="54" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="395" y="114" font-size="17" fill="#16294a" font-weight="700" text-anchor="middle">原价 × 数量</text>
+<rect x="370.25" y="52.5" width="49.5" height="23.5" rx="4" fill="#f6f7f9"/>
+<text x="395" y="70" font-size="12.5" fill="#7b8899" font-weight="700" text-anchor="middle">第一层</text>
+<rect x="560" y="80" width="190" height="54" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="655" y="114" font-size="17" fill="#16294a" font-weight="700" text-anchor="middle">单价、数量</text>
+<rect x="630.25" y="52.5" width="49.5" height="23.5" rx="4" fill="#f6f7f9"/>
+<text x="655" y="70" font-size="12.5" fill="#7b8899" font-weight="700" text-anchor="middle">第二层</text>
+<rect x="300" y="194" width="130" height="54" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="365" y="228" font-size="17" fill="#16294a" font-weight="700" text-anchor="middle">折扣</text>
+<rect x="560" y="188" width="190" height="54" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="655" y="222" font-size="17" fill="#16294a" font-weight="700" text-anchor="middle">客户折扣率</text>
+<path d="M230 174 H260 V108 H292" fill="none" stroke="#2f6fd0" stroke-width="2" marker-end="url(#q4-ab)" stroke-linejoin="round"/>
+<path d="M260 174 V221 H292" fill="none" stroke="#2f6fd0" stroke-width="2" marker-end="url(#q4-ab)" stroke-linejoin="round"/>
+<line x1="490" y1="108" x2="552" y2="108" stroke="#2f6fd0" stroke-width="2" marker-end="url(#q4-ab)"/>
+<line x1="430" y1="221" x2="552" y2="221" stroke="#2f6fd0" stroke-width="2" marker-end="url(#q4-ab)"/>
+<rect x="264" y="142" width="38" height="24" rx="4" fill="#f6f7f9"/>
+<text x="283" y="160" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">引用</text>
+<rect x="502" y="82" width="38" height="24" rx="4" fill="#f6f7f9"/>
+<text x="521" y="100" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">引用</text>
+<rect x="472" y="195" width="38" height="24" rx="4" fill="#f6f7f9"/>
+<text x="491" y="213" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">引用</text>
+<path d="M365 248 V269 H552" fill="none" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#q4-ag)" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<rect x="560" y="254" width="290" height="30" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="705" y="275" font-size="13.5" fill="#9a5b00" font-weight="700" text-anchor="middle">地区规则调整（人话）→ 标「存疑」</text>
+<line x1="755" y1="166" x2="952" y2="166" stroke="#16294a" stroke-width="2.2" marker-end="url(#q4-an)"/>
+<rect x="960" y="50" width="330" height="210" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="980" y="82" font-size="16" fill="#16294a" font-weight="700">切片：只有被引用到的这几行</text>
+<text x="980" y="116" font-size="14.5" fill="#1f2a3d">订单金额 ← 原价 × 数量</text>
+<text x="980" y="148" font-size="14.5" fill="#1f2a3d">原价 ← 单价 × 数量</text>
+<text x="980" y="180" font-size="14.5" fill="#1f2a3d">折扣 ← 客户折扣率</text>
+<text x="980" y="212" font-size="14.5" fill="#9a5b00">存疑：地区规则调整（带不动，标出来）</text>
+<text x="980" y="246" font-size="14" fill="#7b8899">其余字段不进上下文</text>
+<rect x="1330" y="50" width="410" height="226" rx="10" fill="#fff" stroke="#16294a" stroke-width="1.6"/>
+<text x="1535" y="90" font-size="17" fill="#4b5b73" text-anchor="middle">设计岗的输入</text>
+<text x="1535" y="166" font-size="64" fill="#16294a" font-weight="700" text-anchor="middle">−82%</text>
+<text x="1535" y="212" font-size="17" fill="#4b5b73" text-anchor="middle">133KB → 24KB</text>
+<text x="1535" y="244" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">脚本算，不让模型写摘要</text>
+<text x="1535" y="272" font-size="13.5" fill="#7b8899" text-anchor="middle">同一份源，每次切出来一模一样</text>
+<text x="0" y="312" font-size="14" fill="#7b8899">三种岗位三种切片，都由脚本从同一份产物里切：设计岗读紧凑视图，编码岗一条规则一个切片，DQ 岗读需求闭包</text>
+<text x="0" y="342" font-size="18" fill="#16294a" font-weight="700">按计划并行：并行不是临场决定的，是从设计里算出来的</text>
+<text x="520" y="342" font-size="14" fill="#7b8899">规则按依赖分组：组内并行、组间串行；有 DQ 需求才起 DQ 岗</text>
+<rect x="0" y="384" width="170" height="46" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="85" y="414" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">① 设计岗</text>
+<line x1="170" y1="407" x2="205" y2="407" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<rect x="210" y="384" width="270" height="46" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
+<text x="345" y="414" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">② 设计检查 · 实测</text>
+<line x1="480" y1="407" x2="515" y2="407" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<circle cx="547" cy="407" r="22" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="547" y="412.4" font-size="15" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
+<text x="547" y="368" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<line x1="571" y1="407" x2="598" y2="407" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<line x1="606" y1="364" x2="606" y2="450" stroke="#16294a" stroke-width="5"/>
+<line x1="606" y1="381" x2="622" y2="381" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<line x1="606" y1="433" x2="622" y2="433" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<rect x="626" y="358" width="320" height="46" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="786" y="388" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">③ 编码岗 · 规则组 1：R1 ∥ R2 ∥ R3</text>
+<line x1="946" y1="381" x2="976" y2="381" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<rect x="986" y="358" width="290" height="46" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="1131" y="388" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">规则组 2：R4 ∥ R5</text>
+<rect x="626" y="410" width="650" height="46" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="951" y="440" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗：有 DQ 需求才起；没有需求，计划里明示跳过</text>
+<line x1="1276" y1="381" x2="1284" y2="381" stroke="#aab5c3" stroke-width="1.8"/>
+<line x1="1276" y1="433" x2="1284" y2="433" stroke="#aab5c3" stroke-width="1.8"/>
+<line x1="1288" y1="364" x2="1288" y2="450" stroke="#16294a" stroke-width="5"/>
+<line x1="1288" y1="407" x2="1318" y2="407" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<rect x="1324" y="384" width="150" height="46" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
+<text x="1399" y="414" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">④ UT</text>
+<line x1="1474" y1="407" x2="1505" y2="407" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<circle cx="1537" cy="407" r="22" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="1537" y="412.4" font-size="15" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
+<text x="1537" y="368" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<line x1="1561" y1="407" x2="1585" y2="407" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#q4-an)"/>
+<rect x="1590" y="384" width="150" height="46" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
+<text x="1665" y="414" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">⑤ 制品装配</text>
+<rect x="750" y="466" width="250" height="200" rx="6" fill="#2f6fd0" opacity="0.1"/>
+<text x="0" y="500" font-size="17" fill="#4b5b73" font-weight="700">改造前</text>
+<text x="0" y="522" font-size="13" fill="#7b8899">DQ 排在设计确认之前</text>
+<rect x="250" y="484" width="500" height="46" rx="6" fill="#8a9ab0"/>
+<text x="500" y="512.76" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
+<rect x="750" y="484" width="250" height="46" rx="6" fill="#b4c9ea"/>
+<text x="875" y="512.76" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
+<circle cx="1000" cy="507" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1000" y="478" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<rect x="1000" y="484" width="225" height="46" rx="6" fill="#8a9ab0"/>
+<text x="1112.5" y="512.76" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">编码岗</text>
+<rect x="1225" y="484" width="100" height="46" rx="6" fill="#e3e8ee" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="1275" y="512.04" font-size="14" fill="#4b5b73" font-weight="700" text-anchor="middle">UT</text>
+<circle cx="1325" cy="507" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1325" y="478" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<text x="0" y="614" font-size="17" fill="#2f6fd0" font-weight="700">按计划执行</text>
+<rect x="250" y="578" width="500" height="60" rx="6" fill="#16294a"/>
+<text x="500" y="613.76" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
+<circle cx="750" cy="608" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="750" y="656" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<rect x="780" y="574" width="160" height="30" rx="6" fill="#16294a"/>
+<text x="860" y="593.86" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">规则组 1</text>
+<line x1="940" y1="589" x2="966" y2="589" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#q4-an)"/>
+<rect x="970" y="574" width="120" height="30" rx="6" fill="#16294a"/>
+<text x="1030" y="593.86" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">规则组 2</text>
+<rect x="780" y="610" width="310" height="30" rx="6" fill="#2f6fd0"/>
+<text x="935" y="629.86" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">DQ 岗</text>
+<rect x="1090" y="578" width="110" height="60" rx="6" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="1145" y="613.4" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">UT</text>
+<circle cx="1200" cy="608" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1200" y="656" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<line x1="1004" y1="556" x2="1414" y2="556" stroke="#2f6fd0" stroke-width="2" marker-end="url(#q4-ab)"/>
+<rect x="1420" y="476" width="320" height="180" rx="12" fill="#16294a"/>
+<text x="1580" y="546" font-size="40" fill="#fff" font-weight="700" text-anchor="middle">少等 20 分钟</text>
+<text x="1580" y="586" font-size="15" fill="#dce7f8" text-anchor="middle">到设计确认 · 实测</text>
+<text x="1580" y="626" font-size="14" fill="#9fc0f0" text-anchor="middle">基线 40 分钟</text>
+<text x="0" y="692" font-size="18" fill="#16294a" font-weight="700">脚本代劳：确定性的事不叫模型</text>
+<text x="340" y="692" font-size="14" fill="#7b8899">检查、装配、切片、出包全是脚本，不花模型调用</text>
+<rect x="0" y="702" width="1740" height="56" rx="6" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.2"/>
+<text x="16" y="737" font-size="17" fill="#2f6fd0" font-weight="700">0 次模型调用</text>
+<text x="330" y="737" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">预处理 · 预检 · 输入压缩</text>
+<text x="680" y="737" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">设计检查 51 条 · 关联实测 · 建表 DDL</text>
+<text x="1160" y="737" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">切片 · SQL 检查 · DQ 检查</text>
+<text x="1500" y="737" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">UT · 制品装配</text>
+<text x="0" y="782" font-size="14" fill="#4b5b73">检查与装配 4 毫秒，预处理 0.4 秒；算过的不重算，失败只重跑失败的那一段。时间轴时长为示意</text>
 </svg>
   </div>
   <div class="page-num">05 / 6</div>
