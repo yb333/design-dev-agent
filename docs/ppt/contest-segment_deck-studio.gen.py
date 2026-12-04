@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""contest-segment deck 内容页生成器：重写 deck 内四个内容 section（CS:SECTIONS 标记块）。
+"""contest-segment deck 内容页生成器：重写 deck 内的内容 section（CS:SECTIONS 标记块）。
 
 用法：python3 docs/ppt/contest-segment_deck-studio.gen.py
 版式：云山模板；每页一张主图作焦点（viewBox 与像素 1:1），辅助信息是图上的标注。
@@ -12,6 +12,7 @@ DECK = Path(__file__).with_name('contest-segment_deck-studio.html')
 BEGIN = '<!-- CS:SECTIONS:BEGIN -->'
 END = '<!-- CS:SECTIONS:END -->'
 TOTAL = 6                  # deck 总页数（封面 + 4 内容页 + 结束页），页码用
+P1_VERSION = 'new'         # 第一页用哪一版：'new' = 新画（泳道图）；'old' = 2026-12-04 之前的四层图（画法原样保留）
 
 # 云山 token + 语义色（琥珀只表人闸口，红只表失败回环与反模式）
 NAVY, DEEP, BLUE, BLUELT = '#16294a', '#0d2240', '#2f6fd0', '#63b3ff'
@@ -96,7 +97,7 @@ def section(num, label, eyebrow, title, claim, body):
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 1 页 · 多 agent 协作架构（总图）
+# 第 1 页 · 旧版四层图（P1_VERSION = 'old' 时启用）——2026-12-04 新画泳道图后原样保留
 # 焦点：一张图——产物主线在上、工具在中、模型岗在下，失败回环画在最下一层
 # ══════════════════════════════════════════════════════════════════
 def page1():
@@ -247,6 +248,115 @@ def page1():
                    '多 agent 协作架构：<span class="key">模型生成、脚本校验、人做裁决，出错走回路</span>',
                    '生成、校验、裁决三权分立；任何中断走同一条回路——工具定位根因，能自修的回原岗，该人裁决的，定完答案带回原会话',
                    svg + capabilities)
+
+
+# ══════════════════════════════════════════════════════════════════
+# 第 1 页（新画）· 多 agent 协作架构：对着大模型三处靠不住，三件事分开并用结构保证
+# 左：大模型靠不住的三处；右：三条泳道（脚本 / 模型岗 / 人），交付路径在三条道之间来回；
+# 末端：效果数字。回路只留一个框、一条回主线的箭头。展开页的名字标在图上对应的位置。
+# ══════════════════════════════════════════════════════════════════
+def page1_new():
+    pid = 'pn'
+    o = [svg_open(pid, 720)]
+
+    def trait(cy, n, title, l1, l2):
+        o.append(f'<circle cx="14" cy="{cy}" r="13" fill="{NAVY}"/>')
+        o.append(T(14, cy + 4.5, n, 13, '#fff', 700, anchor='middle'))
+        o.append(T(40, cy + 6, title, 18, NAVY, 700))
+        o.append(T(40, cy + 34, l1, 13.5, T2))
+        o.append(T(40, cy + 56, l2, 13.5, T2))
+
+    def snode(x0, name, sub, sub_c=T3):
+        o.append(R(x0, 83, 150, 64, '#fff', TOOL_BD, 1.2, 8))
+        o.append(T(x0 + 75, 121 if not sub else 113, name, 15, NAVY, 700, anchor='middle'))
+        if sub:
+            o.append(T(x0 + 75, 135, sub, 12.5, sub_c, None if sub_c == T3 else 700, anchor='middle'))
+
+    def mnode(x0, y0, h, name, sub, hook=None):
+        o.append(R(x0, y0, 150, h, NAVY, rx=8))
+        o.append(T(x0 + 75, y0 + 21, name, 15, '#fff', 700, anchor='middle'))
+        o.append(T(x0 + 75, y0 + 41, sub, 12.5, '#dce7f8', anchor='middle'))
+        if hook:
+            o.append(T(x0 + 75, y0 + 74, hook, 12.5, BLUELT, 700, anchor='middle'))
+
+    def human(cx, name):
+        o.append(HUMAN(cx, 445, 20, 14))
+        o.append(T(cx + 30, 450, name, 15, AMBER_DK, 700))
+
+    # ── 左：大模型靠不住的三处 ──
+    o.append(T(0, 20, '大模型靠不住的三处', 16, NAVY, 700))
+    trait(117, '1', '当不了尺子', '输出是采样出来的，', '同一份东西查两遍可以不一样')
+    trait(249, '2', '会改到能过', '面对检查，把「做对」', '换成「过检」')
+    trait(400, '3', '查不了自己', '没有外部反馈，自我纠错', '基本无效，还偏爱自己的输出')
+    # 引线：特点 → 对应的规矩（①→脚本道，②→模型岗道，③→箭头）
+    o.append(P('M340 139 H474', BLUE, 1.6, f'{pid}-ab'))
+    o.append(P('M340 271 H474', BLUE, 1.6, f'{pid}-ab'))
+    o.append(P('M340 421 H432 V550 H474', BLUE, 1.6, f'{pid}-ab'))
+
+    # ── 右：三条泳道 ──
+    o.append(T(470, 20, '编排岗负责调度：起岗位、跑脚本，自己不写产物', 13, T3))
+    o.append(R(470, 40, 1010, 150, TOOL_BG, rx=10))
+    o.append(R(470, 205, 1010, 150, SPINE_BG, rx=10))
+    o.append(R(470, 370, 1010, 150, '#fdf6e3', rx=10))
+    for y, name, c in ((104, '脚本', NAVY), (236, '模型岗', NAVY), (401, '人', AMBER_DK)):
+        o.append(T(484, y, name, 16, c, 700))
+    for x, y, line in ((484, 130, '检查是脚本在做，'), (484, 148, '不是模型'),
+                       (484, 262, '只能改自己写的产物，'), (484, 280, '改不了检查标准'),
+                       (484, 427, '只做裁决，'), (484, 445, '拿不准的交人')):
+        o.append(T(x, y, line, 12.5, T2))
+
+    # 交付路径：脚本 → 模型岗 → 脚本 → 人 → 模型岗 → 脚本 → 人 → 脚本 → 效果
+    o.append(T(640, 68, '需求 · 字段映射', 12.5, T3))
+    o.append(L(715, 147, 715, 232, T4, 1.6, f'{pid}-ag'))                    # 精简输入 → 设计岗
+    o.append(P('M790 280 H850 V153', T4, 1.6, f'{pid}-ag'))                  # 设计 → 设计检查
+    o.append(T(842, 215, '设计', 12, T3, anchor='end'))
+    o.append(L(885, 147, 885, 419, T4, 1.6, f'{pid}-ag'))                    # 检查结果 → 设计确认
+    o.append(T(895, 240, '检查结果', 12, T3))
+    o.append(P('M907 445 H960 V248 H976', T4, 1.6, f'{pid}-ag'))             # 设计确认 → 编码岗、DQ 岗
+    o.append(P('M960 312 H976', T4, 1.6, f'{pid}-ag'))
+    o.append(P('M1130 312 H1140 V115 H1146', T4, 1.6, f'{pid}-ag'))          # 加工 SQL、DQ 规则 → 检查
+    o.append(L(1130, 248, 1140, 248, T4, 1.6))
+    o.append(L(1225, 147, 1225, 419, T4, 1.6, f'{pid}-ag'))                  # UT 报告 → 交付确认
+    o.append(T(1235, 240, 'UT 报告', 12, T3))
+    o.append(P('M1247 445 H1285 V115 H1316', T4, 1.6, f'{pid}-ag'))          # 交付确认 → 制品包
+    o.append(L(1470, 115, 1494, 115, T4, 1.6, f'{pid}-ag'))                  # 制品包 → 效果
+
+    snode(640, '精简输入', '输入压缩', BLUE)
+    snode(810, '设计检查', '到库里实测')
+    snode(1150, 'SQL·DQ 检查', 'UT')
+    snode(1320, '制品包', '')
+    mnode(640, 238, 84, '设计岗', '写设计', '产出可验证')
+    mnode(980, 222, 52, '编码岗', '写加工 SQL')
+    mnode(980, 286, 52, 'DQ 岗', '写 DQ 规则')
+    o.append(T(1055, 218, '并行', 12.5, BLUE, 700, anchor='middle'))
+    human(885, '设计确认')
+    human(1225, '交付确认')
+    # 第三条规矩落在箭头上
+    o.append(T(484, 550, '岗位之间只传产物，不传上下文', 13.5, BLUE, 700))
+
+    # ── 效果 ──
+    o.append(R(1500, 40, 240, 480, NAVY, rx=12))
+    o.append(T(1620, 92, '效果', 16, '#9fc0f0', 700, anchor='middle'))
+    o.append(T(1620, 134, '准确率', 22, '#fff', 700, anchor='middle'))
+    o.append(T(1620, 214, '80.5%', 44, '#8fa6cc', 700, anchor='middle'))
+    o.append(T(1620, 266, '↓', 30, '#9fc0f0', 700, anchor='middle'))
+    o.append(T(1620, 352, '93.4%', 60, '#fff', 700, anchor='middle'))
+    o.append(T(1620, 394, '+12.9 个百分点', 15, '#dce7f8', anchor='middle'))
+
+    # ── 回路：一个框、一条回主线的箭头 ──
+    o.append(L(1055, 527, 1055, 576, RED, 1.4, f'{pid}-ar', '5 4'))
+    o.append(T(1043, 558, '任何一步出错', 12.5, RED, 700, anchor='end'))
+    o.append(R(640, 584, 830, 92, '#fdf3f2', RED, 1.4, 10))
+    o.append(T(664, 616, '出错走回路', 17, RED, 700))
+    o.append(T(664, 650, '自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑', 14, T1))
+    o.append(P('M1470 630 H1490 V280 H1482', RED, 1.6, f'{pid}-ar'))
+    o.append(T(1470, 268, '答案带回原岗位，接着跑', 12.5, RED, 700, anchor='end'))
+    o.append('</svg>')
+    return section(2, '1.1 架构', '1.1 · 设计开发段 / 架构',
+                   '多 agent 协作架构：<span class="key">模型生成、脚本校验、人做裁决，出错走回路</span>',
+                   '大模型写得出“像对的”，证明不了“是对的”——判断对错的标准不在模型里，'
+                   '只能放在它外面，而且要放在它够不着的地方',
+                   '\n'.join(o))
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -639,7 +749,7 @@ def page3():
                    '\n'.join(o))
 
 
-SECTIONS = page1() + '\n' + page2() + '\n' + page_loop() + '\n' + page3()
+SECTIONS = (page1_new() if P1_VERSION == 'new' else page1()) + '\n' + page2() + '\n' + page_loop() + '\n' + page3()
 
 
 def main():
@@ -652,7 +762,7 @@ def main():
         j = html.index('<section class="slide ending"')
         new = html[:i] + BEGIN + '\n' + SECTIONS + END + '\n\n' + html[j:]
     DECK.write_text(new, encoding='utf-8')
-    print(f'已重写 4 个内容页 → {DECK.name}（{len(SECTIONS)} 字符）')
+    print(f'已重写 4 个内容页 → {DECK.name}（第一页 {P1_VERSION} 版）')
 
 
 if __name__ == '__main__':
