@@ -3,7 +3,7 @@
 > **维护规则**（2026-10-15 定）：本目录主区只放「现行」演示材料；被取代/过时的移入 `archive/` 原样保留、不再维护。
 > 新 deck 一律用 deck-studio 构建（单 HTML；需要 PPTX 用播放器 ⤓ 按钮自助导出，PPT=可编辑 / 图=快照）。
 > 旧格式（frontend-slides 手搓翻页、无导出能力）不再新增。
-> **导出字体**（2026-12-04 实测）：可编辑 PPTX 里的字体名 = deck 字体栈的第一个名字（云山模板是 PingFang SC），与导出的机器上装没装无关。Mac 上打开与 HTML 一致；拿到 Windows 上打开会被替换字体、带“”的标题会变宽相撞。要在 Windows 上放，用浏览器打开放映；必须用 PPTX 时在内网导出，并先把 deck 副本的字体栈改成「Microsoft YaHei」在前。
+> **导出 PPTX**（2026-12-05 实测）：⤷ 导出后必须跑一遍 `python3 docs/ppt/pptx_export_fix.py <导出.pptx> <输出.pptx>`——导出器给的文字框没有余量，在 Keynote / iPhone「文件」预览里标题会折行；带光晕的横条会被拉成粗条（脚本说明里写了三处缺陷与核对方法；根治在技能侧，修好后删脚本）。字体名 = deck 字体栈的第一个名字（云山模板是 PingFang SC），与导出的机器上装没装无关：后处理之后在 Mac 上打开与 HTML 一致（系统快速预览核对，Keynote 未实测）；拿到 Windows 上打开会被替换字体、带“”的标题会变宽相撞——要在 Windows 上放，用浏览器打开放映；必须用 PPTX 时在内网导出，并先把 deck 副本的字体栈改成「Microsoft YaHei」在前。
 
 ## 现行
 
