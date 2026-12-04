@@ -312,507 +312,425 @@ table.ys .group { border: 3px solid #10192e; }
   </section>
 
 <!-- CS:SECTIONS:BEGIN -->
-<section class="slide" data-label="1.1 架构与规程">
+<section class="slide" data-label="1.1 总图">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.1 · 设计开发段 / 架构与规程</div>
-  <h3 class="title">agent team 的架构与协作规程：<span class="key">回路能收敛，长链路不跑偏</span></h3>
-  <p class="claim">生成、校验、裁决三权分立；任何中断走同一条回路——工具定位根因，能自修的回原岗，该人裁决的带答案回环</p>
+  <div class="eyebrow">1.1 · 设计开发段 / 总图</div>
+  <h3 class="title">多 agent 协作架构：<span class="key">模型生成、脚本校验、人做裁决，出错走回路</span></h3>
+  <p class="claim">生成、校验、裁决分开：模型岗各写各的产物，脚本负责检查，人只做确认；后三页分别展开图中的 2、3、4</p>
+
   <div class="body-area" style="margin-top:18px">
-<svg viewBox="0 0 1740 760" width="1740" height="760" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p1-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p1-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p1-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p1-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<line x1="1" y1="1" x2="1739" y2="1" stroke="#cfd8e3" stroke-width="1.2"/>
-<line x1="1739" y1="1" x2="1739" y2="759" stroke="#cfd8e3" stroke-width="1.2"/>
-<line x1="1739" y1="759" x2="1" y2="759" stroke="#cfd8e3" stroke-width="1.2"/>
-<line x1="1" y1="759" x2="1" y2="1" stroke="#cfd8e3" stroke-width="1.2"/>
-<rect x="0" y="0" width="670" height="48" rx="0" fill="#16294a"/>
-<text x="24" y="31" font-size="17" fill="#fff" font-weight="700">编排岗</text>
-<text x="96" y="31" font-size="15" fill="#fff">唯一编排点：跑工具 · 起岗位 · 分流 · 守闸口</text>
-<text x="646" y="31" font-size="14" fill="#cfe0fb" text-anchor="end">不写脚本 · 不读输入原文</text>
-<rect x="16" y="48" width="1708" height="124" rx="10" fill="#f3f5f8"/>
-<text x="34" y="106" font-size="16" fill="#16294a" font-weight="700">结构化产物</text>
-<text x="34" y="130" font-size="12.5" fill="#7b8899">只经产物交接</text>
-<text x="236" y="80" font-size="12.5" fill="#7b8899" text-anchor="middle">上游：需求 · 字段映射</text>
-<line x1="150" y1="114" x2="302" y2="114" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-an)"/>
-<rect x="310" y="88" width="110" height="52" rx="8" fill="#fff" stroke="#b9c5d6" stroke-width="1.2"/>
-<text x="365" y="121" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">紧凑视图</text>
-<line x1="420" y1="114" x2="446" y2="114" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-an)"/>
-<rect x="454" y="88" width="174" height="52" rx="8" fill="#fff" stroke="#b9c5d6" stroke-width="1.2"/>
-<text x="541" y="121" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">设计决策 · TS</text>
-<line x1="628" y1="114" x2="642" y2="114" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="668" cy="114" r="24" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="668" y="119.76" font-size="16" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="668" y="78" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口①</text>
-<text x="668" y="162" font-size="12.5" fill="#7b8899" text-anchor="middle">设计确认</text>
-<line x1="694" y1="114" x2="706" y2="114" stroke="#aab5c3" stroke-width="1.6"/>
-<rect x="714" y="88" width="170" height="52" rx="8" fill="#fff" stroke="#b9c5d6" stroke-width="1.2"/>
-<text x="799" y="121" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">加工 SQL</text>
-<rect x="930" y="88" width="230" height="52" rx="8" fill="#fff" stroke="#b9c5d6" stroke-width="1.2"/>
-<text x="1045" y="121" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">DQ 规则 SQL</text>
-<path d="M704 114 V70 H916 V114 H920" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-an)" stroke-linejoin="round"/>
-<text x="810" y="62" font-size="12.5" fill="#7b8899" text-anchor="middle">并行</text>
-<rect x="1200" y="88" width="140" height="52" rx="8" fill="#fff" stroke="#b9c5d6" stroke-width="1.2"/>
-<text x="1270" y="121" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">UT 报告</text>
-<path d="M820 140 V158 H1188 V118" fill="none" stroke="#aab5c3" stroke-width="1.6" stroke-linejoin="round"/>
-<line x1="1160" y1="114" x2="1192" y2="114" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-an)"/>
-<line x1="1340" y1="114" x2="1346" y2="114" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="1370" cy="114" r="24" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="1370" y="119.76" font-size="16" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="1370" y="78" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口②</text>
-<text x="1370" y="162" font-size="12.5" fill="#7b8899" text-anchor="middle">交付确认</text>
-<rect x="1400" y="88" width="110" height="52" rx="8" fill="#fff" stroke="#b9c5d6" stroke-width="1.2"/>
-<text x="1455" y="121" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">制品包</text>
-<line x1="1396" y1="114" x2="1400" y2="114" stroke="#aab5c3" stroke-width="1.6"/>
-<line x1="1510" y1="114" x2="1700" y2="114" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-an)"/>
-<text x="1605" y="80" font-size="12.5" fill="#7b8899" text-anchor="middle">下游：可测试的数据资产</text>
-<rect x="16" y="196" width="1708" height="96" rx="10" fill="#eef4fd"/>
-<text x="34" y="238" font-size="16" fill="#16294a" font-weight="700">确定性工具</text>
-<text x="34" y="262" font-size="12.5" fill="#7b8899">同输入必同结果</text>
-<rect x="150" y="208" width="484" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="392" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">预处理 · 预检 · 装配校验（51 条）· 关联实测</text>
-<text x="392" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">结构闭合 · 引用存在 · 关联安全 ｜ 只管形式，不管方案</text>
-<rect x="714" y="208" width="170" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="799" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">切片 · 静态检查</text>
-<text x="799" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">字段覆盖 · 表达式对账</text>
-<rect x="930" y="208" width="230" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1045" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">闭包切片 · DQ 规则校验</text>
-<text x="1045" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">需求对照 · 幻觉列</text>
-<rect x="1200" y="208" width="140" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1270" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">UT 两阶段</text>
-<text x="1270" y="264" font-size="12.5" fill="#7b8899" text-anchor="middle">预检 + 执行</text>
-<rect x="1400" y="208" width="110" height="72" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1455" y="240" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">制品装配</text>
-<text x="34" y="408" font-size="16" fill="#16294a" font-weight="700">模型岗</text>
-<text x="34" y="432" font-size="12.5" fill="#7b8899">只写自己的产物</text>
-<rect x="150" y="350" width="484" height="140" rx="12" fill="#16294a"/>
-<text x="392" y="392" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
-<text x="392" y="420" font-size="13.5" fill="#dce7f8" text-anchor="middle">读紧凑视图</text>
-<text x="392" y="441" font-size="13.5" fill="#dce7f8" text-anchor="middle">写设计决策</text>
-<text x="392" y="468" font-size="12.5" fill="#63b3ff" text-anchor="middle">每个关联带一条安全结论</text>
-<line x1="386" y1="284" x2="386" y2="344" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
-<line x1="398" y1="346" x2="398" y2="286" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
-<text x="410" y="321" font-size="12" fill="#7b8899">自跑 · 秒级</text>
-<rect x="704" y="350" width="190" height="140" rx="12" fill="#16294a"/>
-<text x="799" y="392" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">编码岗 × N</text>
-<text x="799" y="420" font-size="13.5" fill="#dce7f8" text-anchor="middle">读单规则切片</text>
-<text x="799" y="441" font-size="13.5" fill="#dce7f8" text-anchor="middle">写加工 SQL</text>
-<text x="799" y="468" font-size="12.5" fill="#63b3ff" text-anchor="middle">每条规则起一个 · 表达式直搬</text>
-<line x1="793" y1="284" x2="793" y2="344" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
-<line x1="805" y1="346" x2="805" y2="286" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
-<text x="817" y="321" font-size="12" fill="#7b8899">自跑 · 秒级</text>
-<rect x="915" y="350" width="270" height="140" rx="12" fill="#16294a"/>
-<text x="1050" y="392" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">DQ 岗</text>
-<text x="1050" y="420" font-size="13.5" fill="#dce7f8" text-anchor="middle">只读需求闭包切片</text>
-<text x="1050" y="441" font-size="13.5" fill="#dce7f8" text-anchor="middle">独立写 DQ 规则 SQL</text>
-<text x="1050" y="468" font-size="12.5" fill="#63b3ff" text-anchor="middle">不读设计与加工 SQL，不复核别人的产出</text>
-<line x1="1044" y1="284" x2="1044" y2="344" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
-<line x1="1056" y1="346" x2="1056" y2="286" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
-<text x="1068" y="321" font-size="12" fill="#7b8899">自跑 · 秒级</text>
-<text x="1470" y="424" font-size="13" fill="#7b8899" text-anchor="middle">UT 与制品阶段没有模型岗：纯工具执行</text>
-<text x="34" y="606" font-size="16" fill="#c5221f" font-weight="700">回路</text>
-<text x="34" y="630" font-size="12.5" fill="#7b8899">中断之后怎么办</text>
-<rect x="760" y="540" width="496" height="128" rx="10" fill="#f6f8fb" stroke="#16294a" stroke-width="1.4"/>
-<text x="776" y="568" font-size="16" fill="#16294a" font-weight="700">诊断 · 全自动</text>
-<text x="776" y="596" font-size="13.5" fill="#4b5b73" font-weight="700">① 报告落盘：结构化，带样例</text>
-<text x="776" y="622" font-size="13.5" fill="#4b5b73" font-weight="700">② 工具定位：逐表查键唯一性，指出哪张表贡献了重复</text>
-<text x="776" y="648" font-size="13.5" fill="#4b5b73" font-weight="700">③ 按根因分流：SQL 类回原岗 ｜ 数据类进人 ｜ 告警到闸口②</text>
-<path d="M1300 284 V604 H1264" fill="none" stroke="#c5221f" stroke-width="3.2" marker-end="url(#p1-ar)" stroke-linejoin="round"/>
-<text x="1324" y="335" font-size="13" fill="#4b5b73" font-weight="700">UT 报告落盘，带样例</text>
-<line x1="990" y1="540" x2="990" y2="524" stroke="#c5221f" stroke-width="1.6" stroke-dasharray="6 4"/>
-<line x1="870" y1="524" x2="1110" y2="524" stroke="#c5221f" stroke-width="1.6" stroke-dasharray="6 4"/>
-<line x1="870" y1="524" x2="870" y2="504" stroke="#c5221f" stroke-width="1.6" marker-end="url(#p1-ar)" stroke-dasharray="6 4"/>
-<line x1="1110" y1="524" x2="1110" y2="504" stroke="#c5221f" stroke-width="1.6" marker-end="url(#p1-ar)" stroke-dasharray="6 4"/>
-<text x="990" y="512" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">SQL 报错类 → 自修复</text>
-<line x1="1300" y1="452" x2="1199" y2="452" stroke="#7b8899" stroke-width="1.4" marker-end="url(#p1-ag)" stroke-dasharray="5 4"/>
-<circle cx="1247" cy="452" r="10" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="1240.8" y1="458.2" x2="1253.2" y2="445.8" stroke="#c5221f" stroke-width="2.2"/>
-<text x="1242" y="426" font-size="12.5" fill="#4b5b73" font-weight="700" text-anchor="middle">告警不自动回修</text>
-<text x="1242" y="443" font-size="12.5" fill="#4b5b73" text-anchor="middle">攒到闸口② 人判</text>
-<path d="M760 604 H392 V504" fill="none" stroke="#c5221f" stroke-width="3.2" marker-end="url(#p1-ar)" stroke-linejoin="round"/>
-<circle cx="620" cy="604" r="20" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="620" y="609.04" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="648" y="596" font-size="13.5" fill="#9a5b00" font-weight="700">人 · 只做选择</text>
-<text x="700" y="620" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">带根因与选项</text>
-<text x="620" y="640" font-size="12.5" fill="#7b8899" text-anchor="middle">决策单：事实 · 根因 · 选项</text>
-<text x="496" y="592" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">带答案回环</text>
-<text x="416" y="552" font-size="13.5" fill="#c5221f" font-weight="700">恢复原会话重验</text>
-<text x="416" y="572" font-size="13.5" fill="#c5221f" font-weight="700">改了设计回闸口①</text>
-<line x1="720" y1="604" x2="720" y2="504" stroke="#7b8899" stroke-width="1.4" marker-end="url(#p1-ag)" stroke-dasharray="5 4"/>
-<circle cx="720" cy="554" r="10" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="713.8" y1="560.2" x2="726.2" y2="547.8" stroke="#c5221f" stroke-width="2.2"/>
-<text x="704" y="668" font-size="14" fill="#c5221f" font-weight="700" text-anchor="end">数据问题禁回编码岗</text>
-<text x="704" y="690" font-size="12.5" fill="#4b5b73" text-anchor="end">否则模型会把「做对」换成「过检」</text>
-<text x="704" y="710" font-size="12.5" fill="#4b5b73" text-anchor="end">去重消症状 · 置空打补丁 · 改字段类型</text>
-<line x1="1332" y1="636" x2="1378" y2="636" stroke="#c5221f" stroke-width="3"/>
-<text x="1390" y="641" font-size="13" fill="#4b5b73">必须经人裁决的回环（数据类）</text>
-<line x1="1332" y1="666" x2="1378" y2="666" stroke="#c5221f" stroke-width="1.6" stroke-dasharray="6 4"/>
-<text x="1390" y="671" font-size="13" fill="#4b5b73">原岗可自修的回环（SQL 报错类）</text>
-<circle cx="1355" cy="696" r="8" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="1350.0" y1="701.0" x2="1360.0" y2="691.0" stroke="#c5221f" stroke-width="2.2"/>
-<text x="1390" y="701" font-size="13" fill="#4b5b73">禁止的捷径</text>
-</svg><div style="display:flex;gap:30px;margin-top:8px;font-size:14.5px;line-height:1.5;white-space:nowrap"><span style="color:var(--ys-navy);font-weight:700">回路的成果</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自诊断</b>　报错带层级导航，关联实测指出哪张表贡献了重复</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自修复</b>　SQL 报错类恢复原会话修，最多 3 轮；修不好带证据交人</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">修根因</b>　数据类禁回编码岗，由人定根因后带答案回环</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">改不了判据</b>　写权限 = 产物域；改了设计必回闸口①</span></div>
+<svg viewBox="0 0 1740 790" width="1740" height="790" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p1-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p1-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#aab5c3"/></marker></defs>
+<text x="0" y="18" font-size="13.5" fill="#4b5b73">编排岗：起岗位、跑工具、守确认点，是唯一的编排者；不写脚本、不读输入原文</text>
+<rect x="8" y="34" width="1724" height="214" rx="14" fill="none" stroke="#2f6fd0" stroke-width="1.4" stroke-dasharray="7 5"/>
+<rect x="1444" y="22" width="288" height="28" rx="14" fill="#fff" stroke="#2f6fd0" stroke-width="1.4"/>
+<text x="1588" y="41" font-size="13.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">2  产出怎么做才可验证</text>
+<text x="0" y="82" font-size="16" fill="#16294a" font-weight="700">交付主线</text>
+<text x="0" y="104" font-size="12" fill="#7b8899">只传产物</text>
+<rect x="150" y="60" width="144" height="52" rx="8" fill="#16294a"/>
+<text x="222" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">需求 · 映射</text>
+<line x1="294" y1="86" x2="308" y2="86" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<rect x="316" y="60" width="120" height="52" rx="8" fill="#16294a"/>
+<text x="376" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">精简输入</text>
+<circle cx="447" cy="61" r="11" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="447" y="65.5" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">4</text>
+<line x1="436" y1="86" x2="450" y2="86" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<rect x="458" y="60" width="204" height="52" rx="8" fill="#16294a"/>
+<text x="560" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">设计</text>
+<line x1="662" y1="86" x2="673" y2="86" stroke="#aab5c3" stroke-width="1.6"/>
+<circle cx="692" cy="86" r="19" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/><text x="692" y="91.4" font-size="15" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
+<text x="692" y="142" font-size="12.5" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<line x1="711" y1="86" x2="722" y2="86" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<rect x="730" y="60" width="150" height="52" rx="8" fill="#16294a"/>
+<text x="805" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">加工 SQL</text>
+<rect x="896" y="60" width="150" height="52" rx="8" fill="#16294a"/>
+<text x="971" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">DQ 规则 SQL</text>
+<text x="888" y="50" font-size="12.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">并行</text>
+<circle cx="1024" cy="45" r="11" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="1024" y="49.5" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">4</text>
+<path d="M805 112 V130 H1078 V88" fill="none" stroke="#aab5c3" stroke-width="1.4" stroke-linejoin="round"/>
+<line x1="1046" y1="86" x2="1100" y2="86" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<rect x="1110" y="60" width="110" height="52" rx="8" fill="#16294a"/>
+<text x="1165" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">UT</text>
+<line x1="1220" y1="86" x2="1241" y2="86" stroke="#aab5c3" stroke-width="1.6"/>
+<circle cx="1260" cy="86" r="19" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.2"/><text x="1260" y="91.4" font-size="15" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
+<text x="1260" y="142" font-size="12.5" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<line x1="1279" y1="86" x2="1288" y2="86" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<rect x="1300" y="60" width="110" height="52" rx="8" fill="#16294a"/>
+<text x="1355" y="93" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">制品</text>
+<line x1="1410" y1="86" x2="1428" y2="86" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<text x="1490" y="68" font-size="13" fill="#7b8899">后三页分别展开</text>
+<text x="1490" y="94" font-size="13.5" fill="#2f6fd0" font-weight="700">2  产出怎么做才可验证</text>
+<text x="1490" y="118" font-size="13.5" fill="#2f6fd0" font-weight="700">3  出错怎么回环</text>
+<text x="1490" y="142" font-size="13.5" fill="#2f6fd0" font-weight="700">4  为什么快</text>
+<rect x="8" y="150" width="1724" height="80" rx="10" fill="#f3f5f8"/>
+<text x="24" y="186" font-size="16" fill="#16294a" font-weight="700">脚本工具</text>
+<circle cx="104" cy="181" r="11" fill="#fff" stroke="#2f6fd0" stroke-width="1.6"/>
+<text x="104" y="185.5" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">4</text>
+<text x="24" y="208" font-size="12" fill="#7b8899">检查与装配，不靠模型</text>
+<rect x="150" y="162" width="286" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="293" y="196" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">预处理 · 预检 · 输入压缩</text>
+<rect x="458" y="162" width="204" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="560" y="196" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">设计检查（51 条）· 关联实测</text>
+<rect x="730" y="162" width="150" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="805" y="196" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">切片 · SQL 检查</text>
+<rect x="896" y="162" width="150" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="971" y="196" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">切片 · DQ 检查</text>
+<rect x="1110" y="162" width="110" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="1165" y="196" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">UT 两阶段</text>
+<rect x="1300" y="162" width="110" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="1355" y="196" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">制品装配</text>
+<text x="0" y="326" font-size="16" fill="#16294a" font-weight="700">模型岗</text>
+<text x="0" y="348" font-size="12" fill="#7b8899">只写各自的产物</text>
+<line x1="402" y1="236" x2="402" y2="258" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<line x1="410" y1="236" x2="410" y2="258" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<line x1="781" y1="236" x2="781" y2="258" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<line x1="789" y1="236" x2="789" y2="258" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<line x1="989" y1="236" x2="989" y2="258" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<line x1="997" y1="236" x2="997" y2="258" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<rect x="150" y="262" width="512" height="140" rx="10" fill="#fff" stroke="#16294a" stroke-width="1.6"/>
+<text x="406" y="302" font-size="20" fill="#16294a" font-weight="700" text-anchor="middle">设计岗</text>
+<text x="406" y="334" font-size="15" fill="#4b5b73" text-anchor="middle">读精简输入，写设计</text>
+<text x="406" y="366" font-size="14.5" fill="#1f2a3d" text-anchor="middle">每个关联写一句结论：关联键是否唯一</text>
+<rect x="690" y="262" width="190" height="140" rx="10" fill="#fff" stroke="#16294a" stroke-width="1.6"/>
+<text x="785" y="302" font-size="20" fill="#16294a" font-weight="700" text-anchor="middle">编码岗</text>
+<text x="785" y="332" font-size="13.5" fill="#7b8899" text-anchor="middle">每条规则起一个</text>
+<text x="785" y="362" font-size="14.5" fill="#4b5b73" text-anchor="middle">读切片，写加工 SQL</text>
+<rect x="896" y="262" width="194" height="140" rx="10" fill="#fff" stroke="#16294a" stroke-width="1.6"/>
+<text x="993" y="302" font-size="20" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
+<text x="993" y="332" font-size="13.5" fill="#4b5b73" text-anchor="middle">只读需求，写 DQ 规则</text>
+<text x="993" y="362" font-size="14.5" fill="#1f2a3d" text-anchor="middle">不复核别人的产出</text>
+<rect x="8" y="428" width="1724" height="300" rx="14" fill="none" stroke="#2f6fd0" stroke-width="1.4" stroke-dasharray="7 5"/>
+<rect x="1508" y="416" width="224" height="28" rx="14" fill="#fff" stroke="#2f6fd0" stroke-width="1.4"/>
+<text x="1620" y="435" font-size="13.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">3  出错怎么回环</text>
+<rect x="20" y="440" width="1700" height="264" rx="12" fill="#f3f5f8"/>
+<text x="36" y="568" font-size="16" fill="#16294a" font-weight="700">回路</text>
+<text x="36" y="590" font-size="12" fill="#7b8899">出错之后</text>
+<rect x="150" y="534" width="150" height="52" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="225" y="556" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">UT 失败</text>
+<text x="225" y="577" font-size="12.5" fill="#7b8899" text-anchor="middle">报错只是症状</text>
+<rect x="340" y="534" width="230" height="52" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="455" y="556" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">自动定位</text>
+<text x="455" y="577" font-size="12.5" fill="#7b8899" text-anchor="middle">沿链路逐环对照</text>
+<rect x="610" y="534" width="220" height="52" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="720" y="556" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">分流</text>
+<text x="720" y="577" font-size="12.5" fill="#7b8899" text-anchor="middle">看问题出在哪一环</text>
+<rect x="870" y="480" width="280" height="52" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="1010" y="502" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">技术问题 → 回原岗自动修</text>
+<text x="1010" y="523" font-size="12.5" fill="#7b8899" text-anchor="middle">最多 3 轮，不进人</text>
+<rect x="870" y="600" width="280" height="52" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="1010" y="622" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">业务问题 → 带根因交人</text>
+<text x="1010" y="643" font-size="12.5" fill="#7b8899" text-anchor="middle">根因 · 证据 · 可选方案</text>
+<rect x="1210" y="534" width="210" height="52" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="1315" y="556" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">重验 · 接着跑</text>
+<text x="1315" y="577" font-size="12.5" fill="#7b8899" text-anchor="middle">只重跑失败的那段</text>
+<line x1="300" y1="560" x2="332" y2="560" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<line x1="570" y1="560" x2="602" y2="560" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)"/>
+<path d="M830 560 H850 V506 H862" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)" stroke-linejoin="round"/>
+<path d="M850 560 V626 H862" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)" stroke-linejoin="round"/>
+<path d="M1150 506 H1180 V552 H1202" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)" stroke-linejoin="round"/>
+<path d="M1150 626 H1180 V568 H1202" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)" stroke-linejoin="round"/>
+<path d="M1315 534 V410" fill="none" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p1-ag)" stroke-linejoin="round"/>
+<text x="1327" y="476" font-size="12.5" fill="#7b8899">回到原岗位</text>
+<text x="150" y="692" font-size="13.5" fill="#7b8899">技术问题＝SQL 报错、实现与设计不一致；业务问题＝口径、数据粒度这类要人定的</text>
+</svg>
   </div>
   <div class="page-num">02 / 6</div>
 </section>
 
-<section class="slide" data-label="1.2 回路的内核">
+<section class="slide" data-label="1.2 产出可验证">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.2 · 设计开发段 / 回路的内核</div>
-  <h3 class="title">沿链路定位、按故障侧分流、带答案回环：<span class="key">出错有定位、有原因、有出路</span></h3>
-  <p class="claim">回路的核心：执行出错后必须回答三问——错在哪、为什么、怎么办；能闭环的自动闭环，闭不了环的也把根因和处理方式给到位</p>
+  <div class="eyebrow">1.2 · 展开总图的 2：交付主线 + 脚本工具</div>
+  <h3 class="title">产出结构化、脚本规范检查、真实数据验证：<span class="key">让模型的产出可验证</span></h3>
+  <p class="claim">模型写下的每条判断都是明确的写法：脚本按规范查得了，到真实数据里验得了</p>
+<div style="position:absolute;top:72px;right:90px;width:432px;height:110.4px"><svg viewBox="0 0 360 92" width="432" height="110.4" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><text x="0" y="13" font-size="11" fill="#4b5b73">交付主线</text><text x="0" y="31" font-size="11" fill="#4b5b73">脚本工具</text><text x="0" y="49" font-size="11" fill="#4b5b73">模型岗</text><text x="0" y="67" font-size="11" fill="#4b5b73">回路</text><rect x="62" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="89" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">输入</text><rect x="62" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="122" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="149" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">设计</text><rect x="122" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="182" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="209" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">SQL·DQ</text><rect x="182" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="242" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="269" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">UT</text><rect x="242" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="302" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="329" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">制品</text><rect x="302" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="62" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="160" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="258" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="62" y="56" width="294" height="12" rx="6" fill="#e4e8ee"/><text x="0" y="84" font-size="10.5" fill="#7b8899">总图 · 深色为本页展开的部分</text></svg></div>
   <div class="body-area" style="margin-top:18px">
-<svg viewBox="0 0 1740 800" width="1740" height="800" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="pl-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="pl-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="pl-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="pl-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<text x="0" y="22" font-size="18" fill="#16294a" font-weight="700">回路</text>
-<text x="60" y="22" font-size="14" fill="#4b5b73">任何中断都走同一条回路；每一圈都带进新信息：事实、根因，或人的决定</text>
-<rect x="0" y="40" width="250" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
-<text x="125" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">中断</text>
-<text x="125" y="82" font-size="12" fill="#7b8899" text-anchor="middle">校验不过 · 上报 · UT 失败 · 告警</text>
-<line x1="250" y1="66" x2="282" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
-<rect x="288" y="40" width="262" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
-<text x="419" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">出事实</text>
-<text x="419" y="82" font-size="12" fill="#7b8899" text-anchor="middle">脚本检查：规则、类别、样例</text>
-<line x1="550" y1="66" x2="582" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
-<rect x="588" y="40" width="330" height="52" rx="8" fill="#eef4fd" stroke="#2f6fd0" stroke-width="1.2"/>
-<text x="753" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">定位与根因</text>
-<text x="753" y="82" font-size="12" fill="#7b8899" text-anchor="middle">错在哪 · 为什么：深水区靠沿链路对照</text>
-<line x1="918" y1="66" x2="950" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
-<rect x="956" y="40" width="240" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
-<text x="1076" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">分流</text>
-<text x="1076" y="82" font-size="12" fill="#7b8899" text-anchor="middle">按故障侧决定谁来修</text>
-<line x1="1196" y1="66" x2="1228" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
-<rect x="1234" y="40" width="270" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
-<text x="1369" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">修复 或 人决</text>
-<text x="1369" y="82" font-size="12" fill="#7b8899" text-anchor="middle">回原岗自修 ｜ 人选后带答案回来</text>
-<line x1="1504" y1="66" x2="1536" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
-<rect x="1542" y="40" width="198" height="52" rx="8" fill="#16294a" stroke="#16294a" stroke-width="1.2"/>
-<text x="1641" y="62" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">重验 · 续跑</text>
-<text x="1641" y="82" font-size="12" fill="#dce7f8" text-anchor="middle">只重跑失败段</text>
-<path d="M1641 96 V112 H125 V98" fill="none" stroke="#16294a" stroke-width="1.6" marker-end="url(#pl-an)" stroke-linejoin="round"/>
-<text x="883" y="128" font-size="12.5" fill="#7b8899" text-anchor="middle">重验不过再进一圈，最多 3 轮；修不好带着证据停</text>
-<text x="0" y="186" font-size="20" fill="#16294a" font-weight="700">深水区：定位靠沿链路对照</text>
-<text x="300" y="186" font-size="14" fill="#7b8899">相邻两环做对照：表示之间做差分，设计与数据之间做实验</text>
-<text x="0" y="300" font-size="14.5" fill="#16294a" font-weight="700">浅水区</text>
-<text x="0" y="322" font-size="13" fill="#4b5b73">校验报错自带定位，</text>
-<text x="0" y="342" font-size="13" fill="#4b5b73">原岗秒级修完。</text>
-<text x="0" y="386" font-size="14.5" fill="#c5221f" font-weight="700">深水区</text>
-<text x="0" y="408" font-size="13" fill="#4b5b73">报错只说症状（主键重复），</text>
-<text x="0" y="428" font-size="13" fill="#4b5b73">根因散在链上四处，</text>
-<text x="0" y="448" font-size="13" fill="#4b5b73">要对照才定位得到。</text>
-<rect x="260" y="270" width="240" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="380" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">需求声明</text>
-<text x="380" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">BA 写的关联条件</text>
-<line x1="500" y1="298" x2="640" y2="298" stroke="#aab5c3" stroke-width="1.8"/>
-<circle cx="570" cy="298" r="17" fill="#fff" stroke="#2f6fd0" stroke-width="2"/>
-<text x="570" y="304" font-size="15" fill="#2f6fd0" font-weight="700" text-anchor="middle">①</text>
-<text x="570" y="260" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">差分</text>
-<rect x="640" y="270" width="240" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="760" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">设计</text>
-<text x="760" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">设计岗的条件与安全结论</text>
-<line x1="880" y1="298" x2="1020" y2="298" stroke="#aab5c3" stroke-width="1.8"/>
-<circle cx="950" cy="298" r="17" fill="#fff" stroke="#2f6fd0" stroke-width="2"/>
-<text x="950" y="304" font-size="15" fill="#2f6fd0" font-weight="700" text-anchor="middle">②</text>
-<text x="950" y="260" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">差分</text>
-<rect x="1020" y="270" width="240" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="1140" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">加工 SQL</text>
-<text x="1140" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">编码岗的口径</text>
-<line x1="1260" y1="298" x2="1400" y2="298" stroke="#aab5c3" stroke-width="1.8"/>
-<circle cx="1330" cy="298" r="17" fill="#fff" stroke="#c5221f" stroke-width="2"/>
-<text x="1330" y="304" font-size="15" fill="#c5221f" font-weight="700" text-anchor="middle">③</text>
-<text x="1330" y="260" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">实验</text>
-<rect x="1400" y="270" width="340" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="1570" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">真实数据</text>
-<text x="1570" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">源表与目标表</text>
-<text x="570" y="368" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">设计条件 = 需求声明</text>
-<text x="570" y="392" font-size="14" fill="#2f6fd0" font-weight="700" text-anchor="middle">一致 → 不是设计侧</text>
-<text x="950" y="368" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">SQL 口径 = 设计口径</text>
-<text x="950" y="392" font-size="14" fill="#2f6fd0" font-weight="700" text-anchor="middle">一致 → 不是实现侧</text>
-<text x="570" y="420" font-size="12.5" fill="#7b8899" text-anchor="middle">比的是条件集合：设计采纳的 vs 需求声明的</text>
-<text x="950" y="420" font-size="12.5" fill="#7b8899" text-anchor="middle">比的是口径表达式：SQL 里的 vs 设计写的</text>
-<rect x="1130" y="348" width="610" height="126" rx="8" fill="#fdf3f2" stroke="#c5221f" stroke-width="1.6"/>
-<text x="1146" y="378" font-size="15" fill="#c5221f" font-weight="700">✗「客户号在 del_flag = 'N' 下唯一」被证伪</text>
-<text x="1146" y="404" font-size="13.5" fill="#1f2a3d">证据：3 个重复键 · 差异列 = 地区码 · 当前命中 4 行 · 膨胀 0.4%</text>
-<text x="1146" y="434" font-size="14.5" fill="#16294a" font-weight="700">错在哪：对照 ③，这条声明</text>
-<text x="1146" y="460" font-size="14.5" fill="#16294a" font-weight="700">为什么：需求与设计一致，假设却在数据里不成立 → 根因在输入侧</text>
-<text x="0" y="524" font-size="20" fill="#16294a" font-weight="700">怎么办：按故障侧分两条出路</text>
-<text x="340" y="524" font-size="14" fill="#7b8899">人选完，系统带着答案接着跑完</text>
-<text x="0" y="560" font-size="17" fill="#2f6fd0" font-weight="700">能闭环的：回原岗自修</text>
-<text x="0" y="588" font-size="14" fill="#4b5b73">实现侧偏差、SQL 报错类——恢复原会话修，最多 3 轮，重验后续跑</text>
-<rect x="0" y="610" width="800" height="70" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.4"/>
-<text x="16" y="636" font-size="13.5" fill="#1f2a3d">例：SQL 报列不存在 → 报错分类定位到规则与列</text>
-<text x="16" y="660" font-size="13.5" fill="#1f2a3d">→ 恢复编码岗会话改 → 重验通过 → 接着跑</text>
-<text x="0" y="716" font-size="14" fill="#4b5b73">止损：3 轮修不好，带着定位证据停，不空转</text>
-<text x="860" y="560" font-size="17" fill="#9a5b00" font-weight="700">闭不了环的：带着答案交人</text>
-<text x="860" y="588" font-size="14" fill="#4b5b73">做不到：根因是业务判断，数据回答不了（客户号该怎么收敛）</text>
-<text x="860" y="614" font-size="14" fill="#4b5b73">不该做：出于安全，不授权模型改数据、改判据、推生产</text>
-<text x="860" y="640" font-size="14" fill="#1f2a3d" font-weight="700">交的三样：根因 · 证据 · 可选的处理方式（谁来修、改哪一层；不替人定口径）</text>
-<rect x="860" y="662" width="880" height="84" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.6"/>
-<text x="876" y="690" font-size="14" fill="#1f2a3d">决策单（三选一）：修源端 ｜ 补采纳已声明条件 ｜ 知情接受并留痕</text>
-<text x="876" y="722" font-size="14.5" fill="#16294a" font-weight="700">人选「修源端」→ 答案带回设计岗 → 改完回闸口① → 只重跑失败的那一段</text>
+<svg viewBox="0 0 1740 760" width="1740" height="760" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p2-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p2-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#aab5c3"/></marker></defs>
+<circle cx="24" cy="30" r="22" fill="#16294a"/>
+<text x="24" y="39" font-size="21" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="58" y="40" font-size="25" fill="#16294a" font-weight="700">结构化</text>
+<text x="58" y="68" font-size="15" fill="#4b5b73">把判断写成明确的声明</text>
+<circle cx="604" cy="30" r="22" fill="#16294a"/>
+<text x="604" y="39" font-size="21" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="638" y="40" font-size="25" fill="#16294a" font-weight="700">规范检查</text>
+<text x="638" y="68" font-size="15" fill="#4b5b73">脚本按固定规则查</text>
+<circle cx="1184" cy="30" r="22" fill="#16294a"/>
+<text x="1184" y="39" font-size="21" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="1218" y="40" font-size="25" fill="#16294a" font-weight="700">真实数据验证</text>
+<text x="1218" y="68" font-size="15" fill="#4b5b73">到库里实际查一遍</text>
+<path d="M538 415 L560 445 L538 475" fill="none" stroke="#e4e8ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1118 415 L1140 445 L1118 475" fill="none" stroke="#e4e8ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="100" width="520" height="112" rx="14" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="28" y="142" font-size="18" fill="#4b5b73">“客户表按客户号应该唯一，</text>
+<text x="28" y="176" font-size="18" fill="#4b5b73">  删除的记录不算。”</text>
+<text x="504" y="202" font-size="12.5" fill="#7b8899" text-anchor="end">需求原话</text>
+<line x1="260" y1="220" x2="260" y2="256" stroke="#aab5c3" stroke-width="2" marker-end="url(#p2-ag)"/>
+<text x="276" y="244" font-size="14" fill="#4b5b73" font-weight="700">设计岗必须写成</text>
+<rect x="0" y="260" width="520" height="336" rx="10" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<line x1="0" y1="372" x2="520" y2="372" stroke="#e4e8ee" stroke-width="1"/>
+<line x1="0" y1="484" x2="520" y2="484" stroke="#e4e8ee" stroke-width="1"/>
+<text x="20" y="328" font-size="15" fill="#2f6fd0" font-weight="700">字段归属</text>
+<text x="130" y="328" font-size="19" fill="#16294a" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">c.del_flag</text>
+<text x="130" y="356" font-size="13" fill="#7b8899">写明属于哪张表——订单表、客户表都有 del_flag</text>
+<text x="20" y="440" font-size="15" fill="#2f6fd0" font-weight="700">加工逻辑</text>
+<text x="130" y="440" font-size="17" fill="#2f6fd0" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">nvl(c.del_flag,'N')='N'</text>
+<text x="130" y="468" font-size="13.5" fill="#7b8899">（删除标识为空或为 N 的记录有效）</text>
+<text x="20" y="552" font-size="15" fill="#2f6fd0" font-weight="700">关联结论</text>
+<text x="130" y="552" font-size="19" fill="#16294a" font-weight="700">c.cust_id 唯一</text>
+<text x="130" y="580" font-size="13" fill="#7b8899">每个关联一句：关联键是否唯一</text>
+<text x="0" y="646" font-size="15" fill="#1f2a3d" font-weight="700">写法明确，脚本才查得了</text>
+<text x="0" y="674" font-size="13.5" fill="#7b8899">编码岗照搬表达式，不改口径</text>
+<rect x="760" y="110" width="56" height="410" rx="6" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="788" y="100" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="middle">写法规范</text>
+<rect x="920" y="110" width="56" height="410" rx="6" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="948" y="100" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="middle">对照库表</text>
+<text x="586" y="190" font-size="15" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">del_flag</text>
+<line x1="700" y1="185" x2="758" y2="185" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="788" cy="185" r="10" fill="#6b7a8f"/>
+<path d="M783.5 180.5 L792.5 189.5 M792.5 180.5 L783.5 189.5" stroke="#fff" stroke-width="2"/>
+<text x="832" y="190" font-size="14.5" fill="#1f2a3d" font-weight="700">没写归属</text>
+<text x="586" y="295" font-size="15" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">c.cust_no</text>
+<line x1="700" y1="290" x2="758" y2="290" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="788" cy="290" r="4.5" fill="#fff"/>
+<line x1="816" y1="290" x2="918" y2="290" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="948" cy="290" r="10" fill="#6b7a8f"/>
+<path d="M943.5 285.5 L952.5 294.5 M952.5 285.5 L943.5 294.5" stroke="#fff" stroke-width="2"/>
+<text x="992" y="295" font-size="14.5" fill="#1f2a3d" font-weight="700">库里没有这列</text>
+<text x="586" y="400" font-size="15" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">c.del_flag</text>
+<line x1="700" y1="395" x2="758" y2="395" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="788" cy="395" r="4.5" fill="#fff"/>
+<line x1="816" y1="395" x2="918" y2="395" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="948" cy="395" r="4.5" fill="#fff"/>
+<line x1="976" y1="395" x2="1000" y2="395" stroke="#9aa7b8" stroke-width="1.6"/>
+<path d="M1006 395 L1011 401 L1021 388" fill="none" stroke="#6b7a8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1030" y="400" font-size="14.5" fill="#4b5b73" font-weight="700">通过</text>
+<text x="586" y="505" font-size="15" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">c.cust_id</text>
+<line x1="700" y1="500" x2="758" y2="500" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="788" cy="500" r="4.5" fill="#fff"/>
+<line x1="816" y1="500" x2="918" y2="500" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="948" cy="500" r="4.5" fill="#fff"/>
+<line x1="976" y1="500" x2="1000" y2="500" stroke="#9aa7b8" stroke-width="1.6"/>
+<path d="M1006 500 L1011 506 L1021 493" fill="none" stroke="#6b7a8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1030" y="505" font-size="14.5" fill="#4b5b73" font-weight="700">通过</text>
+<text x="580" y="566" font-size="15" fill="#1f2a3d" font-weight="700">固定规则，零漏报；查不了库时降为提醒</text>
+<text x="580" y="594" font-size="13.5" fill="#7b8899">字段归属、加工逻辑、关联结论，同一把尺子查三行</text>
+<rect x="1160" y="96" width="340" height="50" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.6"/>
+<text x="1330" y="128" font-size="17" fill="#16294a" font-weight="700" text-anchor="middle">声明：c.cust_id 唯一</text>
+<line x1="1330" y1="154" x2="1330" y2="196" stroke="#aab5c3" stroke-width="2" marker-end="url(#p2-ag)"/>
+<text x="1346" y="184" font-size="14" fill="#4b5b73" font-weight="700">到库里实测</text>
+<rect x="1196" y="354" width="30" height="26" rx="3" fill="#e4e8ee" stroke="#c9d2dd" stroke-width="1"/>
+<rect x="1244" y="302" width="30" height="78" rx="3" fill="#c5221f"/>
+<text x="1259" y="402" font-size="12.5" fill="#4b5b73" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">C0042</text>
+<text x="1259" y="294" font-size="16" fill="#c5221f" font-weight="700" text-anchor="middle">×3</text>
+<rect x="1292" y="354" width="30" height="26" rx="3" fill="#e4e8ee" stroke="#c9d2dd" stroke-width="1"/>
+<rect x="1340" y="328" width="30" height="52" rx="3" fill="#c5221f"/>
+<text x="1355" y="402" font-size="12.5" fill="#4b5b73" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">C0044</text>
+<text x="1355" y="320" font-size="16" fill="#c5221f" font-weight="700" text-anchor="middle">×2</text>
+<rect x="1388" y="354" width="30" height="26" rx="3" fill="#e4e8ee" stroke="#c9d2dd" stroke-width="1"/>
+<rect x="1436" y="328" width="30" height="52" rx="3" fill="#c5221f"/>
+<text x="1451" y="402" font-size="12.5" fill="#4b5b73" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">C0077</text>
+<text x="1451" y="320" font-size="16" fill="#c5221f" font-weight="700" text-anchor="middle">×2</text>
+<line x1="1166" y1="380" x2="1500" y2="380" stroke="#9aa7b8" stroke-width="1.4"/>
+<text x="1508" y="384" font-size="12.5" fill="#7b8899">行数</text>
+<rect x="1160" y="424" width="580" height="216" rx="10" fill="#c5221f"/>
+<text x="1184" y="470" font-size="24" fill="#fff" font-weight="700">实测 3 个重复 → 证伪</text>
+<text x="1184" y="512" font-size="16" fill="#fff">查得出在哪张表：客户表，不是订单表</text>
+<text x="1184" y="550" font-size="14.5" fill="#fff">带着证据交人定，不替人猜怎么收敛</text>
+<text x="1184" y="598" font-size="13.5" fill="#fff" opacity="0.9">出错后的定位用的也是这套办法（见回路）</text>
+<text x="1160" y="690" font-size="15" fill="#1f2a3d" font-weight="700">另一路验证：DQ 岗只读需求，独立重算一遍，再和主链路比</text>
+<text x="1160" y="718" font-size="13.5" fill="#7b8899">两边对不上 = 需求有歧义，或某一边做错了</text>
 </svg>
   </div>
   <div class="page-num">03 / 6</div>
 </section>
 
-<section class="slide" data-label="1.3 外化判定实证">
+<section class="slide" data-label="1.3 回路">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.3 · 设计开发段 / 外化·判定·实证</div>
-  <h3 class="title">外化、判定、实证：<span class="key">让模型的产出可验证</span></h3>
-  <p class="claim">模型的语义产出本来不可判定——分三步变成可判定、可实验的形态</p>
+  <div class="eyebrow">1.3 · 展开总图的 3：回路</div>
+  <h3 class="title">出错后自动定位根因：<span class="key">技术问题自动修，业务问题交人定，定完接着跑</span></h3>
+  <p class="claim">回路的核心：出错后答得上三问——错在哪、为什么、怎么办</p>
+<div style="position:absolute;top:72px;right:90px;width:432px;height:110.4px"><svg viewBox="0 0 360 92" width="432" height="110.4" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><text x="0" y="13" font-size="11" fill="#4b5b73">交付主线</text><text x="0" y="31" font-size="11" fill="#4b5b73">脚本工具</text><text x="0" y="49" font-size="11" fill="#4b5b73">模型岗</text><text x="0" y="67" font-size="11" fill="#4b5b73">回路</text><rect x="62" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="89" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">输入</text><rect x="62" y="22" width="54" height="6" rx="1" fill="#e4e8ee"/><rect x="122" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="149" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">设计</text><rect x="122" y="22" width="54" height="6" rx="1" fill="#e4e8ee"/><rect x="182" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="209" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">SQL·DQ</text><rect x="182" y="22" width="54" height="6" rx="1" fill="#e4e8ee"/><rect x="242" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="269" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">UT</text><rect x="242" y="22" width="54" height="6" rx="1" fill="#e4e8ee"/><rect x="302" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="329" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">制品</text><rect x="302" y="22" width="54" height="6" rx="1" fill="#e4e8ee"/><rect x="62" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="160" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="258" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="62" y="56" width="294" height="12" rx="6" fill="#16294a"/><text x="0" y="84" font-size="10.5" fill="#7b8899">总图 · 深色为本页展开的部分</text></svg></div>
   <div class="body-area" style="margin-top:18px">
-<svg viewBox="0 0 1740 800" width="1740" height="800" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p2-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p2-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p2-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p2-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<circle cx="22" cy="28" r="22" fill="#16294a"/>
-<text x="22" y="37" font-size="21" fill="#fff" font-weight="700" text-anchor="middle">1</text>
-<text x="56" y="38" font-size="28" fill="#16294a" font-weight="700">外化</text>
-<text x="56" y="68" font-size="15" fill="#4b5b73">让判断写在外面：设计岗的产出是结构化声明</text>
-<rect x="0" y="96" width="500" height="104" rx="16" fill="#f6f7f9" stroke="#aab5c3" stroke-width="1.4" stroke-dasharray="6 4"/>
-<line x1="64" y1="200" x2="34" y2="226" stroke="#aab5c3" stroke-width="1.4"/>
-<line x1="34" y1="226" x2="44" y2="200" stroke="#aab5c3" stroke-width="1.4"/>
-<rect x="44" y="197" width="20" height="6" rx="0" fill="#f6f7f9"/>
-<text x="28" y="132" font-size="17" fill="#4b5b73">“客户表按客户号应该唯一，</text>
-<text x="28" y="166" font-size="17" fill="#4b5b73">  删除的记录不算。”</text>
-<text x="486" y="191" font-size="12.5" fill="#7b8899" text-anchor="end">自然语言 · 机器读不了</text>
-<line x1="250" y1="210" x2="250" y2="244" stroke="#16294a" stroke-width="3" marker-end="url(#p2-an)"/>
-<text x="266" y="234" font-size="14" fill="#4b5b73" font-weight="700">设计岗必须写成</text>
-<rect x="0" y="252" width="500" height="364" rx="10" fill="#fff" stroke="#d5d9de" stroke-width="1.2"/>
-<rect x="0" y="252" width="500" height="38" rx="10" fill="#16294a"/>
-<rect x="0" y="272" width="500" height="18" rx="0" fill="#16294a"/>
-<text x="16" y="277" font-size="15" fill="#fff" font-weight="700">设计声明</text>
-<line x1="0" y1="398" x2="500" y2="398" stroke="#d5d9de" stroke-width="1"/>
-<line x1="0" y1="506" x2="500" y2="506" stroke="#d5d9de" stroke-width="1"/>
-<text x="16" y="332" font-size="15" fill="#2f6fd0" font-weight="700">引用</text>
-<text x="16" y="440" font-size="15" fill="#2f6fd0" font-weight="700">口径</text>
-<text x="16" y="548" font-size="15" fill="#2f6fd0" font-weight="700">断言</text>
-<text x="84" y="334" font-size="18" fill="#16294a" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">c.del_flag</text>
-<text x="84" y="368" font-size="13.5" fill="#7b8899">订单表、客户表都有 del_flag：归属必须写明，一律「别名.字段」</text>
-<text x="84" y="442" font-size="17" fill="#2f6fd0" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">nvl(c.del_flag,'N')='N'</text>
-<text x="324" y="442" font-size="12.5" fill="#7b8899">（删除标识为空或为 N 有效）</text>
-<text x="84" y="476" font-size="13.5" fill="#4b5b73">半角 = 可执行的表达式，全角 = 解释</text>
-<text x="488" y="476" font-size="13.5" fill="#4b5b73" text-anchor="end">编码岗直搬表达式</text>
-<text x="84" y="550" font-size="17" fill="#16294a" font-weight="700">c.cust_id 唯一</text>
-<text x="84" y="584" font-size="13.5" fill="#7b8899">关联 o ⋈ c 的安全结论；每个关联一条，按别名一一对应</text>
-<path d="M520 300 L544 332 L520 364" fill="none" stroke="#63b3ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="582" cy="28" r="22" fill="#16294a"/>
-<text x="582" y="37" font-size="21" fill="#fff" font-weight="700" text-anchor="middle">2</text>
-<text x="616" y="38" font-size="28" fill="#16294a" font-weight="700">判定</text>
-<text x="616" y="68" font-size="15" fill="#4b5b73">封闭规则 + 真实库：确定性判定，不靠模型</text>
-<rect x="712" y="116" width="60" height="316" rx="6" fill="#dbe8fb" stroke="#2f6fd0" stroke-width="1.4"/>
-<rect x="712" y="94" width="60" height="26" rx="5" fill="#2f6fd0"/>
-<text x="742" y="112" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">纯语法</text>
-<rect x="890" y="116" width="60" height="316" rx="6" fill="#dbe8fb" stroke="#2f6fd0" stroke-width="1.4"/>
-<rect x="890" y="94" width="60" height="26" rx="5" fill="#2f6fd0"/>
-<text x="920" y="112" font-size="13.5" fill="#fff" font-weight="700" text-anchor="middle">查真实库</text>
-<text x="566" y="167" font-size="14.5" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">del_flag</text>
-<line x1="700" y1="162" x2="710" y2="162" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="742" cy="162" r="11" fill="#c5221f"/>
-<path d="M737 157 L747 167 M747 157 L737 167" stroke="#fff" stroke-width="2"/>
-<text x="786" y="168" font-size="14" fill="#c5221f" font-weight="700">未限定</text>
-<text x="566" y="205" font-size="14.5" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">c.cust.cust_id</text>
-<line x1="700" y1="200" x2="710" y2="200" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="742" cy="200" r="11" fill="#c5221f"/>
-<path d="M737 195 L747 205 M747 195 L737 205" stroke="#fff" stroke-width="2"/>
-<text x="786" y="206" font-size="14" fill="#c5221f" font-weight="700">三段式</text>
-<text x="566" y="291" font-size="14.5" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">c.cust_no</text>
-<line x1="700" y1="286" x2="710" y2="286" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="742" cy="286" r="4.5" fill="#fff"/>
-<line x1="772" y1="286" x2="888" y2="286" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="920" cy="286" r="11" fill="#c5221f"/>
-<path d="M915 281 L925 291 M925 281 L915 291" stroke="#fff" stroke-width="2"/>
-<text x="956" y="292" font-size="14" fill="#c5221f" font-weight="700">库里没有</text>
-<text x="956" y="311" font-size="12.5" fill="#7b8899">幻觉列 / 过期引用</text>
-<text x="566" y="353" font-size="14.5" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">c.del_flag</text>
-<line x1="700" y1="348" x2="710" y2="348" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="742" cy="348" r="4.5" fill="#fff"/>
-<line x1="772" y1="348" x2="888" y2="348" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="920" cy="348" r="4.5" fill="#fff"/>
-<line x1="950" y1="348" x2="972" y2="348" stroke="#aab5c3" stroke-width="1.6"/>
-<path d="M980 348 L987 355 L1000 340" fill="none" stroke="#2f6fd0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1010" y="354" font-size="14" fill="#16294a" font-weight="700">存在</text>
-<text x="566" y="415" font-size="14.5" fill="#1f2a3d" font-family="ui-monospace,Menlo,Consolas,monospace">o.cust_id</text>
-<line x1="700" y1="410" x2="710" y2="410" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="742" cy="410" r="4.5" fill="#fff"/>
-<line x1="772" y1="410" x2="888" y2="410" stroke="#aab5c3" stroke-width="1.6"/>
-<circle cx="920" cy="410" r="4.5" fill="#fff"/>
-<line x1="950" y1="410" x2="972" y2="410" stroke="#aab5c3" stroke-width="1.6"/>
-<path d="M980 410 L987 417 L1000 402" fill="none" stroke="#2f6fd0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1010" y="416" font-size="14" fill="#16294a" font-weight="700">存在</text>
-<text x="742" y="468" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">封闭规则，零漏报</text>
-<text x="742" y="492" font-size="12.5" fill="#7b8899" text-anchor="middle">不靠白名单枚举</text>
-<rect x="860" y="474" width="120" height="74" rx="0" fill="#fff" stroke="#2f6fd0" stroke-width="1.5"/>
-<ellipse cx="920" cy="548" rx="60" ry="14" fill="#fff" stroke="#2f6fd0" stroke-width="1.5"/>
-<ellipse cx="920" cy="474" rx="60" ry="14" fill="#fff" stroke="#2f6fd0" stroke-width="1.5"/>
-<line x1="920" y1="458" x2="920" y2="438" stroke="#2f6fd0" stroke-width="1.8" marker-end="url(#p2-ab)"/>
-<text x="920" y="506" font-size="13.5" fill="#16294a" font-weight="700" text-anchor="middle">真实库表结构</text>
-<text x="920" y="527" font-size="12.5" fill="#7b8899" text-anchor="middle">+ 设计声明集</text>
-<text x="566" y="602" font-size="14" fill="#4b5b73">真值来自真实库：幻觉与过期引用一并拦；查不到库时降为告警，不硬拦</text>
-<text x="566" y="630" font-size="13" fill="#7b8899">同一把尺子量三行：引用查存在 ｜ 口径做表达式对账 ｜ 断言查条目齐全</text>
-<path d="M1100 300 L1124 332 L1100 364" fill="none" stroke="#63b3ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1162" cy="28" r="22" fill="#16294a"/>
-<text x="1162" y="37" font-size="21" fill="#fff" font-weight="700" text-anchor="middle">3</text>
-<text x="1196" y="38" font-size="28" fill="#16294a" font-weight="700">实证</text>
-<text x="1196" y="68" font-size="15" fill="#4b5b73">判定不了的，拿声明到真实数据上做实验</text>
-<text x="1140" y="108" font-size="16.5" fill="#16294a" font-weight="700">断言 · 实证</text>
-<rect x="1140" y="124" width="260" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="1270" y="152" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">声明：c.cust_id 唯一</text>
-<line x1="1270" y1="172" x2="1270" y2="214" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p2-ag)"/>
-<text x="1284" y="200" font-size="13" fill="#4b5b73">按声明条件在真实库计数</text>
-<rect x="1196" y="274" width="40" height="78" rx="3" fill="#c5221f"/>
-<text x="1216" y="374" font-size="12.5" fill="#4b5b73" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">C0041</text>
-<text x="1216" y="266" font-size="15" fill="#c5221f" font-weight="700" text-anchor="middle">×3</text>
-<rect x="1262" y="326" width="40" height="26" rx="3" fill="#bcd3f3"/>
-<text x="1282" y="374" font-size="12.5" fill="#4b5b73" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">C0042</text>
-<text x="1282" y="318" font-size="13" fill="#4b5b73" text-anchor="middle">×1</text>
-<rect x="1328" y="326" width="40" height="26" rx="3" fill="#bcd3f3"/>
-<text x="1348" y="374" font-size="12.5" fill="#4b5b73" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">C0043</text>
-<text x="1348" y="318" font-size="13" fill="#4b5b73" text-anchor="middle">×1</text>
-<line x1="1166" y1="352" x2="1396" y2="352" stroke="#aab5c3" stroke-width="1.4"/>
-<text x="1404" y="348" font-size="12.5" fill="#7b8899">行数</text>
-<text x="1140" y="398" font-size="16" fill="#c5221f" font-weight="700">声明唯一，实测不唯一 → 证伪</text>
-<text x="1140" y="426" font-size="13" fill="#4b5b73">工具逐表归因：重复来自客户表 c，不是订单表 o</text>
-<text x="1140" y="450" font-size="13" fill="#4b5b73">带证据上报人，由人定收敛口径</text>
-<text x="1470" y="108" font-size="16.5" fill="#16294a" font-weight="700">差分比对</text>
-<rect x="1470" y="126" width="176" height="58" rx="8" fill="#16294a"/>
-<text x="1558" y="151" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">主链路</text>
-<text x="1558" y="172" font-size="12.5" fill="#dce7f8" text-anchor="middle">设计 → 编码</text>
-<rect x="1470" y="224" width="176" height="58" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.4"/>
-<text x="1558" y="259" font-size="15" fill="#2f6fd0" font-weight="700" text-anchor="middle">DQ 岗 · 独立重算</text>
-<line x1="1646" y1="155" x2="1688" y2="197" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p2-ag)"/>
-<line x1="1646" y1="253" x2="1688" y2="211" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p2-ag)"/>
-<circle cx="1704" cy="204" r="20" fill="#fff" stroke="#2f6fd0" stroke-width="1.8"/>
-<text x="1704" y="210" font-size="15" fill="#2f6fd0" font-weight="700" text-anchor="middle">比</text>
-<text x="1470" y="318" font-size="14" fill="#16294a" font-weight="700">一致 → 通过</text>
-<text x="1470" y="344" font-size="14" fill="#c5221f" font-weight="700">不一致 → 需求歧义或缺陷</text>
-<text x="1470" y="384" font-size="13" fill="#4b5b73">输入隔离：只读需求与字段映射，</text>
-<text x="1470" y="406" font-size="13" fill="#4b5b73">不读设计口径与加工 SQL，不碰中间表</text>
-<circle cx="1152" cy="512" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="1152" y="516.32" font-size="12" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="1176" y="518" font-size="15.5" fill="#9a5b00" font-weight="700">机器能判的判完，剩下的语义终裁交人（闸口①②）</text>
-<text x="1176" y="546" font-size="13" fill="#4b5b73">DQ 岗是探测器不是裁判：非零行是告警，不是结论</text>
-<line x1="0" y1="640" x2="1740" y2="640" stroke="#d5d9de" stroke-width="1"/>
-<text x="0" y="682" font-size="13.5" fill="#2f6fd0" font-weight="700">点睛</text>
-<text x="48" y="682" font-size="15.5" fill="#16294a" font-weight="700">写路径按名投影</text>
-<text x="0" y="718" font-size="17" fill="#2f6fd0" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">INSERT INTO t (清单) SELECT 清单 FROM (原 SELECT) _src</text>
-<text x="0" y="752" font-size="14" fill="#4b5b73">列清单与投影同源书写、按名对齐，与 SELECT 内层顺序无关：列错位从「检测」变成「不可能」</text>
-<text x="0" y="780" font-size="13" fill="#7b8899">模板示例直喂校验器：模板不能与校验器漂移</text>
-<text x="1150" y="682" font-size="15.5" fill="#16294a" font-weight="700">51 条装配校验，报错带层级导航；1777 条测试守护</text>
-<text x="1150" y="712" font-size="14" fill="#4b5b73">校验是岗位的工作台工具：写、跑、按报错修，会话内秒级反馈</text>
-<text x="1150" y="740" font-size="13.5" fill="#7b8899">成本近零：装配 + 51 条校验 4 毫秒</text>
+<svg viewBox="0 0 1740 790" width="1740" height="790" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p3-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p3-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#aab5c3"/></marker></defs>
+<rect x="0" y="0" width="190" height="40" rx="8" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="95" y="26" font-size="14.5" fill="#1f2a3d" font-weight="700" text-anchor="middle">中断</text>
+<rect x="226" y="0" width="190" height="40" rx="8" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="321" y="26" font-size="14.5" fill="#1f2a3d" font-weight="700" text-anchor="middle">定位根因</text>
+<rect x="452" y="0" width="178" height="40" rx="8" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="541" y="26" font-size="14.5" fill="#1f2a3d" font-weight="700" text-anchor="middle">分流</text>
+<rect x="666" y="0" width="224" height="40" rx="8" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="778" y="26" font-size="14.5" fill="#1f2a3d" font-weight="700" text-anchor="middle">修复 或 人决</text>
+<rect x="926" y="0" width="224" height="40" rx="8" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="1038" y="26" font-size="14.5" fill="#1f2a3d" font-weight="700" text-anchor="middle">重验 · 接着跑</text>
+<line x1="190" y1="20" x2="222" y2="20" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-ag)"/>
+<line x1="416" y1="20" x2="448" y2="20" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-ag)"/>
+<line x1="630" y1="20" x2="662" y2="20" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-ag)"/>
+<line x1="890" y1="20" x2="922" y2="20" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-ag)"/>
+<path d="M1038 44 V60 H95 V48" fill="none" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p3-ag)" stroke-linejoin="round"/>
+<text x="566" y="76" font-size="12.5" fill="#7b8899" text-anchor="middle">最多 3 轮，修不好带着证据停</text>
+<text x="0" y="138" font-size="20" fill="#16294a" font-weight="700">逐环对照</text>
+<text x="112" y="138" font-size="14.5" fill="#4b5b73">沿“需求 → 设计 → SQL → 数据”，相邻两环比一比；比不上的那一环，就是根因所在</text>
+<rect x="0" y="176" width="230" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="115" y="200" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">需求</text>
+<text x="115" y="221" font-size="12.5" fill="#7b8899" text-anchor="middle">需求方写的关联条件</text>
+<line x1="230" y1="204" x2="400" y2="204" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="315" cy="204" r="17" fill="#fff" stroke="#9aa7b8" stroke-width="2"/>
+<text x="315" y="210" font-size="15" fill="#4b5b73" font-weight="700" text-anchor="middle">1</text>
+<rect x="400" y="176" width="230" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="515" y="200" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">设计</text>
+<text x="515" y="221" font-size="12.5" fill="#7b8899" text-anchor="middle">设计岗写的条件与结论</text>
+<line x1="630" y1="204" x2="800" y2="204" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="715" cy="204" r="17" fill="#fff" stroke="#9aa7b8" stroke-width="2"/>
+<text x="715" y="210" font-size="15" fill="#4b5b73" font-weight="700" text-anchor="middle">2</text>
+<rect x="800" y="176" width="230" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="915" y="200" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">加工 SQL</text>
+<text x="915" y="221" font-size="12.5" fill="#7b8899" text-anchor="middle">编码岗写的</text>
+<line x1="1030" y1="204" x2="1200" y2="204" stroke="#9aa7b8" stroke-width="1.6"/>
+<circle cx="1115" cy="204" r="17" fill="#fff" stroke="#c5221f" stroke-width="2"/>
+<text x="1115" y="210" font-size="15" fill="#c5221f" font-weight="700" text-anchor="middle">3</text>
+<rect x="1200" y="176" width="230" height="56" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="1315" y="200" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">真实数据</text>
+<text x="1315" y="221" font-size="12.5" fill="#7b8899" text-anchor="middle">库里实际的行</text>
+<text x="315" y="268" font-size="14.5" fill="#4b5b73" font-weight="700" text-anchor="middle">一致 → 问题不在需求与设计之间</text>
+<text x="715" y="268" font-size="14.5" fill="#4b5b73" font-weight="700" text-anchor="middle">一致 → 问题不在设计与实现之间</text>
+<text x="0" y="330" font-size="17" fill="#16294a" font-weight="700">错在哪</text>
+<text x="96" y="330" font-size="14.5" fill="#4b5b73">哪一环比不上，哪一条声明</text>
+<text x="0" y="366" font-size="17" fill="#16294a" font-weight="700">为什么</text>
+<text x="96" y="366" font-size="14.5" fill="#4b5b73">哪条假设在数据里不成立，证据是什么</text>
+<text x="0" y="402" font-size="17" fill="#16294a" font-weight="700">怎么办</text>
+<text x="96" y="402" font-size="14.5" fill="#4b5b73">按出问题的环节，决定谁来修（见下）</text>
+<rect x="960" y="296" width="780" height="214" rx="10" fill="#c5221f"/>
+<text x="984" y="338" font-size="21" fill="#fff" font-weight="700">对照 3 不成立：问题在“设计 → 数据”这一环</text>
+<text x="984" y="378" font-size="17" fill="#fff">设计岗写的“客户号唯一”，在真实数据里被证伪</text>
+<text x="984" y="416" font-size="15" fill="#fff">证据：3 个重复键，差在地区码；膨胀 0.4%</text>
+<text x="984" y="454" font-size="15" fill="#fff" font-weight="700">需求与设计一致 → 问题在数据侧</text>
+<text x="984" y="488" font-size="13.5" fill="#fff" opacity="0.9">带着这些交人，不替人猜怎么收敛</text>
+<rect x="0" y="544" width="820" height="210" rx="10" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="24" y="584" font-size="20" fill="#16294a" font-weight="700">技术问题：回原岗自动修</text>
+<text x="24" y="620" font-size="15" fill="#4b5b73">SQL 报错、实现与设计不一致——报错本身就指出规则和列</text>
+<text x="24" y="650" font-size="15" fill="#4b5b73">恢复原会话改，最多 3 轮，重验后接着跑，不进人</text>
+<text x="24" y="694" font-size="13.5" fill="#7b8899">例：SQL 报列不存在 → 定位到规则与列 → 编码岗改 → 重验通过</text>
+<text x="24" y="720" font-size="13.5" fill="#7b8899">修不好：带着定位证据停，不空转</text>
+<rect x="860" y="544" width="880" height="210" rx="10" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="884" y="584" font-size="20" fill="#16294a" font-weight="700">业务问题：带着根因交人</text>
+<text x="884" y="620" font-size="15" fill="#4b5b73">口径、数据粒度这类要人定的——交根因、证据、可选的处理方式</text>
+<text x="884" y="650" font-size="15" fill="#1f2a3d">可选：修源端 ｜ 补采纳已声明的条件 ｜ 知情接受并留痕</text>
+<text x="884" y="694" font-size="13.5" fill="#7b8899">例：人选“修源端”→ 答案带回设计岗 → 改完再过设计确认</text>
+<text x="884" y="724" font-size="15.5" fill="#16294a" font-weight="700">人选完，答案带回原会话，只重跑失败的那一段</text>
 </svg>
   </div>
   <div class="page-num">04 / 6</div>
 </section>
 
-<section class="slide" data-label="1.4 上下文工程·并行·脚本化">
+<section class="slide" data-label="1.4 性能">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.4 · 设计开发段 / 上下文工程 · 并行 · 脚本化</div>
-  <h3 class="title">上下文工程、计划驱动并行、脚本化：<span class="key">输入更小，等待更短，调用更少</span></h3>
-  <p class="claim">实测结果：设计岗输入视图 −82%，闸口①少等 20 分钟，校验与装配零模型调用（51 条校验 4 毫秒）</p>
+  <div class="eyebrow">1.4 · 展开总图的 4：输入压缩 · 并行 · 脚本工具</div>
+  <h3 class="title">用脚本压缩上下文、动态生成执行计划：<span class="key">交付更快，模型调用更少</span></h3>
+  <p class="claim">实测：设计岗输入 −82%，设计确认少等 20 分钟，检查与装配零模型调用</p>
+<div style="position:absolute;top:72px;right:90px;width:432px;height:110.4px"><svg viewBox="0 0 360 92" width="432" height="110.4" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><text x="0" y="13" font-size="11" fill="#4b5b73">交付主线</text><text x="0" y="31" font-size="11" fill="#4b5b73">脚本工具</text><text x="0" y="49" font-size="11" fill="#4b5b73">模型岗</text><text x="0" y="67" font-size="11" fill="#4b5b73">回路</text><rect x="62" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="89" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">输入</text><rect x="62" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="122" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="149" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">设计</text><rect x="122" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="182" y="2" width="54" height="14" rx="2" fill="#16294a"/><text x="209" y="12.5" font-size="9.5" fill="#fff" font-weight="700" text-anchor="middle">SQL·DQ</text><rect x="182" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="242" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="269" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">UT</text><rect x="242" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="302" y="2" width="54" height="14" rx="2" fill="#e4e8ee"/><text x="329" y="12.5" font-size="9.5" fill="#4b5b73" font-weight="700" text-anchor="middle">制品</text><rect x="302" y="22" width="54" height="6" rx="1" fill="#16294a"/><rect x="62" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="160" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="258" y="38" width="94" height="12" rx="2" fill="#e4e8ee"/><rect x="62" y="56" width="294" height="12" rx="6" fill="#e4e8ee"/><text x="0" y="84" font-size="10.5" fill="#7b8899">总图 · 深色为本页展开的部分</text></svg></div>
   <div class="body-area" style="margin-top:18px">
-<svg viewBox="0 0 1740 790" width="1740" height="790" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p3-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p3-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p3-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p3-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
+<svg viewBox="0 0 1740 740" width="1740" height="740" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p4-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p4-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#aab5c3"/></marker></defs>
 <rect x="96" y="14" width="22" height="14" rx="3" fill="#16294a"/>
 <text x="126" y="26" font-size="13" fill="#4b5b73">模型岗</text>
-<rect x="192" y="14" width="22" height="14" rx="3" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1"/>
+<rect x="192" y="14" width="22" height="14" rx="3" fill="#e4e8ee" stroke="#c9d2dd" stroke-width="1"/>
 <text x="222" y="26" font-size="13" fill="#4b5b73">脚本</text>
 <circle cx="288" cy="21" r="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
-<text x="304" y="26" font-size="13" fill="#4b5b73">人闸口</text>
-<text x="96" y="74" font-size="19" fill="#16294a" font-weight="700">执行计划</text>
-<text x="198" y="74" font-size="13.5" fill="#7b8899">工具从设计派生，按计划发起</text>
-<rect x="96" y="112" width="120" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="156" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">① 设计岗</text>
-<line x1="216" y1="134" x2="240" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="246" y="112" width="180" height="44" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<text x="336" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">② 装配校验 · 关联实测</text>
-<line x1="426" y1="134" x2="450" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
+<text x="304" y="26" font-size="13" fill="#4b5b73">设计确认</text>
+<text x="96" y="58" font-size="19" fill="#16294a" font-weight="700">动态生成的执行计划</text>
+<text x="292" y="58" font-size="14.5" fill="#7b8899">从设计里算出来：规则按先后排，能并行的放一批；按计划起岗位，不临场决定</text>
+<rect x="96" y="112" width="120" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="156" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">1  设计岗</text>
+<line x1="216" y1="134" x2="240" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<rect x="246" y="112" width="180" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="336" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">2  装配检查 · 关联实测</text>
+<line x1="426" y1="134" x2="450" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
 <circle cx="464" cy="134" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="464" y="104" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口①</text>
-<line x1="478" y1="134" x2="512" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<line x1="520" y1="90" x2="520" y2="178" stroke="#16294a" stroke-width="5"/>
-<text x="528" y="76" font-size="12.5" fill="#2f6fd0" font-weight="700">同批并行发起</text>
-<line x1="520" y1="106" x2="528" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="536" y="84" width="290" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
-<text x="681" y="103" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">③ 编码岗 · 规则组 1</text>
+<text x="464" y="104" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<line x1="478" y1="134" x2="512" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<line x1="520" y1="90" x2="520" y2="178" stroke="#9aa7b8" stroke-width="5"/>
+<text x="528" y="76" font-size="12.5" fill="#4b5b73" font-weight="700">同批并行发起</text>
+<line x1="520" y1="106" x2="528" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<rect x="536" y="84" width="290" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="681" y="103" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">3  编码岗 · 规则组 1</text>
 <text x="681" y="121" font-size="12.5" fill="#4b5b73" text-anchor="middle">R1 ∥ R2 ∥ R3　组内并行</text>
-<line x1="826" y1="106" x2="850" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<text x="838" y="76" font-size="12.5" fill="#7b8899" font-weight="700" text-anchor="middle">组间串行</text>
-<rect x="856" y="84" width="190" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<line x1="826" y1="106" x2="850" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<text x="838" y="76" font-size="12.5" fill="#7b8899" font-weight="700" text-anchor="middle">一组做完再做下一组</text>
+<rect x="856" y="84" width="190" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
 <text x="951" y="103" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">规则组 2</text>
 <text x="951" y="121" font-size="12.5" fill="#4b5b73" text-anchor="middle">R4 ∥ R5</text>
-<line x1="1046" y1="106" x2="1080" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<line x1="520" y1="162" x2="528" y2="162" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="536" y="140" width="290" height="44" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<line x1="1046" y1="106" x2="1080" y2="106" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<line x1="520" y1="162" x2="528" y2="162" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<rect x="536" y="140" width="290" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
 <text x="681" y="159" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
 <text x="681" y="177" font-size="12.5" fill="#4b5b73" text-anchor="middle">有 DQ 需求才起</text>
 <line x1="826" y1="162" x2="1080" y2="162" stroke="#aab5c3" stroke-width="1.8"/>
-<text x="840" y="182" font-size="12.5" fill="#7b8899">无 DQ 需求：计划里明示跳过</text>
-<line x1="1088" y1="90" x2="1088" y2="178" stroke="#16294a" stroke-width="5"/>
-<line x1="1088" y1="134" x2="1114" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="1120" y="112" width="140" height="44" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<text x="1190" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">④ UT 两阶段</text>
-<line x1="1260" y1="134" x2="1284" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
+<text x="840" y="182" font-size="12.5" fill="#7b8899">没有 DQ 需求：计划里写明跳过</text>
+<line x1="1088" y1="90" x2="1088" y2="178" stroke="#9aa7b8" stroke-width="5"/>
+<line x1="1088" y1="134" x2="1114" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<rect x="1120" y="112" width="140" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="1190" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">4  UT 两阶段</text>
+<line x1="1260" y1="134" x2="1284" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
 <circle cx="1298" cy="134" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1298" y="104" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口②</text>
-<line x1="1312" y1="134" x2="1346" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p3-an)"/>
-<rect x="1352" y="112" width="150" height="44" rx="8" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<text x="1427" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">⑤ 制品装配</text>
-<text x="0" y="262" font-size="18" fill="#4b5b73" font-weight="700">改造前</text>
-<text x="0" y="286" font-size="12.5" fill="#7b8899">DQ 排在设计确认之前</text>
-<rect x="640" y="240" width="480" height="44" rx="6" fill="#8a9ab0"/>
-<text x="880" y="267.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
-<rect x="1120" y="240" width="240" height="44" rx="6" fill="#b4c9ea"/>
-<text x="1240" y="267.04" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
-<circle cx="1360" cy="262" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1360" y="231" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口①</text>
-<rect x="1360" y="240" width="216" height="44" rx="6" fill="#8a9ab0"/>
-<text x="1468" y="267.04" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">编码岗</text>
-<rect x="1576" y="240" width="96" height="44" rx="6" fill="#e3e8ee" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1624" y="266.68" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="middle">UT</text>
-<circle cx="1672" cy="262" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1672" y="231" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口②</text>
-<text x="96" y="322" font-size="20" fill="#16294a" font-weight="700">上下文工程</text>
-<text x="96" y="344" font-size="13.5" fill="#7b8899">脚本投影，不是模型摘要</text>
-<text x="96" y="366" font-size="13" fill="#4b5b73">推：常用输入由脚本预先投影；拉：9 个岗位工具按需取料</text>
-<text x="96" y="386" font-size="12.5" fill="#7b8899">闭包切片 · 预填表单 · 零参数派生 · 输出即用</text>
-<rect x="96" y="398" width="204" height="80" rx="8" fill="#f1f3f6" stroke="#aab5c3" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="198" y="433" font-size="14" fill="#4b5b73" font-weight="700" text-anchor="middle">需求 + 字段映射</text>
-<text x="198" y="461" font-size="18" fill="#16294a" font-weight="700" text-anchor="middle">133KB</text>
-<line x1="300" y1="398" x2="372" y2="435" stroke="#2f6fd0" stroke-width="1.8"/>
-<line x1="300" y1="478" x2="372" y2="441" stroke="#2f6fd0" stroke-width="1.8"/>
-<rect x="384" y="438" width="116" height="12" rx="3" fill="#2f6fd0"/>
-<text x="442" y="425" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">紧凑视图 24KB</text>
-<text x="512" y="433" font-size="26" fill="#2f6fd0" font-weight="700">−82%</text>
-<line x1="500" y1="444" x2="634" y2="444" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-an)"/>
-<text x="0" y="444" font-size="18" fill="#2f6fd0" font-weight="700">按计划执行</text>
-<rect x="1120" y="228" width="240" height="262" rx="6" fill="#2f6fd0" opacity="0.1"/>
-<path d="M1124 306 V316 H1356 V306" fill="none" stroke="#2f6fd0" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1240" y="356" font-size="34" fill="#2f6fd0" font-weight="700" text-anchor="middle">少等 20 分钟</text>
-<text x="1240" y="384" font-size="13.5" fill="#2f6fd0" font-weight="700" text-anchor="middle">计划驱动并行 · 实测</text>
-<rect x="640" y="396" width="480" height="82" rx="6" fill="#16294a"/>
-<text x="880" y="442.76" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">设计岗</text>
-<circle cx="1120" cy="437" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1120" y="390" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口①</text>
-<rect x="1120" y="396" width="170" height="38" rx="6" fill="#16294a"/>
-<text x="1205" y="419.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">组 1：R1 ∥ R2 ∥ R3</text>
-<line x1="1290" y1="415" x2="1312" y2="415" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p3-an)"/>
-<rect x="1316" y="396" width="124" height="38" rx="6" fill="#16294a"/>
-<text x="1378" y="419.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">组 2：R4 ∥ R5</text>
-<rect x="1120" y="438" width="320" height="40" rx="6" fill="#2f6fd0"/>
-<text x="1280" y="462.68" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">DQ 岗 · 与编码同批发起</text>
-<rect x="1440" y="396" width="96" height="82" rx="6" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1488" y="442.4" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">UT</text>
-<circle cx="1536" cy="437" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-<text x="1536" y="390" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">闸口②</text>
-<text x="0" y="540" font-size="18" fill="#16294a" font-weight="700">脚本化</text>
-<rect x="96" y="512" width="1576" height="44" rx="6" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="112" y="540" font-size="13.5" fill="#2f6fd0" font-weight="700">0 次模型调用</text>
-<text x="358" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">预处理 · 预检（投影）</text>
-<text x="880" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">装配校验 51 条 · 关联实测 · 建表 DDL</text>
-<text x="1262" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">切片 · 静态检查 · DQ 校验</text>
-<text x="1468" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">UT 两阶段</text>
-<text x="1600" y="540" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">制品装配</text>
-<text x="96" y="592" font-size="13.5" fill="#4b5b73">确定性步骤全交给脚本：装配 + 51 条校验 4 毫秒，预处理 0.4 秒</text>
-<text x="96" y="616" font-size="13.5" fill="#4b5b73">落盘即缓存：算过的不重算，失败只重跑失败段</text>
-<line x1="216" y1="680" x2="1740" y2="680" stroke="#d5d9de" stroke-width="1"/>
-<text x="0" y="685" font-size="13.5" fill="#7b8899" font-weight="700">同一个架构，准确性的另一面</text>
-<rect x="96" y="698" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="111" y="715" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="138" y="715" font-size="14.5" fill="#16294a" font-weight="700">DQ 岗读不到设计口径，才有独立的差分重算</text>
-<rect x="700" y="698" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="715" y="715" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="742" y="715" font-size="14.5" fill="#16294a" font-weight="700">产物过闸才算数，交接偏差查得出</text>
-<rect x="1240" y="698" width="30" height="22" rx="4" fill="#16294a"/>
-<text x="1255" y="715" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">准</text>
-<text x="1282" y="715" font-size="14.5" fill="#16294a" font-weight="700">同输入必同结果，零静默放行</text>
-<text x="0" y="772" font-size="12.5" fill="#7b8899">时间轴时长为示意；实测数：闸口①少等 20 分钟（基线 40 分钟）、视图 −82%、校验与预处理耗时</text>
+<text x="1298" y="104" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<line x1="1312" y1="134" x2="1346" y2="134" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#p4-ag)"/>
+<rect x="1352" y="112" width="150" height="44" rx="8" fill="#fff" stroke="#c9d2dd" stroke-width="1.4"/>
+<text x="1427" y="140" font-size="14.5" fill="#16294a" font-weight="700" text-anchor="middle">5  制品装配</text>
+<rect x="1120" y="236" width="240" height="300" rx="6" fill="#2f6fd0" opacity="0.1"/>
+<text x="0" y="268" font-size="17" fill="#4b5b73" font-weight="700">改造前</text>
+<text x="0" y="290" font-size="12.5" fill="#7b8899">DQ 排在设计确认之前</text>
+<rect x="640" y="248" width="480" height="44" rx="6" fill="#dde2ea"/>
+<text x="880" y="275.04" font-size="14" fill="#4b5b73" font-weight="700" text-anchor="middle">设计岗</text>
+<rect x="1120" y="248" width="240" height="44" rx="6" fill="#dfe7f2"/>
+<text x="1240" y="275.04" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
+<circle cx="1360" cy="270" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1360" y="241" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<rect x="1360" y="248" width="216" height="44" rx="6" fill="#dde2ea"/>
+<text x="1468" y="275.04" font-size="14" fill="#4b5b73" font-weight="700" text-anchor="middle">编码岗</text>
+<rect x="1576" y="248" width="96" height="44" rx="6" fill="#eef1f5" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="1624" y="274.68" font-size="13" fill="#4b5b73" font-weight="700" text-anchor="middle">UT</text>
+<circle cx="1672" cy="270" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1672" y="241" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<text x="1240" y="322" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">按执行计划并行</text>
+<rect x="1124" y="334" width="232" height="78" rx="10" fill="#16294a"/>
+<text x="1240" y="372" font-size="29" fill="#fff" font-weight="700" text-anchor="middle">少等 20 分钟</text>
+<text x="1240" y="398" font-size="12.5" fill="#dce7f8" text-anchor="middle">到设计确认 · 实测</text>
+<text x="0" y="462" font-size="17" fill="#16294a" font-weight="700">按计划执行</text>
+<rect x="640" y="420" width="480" height="82" rx="6" fill="#c5cfdb"/>
+<text x="880" y="466.76" font-size="16" fill="#16294a" font-weight="700" text-anchor="middle">设计岗</text>
+<circle cx="1120" cy="461" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1120" y="522" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">设计确认</text>
+<rect x="1120" y="420" width="170" height="38" rx="6" fill="#c5cfdb"/>
+<text x="1205" y="443.68" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">规则组 1</text>
+<line x1="1290" y1="439" x2="1312" y2="439" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p4-ag)"/>
+<rect x="1316" y="420" width="124" height="38" rx="6" fill="#c5cfdb"/>
+<text x="1378" y="443.68" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">规则组 2</text>
+<rect x="1120" y="462" width="320" height="38" rx="6" fill="#d5e2f4"/>
+<text x="1280" y="485.68" font-size="13" fill="#16294a" font-weight="700" text-anchor="middle">DQ 岗</text>
+<rect x="1440" y="420" width="96" height="80" rx="6" fill="#eef1f5" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="1488" y="465.4" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">UT</text>
+<circle cx="1536" cy="461" r="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+<text x="1536" y="522" font-size="13" fill="#9a5b00" font-weight="700" text-anchor="middle">交付确认</text>
+<text x="96" y="330" font-size="20" fill="#16294a" font-weight="700">输入压缩</text>
+<text x="96" y="354" font-size="14" fill="#7b8899">脚本派生，不是模型摘要</text>
+<rect x="96" y="420" width="204" height="82" rx="8" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="198" y="455" font-size="14" fill="#4b5b73" font-weight="700" text-anchor="middle">需求 + 字段映射</text>
+<text x="198" y="483" font-size="18" fill="#16294a" font-weight="700" text-anchor="middle">133KB</text>
+<line x1="300" y1="420" x2="372" y2="456" stroke="#16294a" stroke-width="1.8"/>
+<line x1="300" y1="502" x2="372" y2="462" stroke="#16294a" stroke-width="1.8"/>
+<rect x="384" y="459" width="116" height="12" rx="3" fill="#16294a"/>
+<text x="442" y="446" font-size="13.5" fill="#16294a" font-weight="700" text-anchor="middle">精简输入 24KB</text>
+<text x="512" y="462" font-size="26" fill="#16294a" font-weight="700">−82%</text>
+<line x1="500" y1="471" x2="634" y2="471" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#p4-ag)"/>
+<text x="0" y="572" font-size="18" fill="#16294a" font-weight="700">校验脚本化</text>
+<rect x="96" y="546" width="1576" height="44" rx="6" fill="#f3f5f8" stroke="#c9d2dd" stroke-width="1.2"/>
+<text x="112" y="574" font-size="13.5" fill="#16294a" font-weight="700">0 次模型调用</text>
+<text x="358" y="574" font-size="13" fill="#1f2a3d" font-weight="700" text-anchor="middle">预处理 · 预检 · 输入压缩</text>
+<text x="880" y="574" font-size="13" fill="#1f2a3d" font-weight="700" text-anchor="middle">设计检查 51 条 · 关联实测 · 建表 DDL</text>
+<text x="1280" y="574" font-size="13" fill="#1f2a3d" font-weight="700" text-anchor="middle">切片 · SQL 检查 · DQ 检查</text>
+<text x="1488" y="574" font-size="13" fill="#1f2a3d" font-weight="700" text-anchor="middle">UT 两阶段</text>
+<text x="1612" y="574" font-size="13" fill="#1f2a3d" font-weight="700" text-anchor="middle">制品装配</text>
+<text x="96" y="628" font-size="14" fill="#4b5b73">检查与装配 4 毫秒（51 条检查），预处理 0.4 秒</text>
+<text x="96" y="656" font-size="13.5" fill="#7b8899">算过的不重算：失败只重跑失败的那一段</text>
+<text x="0" y="716" font-size="12.5" fill="#7b8899">时间轴时长为示意；实测数：设计确认少等 20 分钟（原来 40 分钟）、输入 −82%、检查与预处理耗时</text>
 </svg>
   </div>
   <div class="page-num">05 / 6</div>
