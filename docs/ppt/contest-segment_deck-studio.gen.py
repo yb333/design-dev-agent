@@ -723,7 +723,7 @@ def page2():
 # ══════════════════════════════════════════════════════════════════
 # 第 4 页（新画）· 性能：标题=模型只做判断，其余交给脚本：交付更快，模型调用更少
 # 三个装置各带一个同样式的小标题：闭包切片（种子 → 沿引用逐层往外带 → 带不出新的为止，带不动的标存疑）/
-# 按计划并行（执行计划 + 时间轴，焦点数字「少等 20 分钟」）/ 脚本代劳（0 次模型调用）。
+# 按计划并行（一张时间轴：改造前 / 按计划执行，下行就是执行计划本身；焦点数字「少等 20 分钟」）/ 脚本代劳（0 次模型调用）。
 # 图高 790，铺满版心。旧版留在 page3（P4_VERSION = 'old'）。
 # ══════════════════════════════════════════════════════════════════
 def page3_new():
@@ -782,77 +782,52 @@ def page3_new():
     o.append(T(0, 312, '三种岗位三种切片，都由脚本从同一份产物里切：设计岗读精简输入，编码岗一条规则一个切片，DQ 岗读需求闭包', 14, T3))
 
     # ── 二、按计划并行：并行是从设计里算出来的 ──
+    # 一张时间轴两行：上行是改造前；下行就是执行计划本身——规则组内并行、组间串行、DQ 岗并行。
     o.append(T(0, 342, '按计划并行：并行不是临场决定的，是从设计里算出来的', 18, NAVY, 700))
     o.append(T(520, 342, '规则按依赖分组：组内并行、组间串行；有 DQ 需求才起 DQ 岗', 14, T3))
 
-    def pbox(x0, x1, y, name, tool=False):
-        fill, stroke = (TOOL_BG, TOOL_BD) if tool else ('#fff', NAVY)
-        o.append(R(x0, y, x1 - x0, 46, fill, stroke, 1.4, 8))
-        o.append(T((x0 + x1) / 2, y + 30, name, 16, NAVY, 700, anchor='middle'))
-
-    pbox(0, 170, 384, '① 设计岗')
-    o.append(L(170, 407, 205, 407, T4, 1.8, f'{pid}-an'))
-    pbox(210, 480, 384, '② 设计检查 · 实测', tool=True)
-    o.append(L(480, 407, 515, 407, T4, 1.8, f'{pid}-an'))
-    o.append(HUMAN(547, 407, 22, 15))
-    o.append(T(547, 368, '设计确认', 14, AMBER_DK, 700, anchor='middle'))
-    o.append(L(571, 407, 598, 407, T4, 1.8, f'{pid}-an'))
-    o.append(L(606, 364, 606, 450, NAVY, 5))                               # 分叉
-    o.append(L(606, 381, 622, 381, T4, 1.8, f'{pid}-an'))
-    o.append(L(606, 433, 622, 433, T4, 1.8, f'{pid}-an'))
-    pbox(626, 946, 358, '③ 编码岗 · 规则组 1：R1 ∥ R2 ∥ R3')
-    o.append(L(946, 381, 976, 381, T4, 1.8, f'{pid}-an'))
-    pbox(986, 1276, 358, '规则组 2：R4 ∥ R5')
-    pbox(626, 1276, 410, 'DQ 岗：有 DQ 需求才起；没有需求，计划里明示跳过')
-    o.append(L(1276, 381, 1284, 381, T4, 1.8))
-    o.append(L(1276, 433, 1284, 433, T4, 1.8))
-    o.append(L(1288, 364, 1288, 450, NAVY, 5))                             # 汇合
-    o.append(L(1288, 407, 1318, 407, T4, 1.8, f'{pid}-an'))
-    pbox(1324, 1474, 384, '④ UT', tool=True)
-    o.append(L(1474, 407, 1505, 407, T4, 1.8, f'{pid}-an'))
-    o.append(HUMAN(1537, 407, 22, 15))
-    o.append(T(1537, 368, '交付确认', 14, AMBER_DK, 700, anchor='middle'))
-    o.append(L(1561, 407, 1585, 407, T4, 1.8, f'{pid}-an'))
-    pbox(1590, 1740, 384, '⑤ 制品装配', tool=True)
-
-    # 时间轴：改造前 / 按计划执行
     X0, S = 250, 12.5                                                      # 横轴：1 分钟 = 12.5px
     MUTED, MUTED_DQ, MUTED_UT = '#8a9ab0', '#b4c9ea', '#e3e8ee'
 
     def tm(m):
         return X0 + S * m
 
-    def bar(x0, x1, y, h, name, fill, stroke='none', color='#fff', size=16):
+    def bar(x0, x1, y, h, name, fill, stroke='none', color='#fff', size=17):
         o.append(R(x0, y, x1 - x0, h, fill, stroke, 1.2, 6))
         o.append(T((x0 + x1) / 2, y + h / 2 + size * 0.36, name, size, color, 700, anchor='middle'))
 
     def gate(cx, cy, name, ly):
-        o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="18" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="2"/>')
-        o.append(T(cx, ly, name, 14, AMBER_DK, 700, anchor='middle'))
+        o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="22" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="2"/>')
+        o.append(T(cx, ly, name, 15, AMBER_DK, 700, anchor='middle'))
 
-    o.append(R(tm(40), 466, tm(60) - tm(40), 200, BLUE, op=0.10))          # 省下的那一段
-    o.append(T(0, 500, '改造前', 17, T2, 700))
-    o.append(T(0, 522, 'DQ 排在设计确认之前', 13, T3))
-    bar(tm(0), tm(40), 484, 46, '设计岗', MUTED)
-    bar(tm(40), tm(60), 484, 46, 'DQ 岗', MUTED_DQ, color=NAVY)
-    gate(tm(60), 507, '设计确认', 478)
-    bar(tm(60), tm(78), 484, 46, '编码岗', MUTED)
-    bar(tm(78), tm(86), 484, 46, 'UT', MUTED_UT, TOOL_BD, T2, 14)
-    gate(tm(86), 507, '交付确认', 478)
-    o.append(T(0, 614, '按计划执行', 17, BLUE, 700))
-    bar(tm(0), tm(40), 578, 60, '设计岗', NAVY)
-    gate(tm(40), 608, '设计确认', 656)
-    bar(780, 940, 574, 30, '规则组 1', NAVY, size=13.5)
-    o.append(L(940, 589, 966, 589, T4, 1.6, f'{pid}-an'))
-    bar(970, 1090, 574, 30, '规则组 2', NAVY, size=13.5)
-    bar(780, 1090, 610, 30, 'DQ 岗', BLUE, size=13.5)
-    bar(1090, 1200, 578, 60, 'UT', TOOL_BG, TOOL_BD, NAVY, 15)
-    gate(1200, 608, '交付确认', 656)
-    o.append(L(1004, 556, 1414, 556, BLUE, 2, f'{pid}-ab'))
-    o.append(R(1420, 476, 320, 180, NAVY, rx=12))
-    o.append(T(1580, 546, '少等 20 分钟', 40, '#fff', 700, anchor='middle'))
-    o.append(T(1580, 586, '到设计确认 · 实测', 15, '#dce7f8', anchor='middle'))
-    o.append(T(1580, 626, '基线 40 分钟', 14, '#9fc0f0', anchor='middle'))
+    def group(x0, x1, name, rules):                                        # 规则组：组内几条规则同时写
+        o.append(R(x0, 520, x1 - x0, 46, NAVY, rx=6))
+        o.append(T((x0 + x1) / 2, 539, name, 14, '#fff', 700, anchor='middle'))
+        o.append(T((x0 + x1) / 2, 559, rules, 13, '#dce7f8', anchor='middle'))
+
+    o.append(R(tm(40), 380, tm(60) - tm(40), 284, BLUE, op=0.10))         # 省下的那一段
+    o.append(T(0, 418, '改造前', 17, T2, 700))
+    o.append(T(0, 442, 'DQ 排在设计确认之前', 13.5, T3))
+    bar(tm(0), tm(40), 396, 56, '设计岗', MUTED)
+    bar(tm(40), tm(60), 396, 56, 'DQ 岗', MUTED_DQ, color=NAVY)
+    gate(tm(60), 424, '设计确认', 388)
+    bar(tm(60), tm(78), 396, 56, '编码岗', MUTED)
+    bar(tm(78), tm(86), 396, 56, 'UT', MUTED_UT, TOOL_BD, T2, 15)
+    gate(tm(86), 424, '交付确认', 388)
+    o.append(T(0, 576, '按计划执行', 17, BLUE, 700))
+    bar(tm(0), tm(40), 520, 102, '设计岗', NAVY, size=18)
+    gate(tm(40), 571, '设计确认', 660)
+    group(780, 940, '编码岗 · 规则组 1', 'R1 ∥ R2 ∥ R3')
+    o.append(L(940, 543, 970, 543, T4, 1.6, f'{pid}-an'))
+    group(970, 1090, '规则组 2', 'R4 ∥ R5')
+    bar(780, 1090, 576, 46, 'DQ 岗', BLUE, size=15)
+    bar(1090, 1200, 520, 102, 'UT', TOOL_BG, TOOL_BD, NAVY, 16)
+    gate(1200, 571, '交付确认', 660)
+    o.append(L(1004, 486, 1414, 486, BLUE, 2, f'{pid}-ab'))
+    o.append(R(1420, 400, 320, 224, NAVY, rx=12))
+    o.append(T(1580, 490, '少等 20 分钟', 40, '#fff', 700, anchor='middle'))
+    o.append(T(1580, 538, '到设计确认 · 实测', 15, '#dce7f8', anchor='middle'))
+    o.append(T(1580, 574, '基线 40 分钟', 14, '#9fc0f0', anchor='middle'))
 
     # ── 三、脚本代劳：确定性的事不叫模型 ──
     o.append(T(0, 692, '脚本代劳：确定性的事不叫模型', 18, NAVY, 700))
