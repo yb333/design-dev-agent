@@ -660,7 +660,7 @@ table.ys .group { border: 3px solid #10192e; }
   <div class="body-area" style="margin-top:18px">
 <svg viewBox="0 0 1740 790" width="1740" height="790" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="q4-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="q4-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="q4-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="q4-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
 <text x="0" y="24" font-size="18" fill="#16294a" font-weight="700">闭包切片：沿引用算，不靠检索、不靠摘要</text>
-<text x="430" y="24" font-size="14" fill="#7b8899">种子是需求里提到的字段；沿引用一层层往外带，带不出新的为止</text>
+<text x="430" y="24" font-size="14" fill="#7b8899">以 DQ 岗为例：需求里提到的字段当种子，沿引用一层层往外带，带不出新的为止</text>
 <rect x="0" y="40" width="900" height="246" rx="10" fill="#f6f7f9"/>
 <rect x="10" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
 <rect x="46" y="50" width="28" height="28" rx="4" fill="#e4e8ee"/>
@@ -806,7 +806,7 @@ table.ys .group { border: 3px solid #10192e; }
 <rect x="766" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
 <rect x="802" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
 <rect x="838" y="230" width="28" height="28" rx="4" fill="#e4e8ee"/>
-<text x="14" y="280" font-size="13.5" fill="#7b8899">整份字段映射：300 多个字段，灰格都没被引用到</text>
+<text x="14" y="280" font-size="13.5" fill="#7b8899">整份字段映射：两百多个字段，灰格都没被引用到</text>
 <rect x="64.75" y="117.5" width="160.5" height="24.5" rx="4" fill="#f6f7f9"/>
 <text x="145" y="136" font-size="13.5" fill="#16294a" font-weight="700" text-anchor="middle">种子：需求里提到的字段</text>
 <rect x="60" y="146" width="170" height="56" rx="8" fill="#16294a"/>
@@ -845,12 +845,12 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="980" y="212" font-size="14.5" fill="#9a5b00">存疑：地区规则调整（带不动，标出来）</text>
 <text x="980" y="246" font-size="14" fill="#7b8899">其余字段不进上下文</text>
 <rect x="1330" y="50" width="410" height="226" rx="10" fill="#fff" stroke="#16294a" stroke-width="1.6"/>
-<text x="1535" y="90" font-size="17" fill="#4b5b73" text-anchor="middle">设计岗的输入</text>
-<text x="1535" y="166" font-size="64" fill="#16294a" font-weight="700" text-anchor="middle">−82%</text>
-<text x="1535" y="212" font-size="17" fill="#4b5b73" text-anchor="middle">133KB → 24KB</text>
-<text x="1535" y="244" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">脚本算，不让模型写摘要</text>
-<text x="1535" y="272" font-size="13.5" fill="#7b8899" text-anchor="middle">同一份源，每次切出来一模一样</text>
-<text x="0" y="312" font-size="14" fill="#7b8899">三种岗位三种切片，都由脚本从同一份产物里切：设计岗读紧凑视图，编码岗一条规则一个切片，DQ 岗读需求闭包</text>
+<text x="1535" y="82" font-size="17" fill="#4b5b73" text-anchor="middle">设计岗的输入</text>
+<text x="1535" y="162" font-size="64" fill="#16294a" font-weight="700" text-anchor="middle">−82%</text>
+<text x="1535" y="204" font-size="17" fill="#4b5b73" text-anchor="middle">精简输入：133KB → 24KB</text>
+<text x="1535" y="234" font-size="14" fill="#1f2a3d" font-weight="700" text-anchor="middle">脚本算，不让模型写摘要</text>
+<text x="1535" y="260" font-size="13.5" fill="#7b8899" text-anchor="middle">同一份源，每次切出来一模一样</text>
+<text x="0" y="312" font-size="14" fill="#7b8899">三种岗位三种切片，都由脚本从同一份产物里切：设计岗读精简输入，编码岗一条规则一个切片，DQ 岗读需求闭包</text>
 <text x="0" y="342" font-size="18" fill="#16294a" font-weight="700">按计划并行：并行不是临场决定的，是从设计里算出来的</text>
 <text x="520" y="342" font-size="14" fill="#7b8899">规则按依赖分组：组内并行、组间串行；有 DQ 需求才起 DQ 岗</text>
 <rect x="0" y="384" width="170" height="46" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
