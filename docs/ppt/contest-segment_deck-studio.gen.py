@@ -255,100 +255,100 @@ def page1():
 # 四层：编排岗（调度）→ 回路（出错之后怎么走）→ 交付主线（模型岗写、人确认）→ 脚本底座
 # （检查、实测、定位、装配都是脚本，托着上面每一步）。主线上下折返：产物下去给脚本查，查完再上去，
 # 没有一步是模型自己查自己。展开点只标与架构直接相关的两个（产出可验证、出错走回路），同样式、不带编号；
-# 性能是整体性的，不在总图上标。最右深蓝块是效果。
+# 性能是整体性的，不在总图上标。最右深蓝块是效果。图高 790，铺满版心。
 # ══════════════════════════════════════════════════════════════════
 def page1_new():
     pid = 'pn'
-    o = [svg_open(pid, 650)]
+    o = [svg_open(pid, 790)]
 
     def pill(x, y, s):
         """展开点标签：同样式，标在各自的位置上。"""
-        o.append(R(x, y, 140, 34, BLUE, rx=17))
-        o.append(T(x + 70, y + 23, s, 15, '#fff', 700, anchor='middle'))
+        o.append(R(x, y, 160, 40, BLUE, rx=20))
+        o.append(T(x + 80, y + 27, s, 17, '#fff', 700, anchor='middle'))
 
     def gate(cx, name):
-        o.append(HUMAN(cx, 328, 20, 14))
-        o.append(T(cx, 290, name, 14, AMBER_DK, 700, anchor='middle'))
+        o.append(HUMAN(cx, 402, 24, 16))
+        o.append(T(cx, 356, name, 16, AMBER_DK, 700, anchor='middle'))
 
     def sbox(x0, w, name, sub):
-        o.append(R(x0, 478, w, 60, '#fff', TOOL_BD, 1.2, 8))
-        o.append(T(x0 + w / 2, 504, name, 15, NAVY, 700, anchor='middle'))
-        o.append(T(x0 + w / 2, 526, sub, 12.5, T3, anchor='middle'))
+        o.append(R(x0, 576, w, 76, '#fff', TOOL_BD, 1.2, 8))
+        o.append(T(x0 + w / 2, 610, name, 17, NAVY, 700, anchor='middle'))
+        o.append(T(x0 + w / 2, 634, sub, 14, T3, anchor='middle'))
 
     # ── 顶层：编排岗 ──
-    o.append(R(0, 24, 1340, 56, '#f6f8fb', NAVY, 1.4, 10))
-    o.append(R(0, 24, 120, 56, NAVY, rx=10))
-    o.append(R(60, 24, 60, 56, NAVY, rx=0))
-    o.append(T(58, 58, '编排岗', 17, '#fff', 700, anchor='middle'))
-    o.append(T(144, 58, '按剧本调度：起岗位 · 跑脚本 · 守确认点 · 出错了按根因分流', 14.5, T1))
-    o.append(T(1320, 58, '自己不写产物', 13, T3, anchor='end'))
+    o.append(R(0, 20, 1340, 72, '#f6f8fb', NAVY, 1.4, 10))
+    o.append(R(0, 20, 130, 72, NAVY, rx=10))
+    o.append(R(65, 20, 65, 72, NAVY, rx=0))
+    o.append(T(62, 65, '编排岗', 19, '#fff', 700, anchor='middle'))
+    o.append(T(154, 65, '按剧本调度：起岗位 · 跑脚本 · 守确认点 · 出错了按根因分流', 16, T1))
+    o.append(T(1320, 65, '自己不写产物', 14.5, T3, anchor='end'))
 
     # ── 回路：出错之后怎么走 ──
-    o.append(R(0, 110, 1340, 96, '#f6f7f9', rx=10))
-    pill(20, 141, '出错走回路')
-    o.append(T(184, 164, '任何一步出错 → 脚本自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑', 14.5, T1))
-    o.append(L(1230, 238, 1230, 212, T3, 1.4, f'{pid}-ag', '5 4'))
-    o.append(T(1222, 230, '出错', 12, T3, anchor='end'))
-    o.append(L(1280, 210, 1280, 236, T3, 1.6, f'{pid}-ag'))
-    o.append(T(1288, 230, '接着跑', 12, T3))
+    o.append(R(0, 124, 1340, 124, '#f6f7f9', rx=10))
+    pill(24, 166, '出错走回路')
+    o.append(T(212, 196, '任何一步出错 → 脚本自动定位根因 → 技术问题回原岗自动修 ｜ 业务问题带根因交人 → 定完接着跑', 18, T1))
+    o.append(L(1230, 288, 1230, 252, T3, 1.6, f'{pid}-ag', '6 4'))
+    o.append(T(1222, 274, '出错', 13.5, T3, anchor='end'))
+    o.append(L(1284, 250, 1284, 286, T3, 1.8, f'{pid}-ag'))
+    o.append(T(1292, 274, '接着跑', 13.5, T3))
 
     # ── 交付主线：模型岗写，人确认 ──
-    o.append(R(0, 242, 1340, 170, SPINE_BG, rx=10))
-    o.append(T(16, 290, '交付主线', 16, NAVY, 700))
-    for y, line, c in ((314, '模型岗只写自己的产物，', T2), (332, '改不了检查标准', T2), (354, '人只做裁决', T2),
-                       (378, '面对检查，模型会改到「能过」', T3)):
-        o.append(T(16, y, line, 12.5 if c == T2 else 12, c))
-    pill(320, 252, '产出可验证')
-    o.append(R(160, 296, 130, 64, '#fff', '#b9c5d6', 1.2, 8))
-    o.append(T(225, 334, '需求 · 映射', 14.5, NAVY, 700, anchor='middle'))
-    o.append(R(320, 296, 150, 64, NAVY, rx=8))
-    o.append(T(395, 322, '设计岗', 15, '#fff', 700, anchor='middle'))
-    o.append(T(395, 344, '写设计', 12.5, '#dce7f8', anchor='middle'))
-    gate(545, '设计确认')
-    o.append(R(690, 296, 175, 64, NAVY, rx=8))
-    o.append(T(777, 322, '编码岗 ∥ DQ 岗', 15, '#fff', 700, anchor='middle'))
-    o.append(T(777, 344, '写加工 SQL ｜ 写 DQ 规则', 12.5, '#dce7f8', anchor='middle'))
-    gate(940, '交付确认')
-    o.append(R(1080, 296, 150, 64, '#fff', '#b9c5d6', 1.2, 8))
-    o.append(T(1155, 334, '制品包', 14.5, NAVY, 700, anchor='middle'))
-    o.append(L(567, 328, 686, 328, T4, 1.6, f'{pid}-ag'))                    # 设计确认 → 编码岗、DQ 岗
-    o.append(L(1230, 328, 1374, 328, T4, 1.6, f'{pid}-ag'))                  # 制品包 → 效果
+    o.append(R(0, 294, 1340, 218, SPINE_BG, rx=10))
+    o.append(T(16, 342, '交付主线', 18, NAVY, 700))
+    for y, line, c, size in ((370, '模型岗只写自己的产物，', T2, 14), (390, '改不了检查标准', T2, 14),
+                             (412, '人只做裁决', T2, 14), (438, '面对检查，模型会改到「能过」', T3, 13)):
+        o.append(T(16, y, line, size, c))
+    pill(375, 306, '产出可验证')
+    o.append(R(200, 364, 140, 76, '#fff', '#b9c5d6', 1.2, 8))
+    o.append(T(270, 409, '需求 · 映射', 17, NAVY, 700, anchor='middle'))
+    o.append(R(375, 364, 160, 76, NAVY, rx=8))
+    o.append(T(455, 397, '设计岗', 17, '#fff', 700, anchor='middle'))
+    o.append(T(455, 421, '写设计', 14, '#dce7f8', anchor='middle'))
+    gate(615, '设计确认')
+    o.append(R(680, 364, 210, 76, NAVY, rx=8))
+    o.append(T(785, 397, '编码岗 ∥ DQ 岗', 17, '#fff', 700, anchor='middle'))
+    o.append(T(785, 421, '写加工 SQL ｜ 写 DQ 规则', 14, '#dce7f8', anchor='middle'))
+    gate(965, '交付确认')
+    o.append(R(1035, 364, 150, 76, '#fff', '#b9c5d6', 1.2, 8))
+    o.append(T(1110, 409, '制品包', 17, NAVY, 700, anchor='middle'))
+    o.append(L(641, 402, 676, 402, T4, 1.8, f'{pid}-ag'))                    # 设计确认 → 编码岗、DQ 岗
+    o.append(L(1185, 402, 1374, 402, T4, 1.8, f'{pid}-ag'))                  # 制品包 → 效果
 
     # ── 主线上下折返：产物下去给脚本查，查完再上去 ──
-    o.append(L(225, 360, 225, 474, T4, 1.6, f'{pid}-ag'))                    # 需求 → 精简输入
-    o.append(L(345, 478, 345, 364, T4, 1.6, f'{pid}-ag'))                    # 精简输入 → 设计岗
-    o.append(L(395, 360, 395, 474, T4, 1.6, f'{pid}-ag'))                    # 设计 → 设计检查
-    o.append(T(403, 436, '设计', 12, T2))
-    o.append(L(520, 478, 520, 352, T4, 1.6, f'{pid}-ag'))                    # 检查结果 → 设计确认
-    o.append(T(528, 436, '检查结果', 12, T2))
-    o.append(L(735, 360, 735, 474, T4, 1.6, f'{pid}-ag'))                    # 加工 SQL、DQ 规则 → 检查
-    o.append(T(743, 436, '加工 SQL · DQ 规则', 12, T2))
-    o.append(P('M880 508 H940 V352', T4, 1.6, f'{pid}-ag'))                  # UT 报告 → 交付确认
-    o.append(T(950, 436, 'UT 报告', 12, T2))
-    o.append(P('M962 328 H1040 V392 H1170 V474', T4, 1.6, f'{pid}-ag'))      # 交付确认 → 制品装配
-    o.append(L(1210, 478, 1210, 364, T4, 1.6, f'{pid}-ag'))                  # 制品装配 → 制品包
+    o.append(L(270, 440, 270, 572, T4, 1.8, f'{pid}-ag'))                    # 需求 → 精简输入
+    o.append(L(410, 576, 410, 444, T4, 1.8, f'{pid}-ag'))                    # 精简输入 → 设计岗
+    o.append(L(470, 440, 470, 572, T4, 1.8, f'{pid}-ag'))                    # 设计 → 设计检查
+    o.append(T(478, 536, '设计', 13.5, T2))
+    o.append(P('M600 614 H615 V430', T4, 1.8, f'{pid}-ag'))                  # 检查结果 → 设计确认
+    o.append(T(625, 536, '检查结果', 13.5, T2))
+    o.append(L(740, 440, 740, 572, T4, 1.8, f'{pid}-ag'))                    # 加工 SQL、DQ 规则 → 检查
+    o.append(T(748, 536, '加工 SQL · DQ 规则', 13.5, T2))
+    o.append(P('M890 614 H965 V430', T4, 1.8, f'{pid}-ag'))                  # UT 报告 → 交付确认
+    o.append(T(975, 536, 'UT 报告', 13.5, T2))
+    o.append(P('M989 402 H1012 V470 H1115 V572', T4, 1.8, f'{pid}-ag'))      # 交付确认 → 制品装配
+    o.append(L(1160, 576, 1160, 444, T4, 1.8, f'{pid}-ag'))                  # 制品装配 → 制品包
 
     # ── 脚本底座 ──
-    o.append(R(0, 448, 1340, 130, TOOL_BG, rx=10))
-    o.append(T(16, 490, '脚本', 16, NAVY, 700))
-    for y, line, c in ((514, '检查、实测、定位、装配', T2), (532, '全是脚本，不是模型', T2),
-                       (554, '模型的输出是采样出来的，', T3), (572, '当不了尺子', T3)):
-        o.append(T(16, y, line, 12.5 if c == T2 else 12, c))
-    sbox(190, 170, '精简输入', '脚本预处理')
-    sbox(400, 180, '设计检查 · 实测', '按规则查 · 到库里数')
-    sbox(690, 190, 'SQL·DQ 检查 · UT', '按规则查 · 真实跑一遍')
-    sbox(1100, 160, '制品装配', '脚本出包')
-    o.append(T(0, 612, '岗位之间只传产物，不传上下文', 13.5, BLUE, 700))
-    o.append(T(246, 612, '模型查不了自己，检查者不能读到生成者的思路', 12, T3))
+    o.append(R(0, 550, 1340, 166, TOOL_BG, rx=10))
+    o.append(T(16, 598, '脚本', 18, NAVY, 700))
+    for y, line, c, size in ((626, '检查、实测、定位、装配', T2, 14), (646, '全是脚本，不是模型', T2, 14),
+                             (672, '模型的输出是采样出来的，', T3, 13), (692, '当不了尺子', T3, 13)):
+        o.append(T(16, y, line, size, c))
+    sbox(200, 170, '精简输入', '脚本预处理')
+    sbox(400, 200, '设计检查 · 实测', '按规则查 · 到库里数')
+    sbox(685, 205, 'SQL·DQ 检查 · UT', '按规则查 · 真实跑一遍')
+    sbox(1035, 165, '制品装配', '脚本出包')
+    o.append(T(0, 754, '岗位之间只传产物，不传上下文', 15.5, BLUE, 700))
+    o.append(T(282, 754, '模型查不了自己，检查者不能读到生成者的思路', 13.5, T3))
 
     # ── 效果 ──
-    o.append(R(1380, 24, 360, 554, NAVY, rx=12))
-    o.append(T(1560, 110, '效果', 16, '#9fc0f0', 700, anchor='middle'))
-    o.append(T(1560, 160, '准确率', 24, '#fff', 700, anchor='middle'))
-    o.append(T(1560, 272, '80.5%', 56, '#8fa6cc', 700, anchor='middle'))
-    o.append(T(1560, 334, '↓', 30, '#9fc0f0', 700, anchor='middle'))
-    o.append(T(1560, 456, '93.4%', 80, '#fff', 700, anchor='middle'))
-    o.append(T(1560, 506, '+12.9 个百分点', 17, '#dce7f8', anchor='middle'))
+    o.append(R(1380, 20, 360, 696, NAVY, rx=12))
+    o.append(T(1560, 150, '效果', 18, '#9fc0f0', 700, anchor='middle'))
+    o.append(T(1560, 210, '准确率', 28, '#fff', 700, anchor='middle'))
+    o.append(T(1560, 340, '80.5%', 68, '#8fa6cc', 700, anchor='middle'))
+    o.append(T(1560, 420, '↓', 36, '#9fc0f0', 700, anchor='middle'))
+    o.append(T(1560, 585, '93.4%', 96, '#fff', 700, anchor='middle'))
+    o.append(T(1560, 650, '+12.9 个百分点', 21, '#dce7f8', anchor='middle'))
     o.append('</svg>')
     return section(2, '1.1 架构', '1.1 · 设计开发段 / 架构',
                    '通过“模型生成、脚本检查、人裁决”三件事分开，<span class="key">解决了大模型无法自证正确的问题</span>',
