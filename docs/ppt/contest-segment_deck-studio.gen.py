@@ -2,9 +2,7 @@
 """contest-segment deck 内容页生成器：重写 deck 内四个内容 section（CS:SECTIONS 标记块）。
 
 用法：python3 docs/ppt/contest-segment_deck-studio.gen.py
-版式：云山模板；每页一张主图（viewBox 与像素 1:1），全页浅色，只留一处深色或红色的重点。
-页序：总图 → 前向（产出可验证）→ 后向（回路）→ 性能。总图给三块编号，展开页页眉用同一个名字，
-右上角放一张小总图把本页展开的部分涂深。
+版式：云山模板；每页一张主图作焦点（viewBox 与像素 1:1），辅助信息是图上的标注。
 改文字、坐标、数字一律走本文件；封面与结束页在标记块外，直接改 deck。
 每行文字独立 <text>，deck 内按 E 可逐行改。页面文案与数字口径见同目录 .plan.md。
 """
@@ -15,11 +13,13 @@ BEGIN = '<!-- CS:SECTIONS:BEGIN -->'
 END = '<!-- CS:SECTIONS:END -->'
 TOTAL = 6                  # deck 总页数（封面 + 4 内容页 + 结束页），页码用
 
-# 云山 token + 语义色。每页最多两个彩色：深蓝（主链路、关键数字）/ 红（证伪、根因），琥珀只标「人」
-NAVY, BLUE = '#16294a', '#2f6fd0'
-G_BG, G_BG2, G_BD, GL = '#f3f5f8', '#e4e8ee', '#c9d2dd', '#9aa7b8'      # 浅灰底 / 更浅的块 / 线框 / 中灰线
+# 云山 token + 语义色（琥珀只表人闸口，红只表失败回环与反模式）
+NAVY, DEEP, BLUE, BLUELT = '#16294a', '#0d2240', '#2f6fd0', '#63b3ff'
+LINE = '#d5d9de'
+TOOL_BG, TOOL_BD = '#eef4fd', '#bcd3f3'
+SPINE_BG = '#f3f5f8'
 AMBER, AMBER_BG, AMBER_DK = '#f59e0b', '#fef3c7', '#9a5b00'
-RED = '#c5221f'
+RED, RED_BG = '#c5221f', '#fdecec'
 T1, T2, T3, T4 = '#1f2a3d', '#4b5b73', '#7b8899', '#aab5c3'
 FONT = 'PingFang SC,Microsoft YaHei,sans-serif'
 MONO = 'ui-monospace,Menlo,Consolas,monospace'
@@ -62,9 +62,17 @@ def P(d, stroke=T4, sw=1.4, marker=None, dash=None, fill='none'):
 
 
 def HUMAN(cx, cy, r, size):
-    """人的确认点：琥珀圆内写「人」。"""
+    """人的裁决点：琥珀圆内写「人」。不用 polygon——导出器会丢 polygon，闭合 path 会导出失败。"""
     return (f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="{AMBER_BG}" stroke="{AMBER}" '
-            f'stroke-width="2.2"/>' + T(cx, cy + size * 0.36, '人', size, AMBER_DK, 700, anchor='middle'))
+            f'stroke-width="2.5"/>' + T(cx, cy + size * 0.36, '人', size, AMBER_DK, 700, anchor='middle'))
+
+
+def BAN(cx, cy, r=10):
+    """禁止记号：红圈加斜杠。"""
+    k = r * 0.62
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#fff" stroke="{RED}" stroke-width="2.2"/>'
+            f'<line x1="{cx - k:.1f}" y1="{cy + k:.1f}" x2="{cx + k:.1f}" y2="{cy - k:.1f}" '
+            f'stroke="{RED}" stroke-width="2.2"/>')
 
 
 def svg_open(pid, h):
@@ -72,365 +80,444 @@ def svg_open(pid, h):
         return (f'<marker id="{pid}-{name}" markerUnits="userSpaceOnUse" markerWidth="12" '
                 f'markerHeight="12" refX="10" refY="6" orient="auto">'
                 f'<polygon points="0 0,12 6,0 12" fill="{color}"/></marker>')
-    defs = mk('an', NAVY) + mk('ag', T4)
+    defs = mk('an', NAVY) + mk('ab', BLUE) + mk('ar', RED) + mk('ag', T3)
     return (f'<svg viewBox="0 0 1740 {h}" width="1740" height="{h}" '
             f'xmlns="http://www.w3.org/2000/svg" font-family="{FONT}"><defs>{defs}</defs>')
 
 
-def thumb(hi):
-    """右上角的小总图：hi 里的部分涂深。chain=整条交付主线；in/design/sql/ut/out=主线上的节点
-    （输入 / 设计 / SQL·DQ / UT / 制品）；tools / roles / loop=脚本工具 / 模型岗 / 回路三条带。"""
-    o = [f'<svg viewBox="0 0 360 92" width="432" height="110.4" xmlns="http://www.w3.org/2000/svg" '
-         f'font-family="{FONT}">']
-    for name, y in (('交付主线', 13), ('脚本工具', 31), ('模型岗', 49), ('回路', 67)):
-        o.append(T(0, y, name, 11, T2))
-    nodes = (('in', '输入'), ('design', '设计'), ('sql', 'SQL·DQ'), ('ut', 'UT'), ('out', '制品'))
-    for i, (k, name) in enumerate(nodes):
-        x, w = 62 + i * 60, 54
-        on = 'chain' in hi or k in hi
-        o.append(R(x, 2, w, 14, NAVY if on else G_BG2, rx=2))
-        o.append(T(x + w / 2, 12.5, name, 9.5, '#fff' if on else T2, 700, anchor='middle'))
-        o.append(R(x, 22, w, 6, NAVY if 'tools' in hi else G_BG2, rx=1))
-    for x in (62, 160, 258):
-        o.append(R(x, 38, 94, 12, NAVY if 'roles' in hi else G_BG2, rx=2))
-    o.append(R(62, 56, 294, 12, NAVY if 'loop' in hi else G_BG2, rx=6))
-    o.append(T(0, 84, '总图 · 深色为本页展开的部分', 10.5, T3))
-    o.append('</svg>')
-    return '<div style="position:absolute;top:72px;right:90px;width:432px;height:110.4px">' + ''.join(o) + '</div>'
-
-
-def section(num, label, eyebrow, title, claim, body, extra=''):
+def section(num, label, eyebrow, title, claim, body):
     return (f'<section class="slide" data-label="{label}">\n'
             f'  <div class="brand-corner"><i></i><i></i></div>\n'
             f'  <div class="eyebrow">{eyebrow}</div>\n'
             f'  <h3 class="title">{title}</h3>\n'
             f'  <p class="claim">{claim}</p>\n'
-            f'{extra}\n'
             f'  <div class="body-area" style="margin-top:18px">\n{body}\n  </div>\n'
             f'  <div class="page-num">{num:02d} / {TOTAL}</div>\n</section>\n')
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 1 页 · 总图：多 agent 协作架构
-# 重点：深色的交付主线；其余全是浅色线框。三块编号 = 后三页各展开哪里
+# 第 1 页 · 多 agent 协作架构（总图）
+# 焦点：一张图——产物主线在上、工具在中、模型岗在下，失败回环画在最下一层
 # ══════════════════════════════════════════════════════════════════
 def page1():
     pid = 'p1'
-    o = [svg_open(pid, 790)]
+    o = [svg_open(pid, 760)]
+    # 外框 = 编排岗
+    # 外框用四条线画：导出检查的遮挡启发式会把占页 60% 以上的矩形（哪怕无填充）标成整页级形状
+    for x1, y1, x2, y2 in ((1, 1, 1739, 1), (1739, 1, 1739, 759), (1739, 759, 1, 759), (1, 759, 1, 1)):
+        o.append(L(x1, y1, x2, y2, '#cfd8e3', 1.2))
+    o.append(R(0, 0, 670, 48, NAVY, rx=0))
+    o.append(T(24, 31, '编排岗', 17, '#fff', 700))
+    o.append(T(96, 31, '唯一编排点：跑工具 · 起岗位 · 分流 · 守确认点', 15, '#fff'))
+    o.append(T(646, 31, '不写脚本 · 不读输入原文', 14, '#cfe0fb', anchor='end'))
+
+    # ── 产物主线 ──
+    o.append(R(16, 48, 1708, 124, fill=SPINE_BG, rx=10))
+    o.append(T(34, 106, '结构化产物', 16, NAVY, 700))
+    o.append(T(34, 130, '只经产物交接', 12.5, T3))
+    o.append(T(236, 80, '上游：需求 · 字段映射', 12.5, T3, anchor='middle'))
+    o.append(L(150, 114, 302, 114, T4, 1.6, f'{pid}-an'))
 
     def chip(x0, x1, s):
-        o.append(R(x0, 60, x1 - x0, 52, NAVY, rx=8))
-        o.append(T((x0 + x1) / 2, 93, s, 16, '#fff', 700, anchor='middle'))
+        o.append(R(x0, 88, x1 - x0, 52, '#fff', '#b9c5d6', 1.2, 8))
+        o.append(T((x0 + x1) / 2, 121, s, 15.5, NAVY, 700, anchor='middle'))
 
-    def tool(x0, x1, s):
-        o.append(R(x0, 162, x1 - x0, 56, '#fff', G_BD, 1.2, 8))
-        o.append(T((x0 + x1) / 2, 196, s, 14, T1, 700, anchor='middle'))
+    def gate(cx, name, sub):
+        o.append(HUMAN(cx, 114, 24, 16))
+        o.append(T(cx, 78, name, 14, AMBER_DK, 700, anchor='middle'))
+        o.append(T(cx, 162, sub, 12.5, T3, anchor='middle'))
 
-    def num(cx, cy, n):
-        o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="11" fill="#fff" stroke="{BLUE}" stroke-width="1.6"/>')
-        o.append(T(cx, cy + 4.5, str(n), 13, BLUE, 700, anchor='middle'))
+    chip(310, 420, '精简输入')
+    o.append(L(420, 114, 446, 114, T4, 1.6, f'{pid}-an'))
+    chip(454, 628, '设计决策 · TS')
+    o.append(L(628, 114, 642, 114, T4, 1.6))
+    gate(668, '设计确认', '由人确认')
+    o.append(L(694, 114, 706, 114, T4, 1.6))
+    chip(714, 884, '加工 SQL')
+    chip(930, 1160, 'DQ 规则 SQL')
+    o.append(P('M704 114 V70 H916 V114 H920', T4, 1.6, f'{pid}-an'))      # 分叉：DQ 与编码并行
+    o.append(T(810, 62, '并行', 12.5, T3, anchor='middle'))
+    chip(1200, 1340, 'UT 报告')
+    o.append(P('M820 140 V158 H1188 V118', T4, 1.6))                       # 汇合
+    o.append(L(1160, 114, 1192, 114, T4, 1.6, f'{pid}-an'))
+    o.append(L(1340, 114, 1346, 114, T4, 1.6))
+    gate(1370, '交付确认', '由人确认')
+    chip(1400, 1510, '制品包')
+    o.append(L(1396, 114, 1400, 114, T4, 1.6))
+    o.append(L(1510, 114, 1700, 114, T4, 1.6, f'{pid}-an'))
+    o.append(T(1605, 80, '下游：可测试的数据资产', 12.5, T3, anchor='middle'))
 
-    o.append(T(0, 18, '编排岗：起岗位、跑工具、守确认点，是唯一的编排者；不写脚本、不读输入原文', 13.5, T2))
-    # 展开框 2：交付主线 + 脚本工具
-    o.append(R(8, 34, 1724, 214, 'none', BLUE, 1.4, 14, '7 5'))
-    o.append(R(1444, 22, 288, 28, '#fff', BLUE, 1.4, 14))
-    o.append(T(1588, 41, '2  产出怎么做才可验证', 13.5, BLUE, 700, anchor='middle'))
-    # 交付主线（本页重点）
-    o.append(T(0, 82, '交付主线', 16, NAVY, 700))
-    o.append(T(0, 104, '只传产物', 12, T3))
-    chip(150, 294, '需求 · 映射')
-    o.append(L(294, 86, 308, 86, T4, 1.6, f'{pid}-ag'))
-    chip(316, 436, '精简输入')
-    num(447, 61, 4)
-    o.append(L(436, 86, 450, 86, T4, 1.6, f'{pid}-ag'))
-    chip(458, 662, '设计')
-    o.append(L(662, 86, 673, 86, T4, 1.6))
-    o.append(HUMAN(692, 86, 19, 15))
-    o.append(T(692, 142, '设计确认', 12.5, AMBER_DK, 700, anchor='middle'))
-    o.append(L(711, 86, 722, 86, T4, 1.6, f'{pid}-ag'))
-    chip(730, 880, '加工 SQL')
-    chip(896, 1046, 'DQ 规则 SQL')
-    o.append(T(888, 50, '并行', 12.5, BLUE, 700, anchor='middle'))
-    num(1024, 45, 4)
-    o.append(P('M805 112 V130 H1078 V88', T4, 1.4))
-    o.append(L(1046, 86, 1100, 86, T4, 1.6, f'{pid}-ag'))
-    chip(1110, 1220, 'UT')
-    o.append(L(1220, 86, 1241, 86, T4, 1.6))
-    o.append(HUMAN(1260, 86, 19, 15))
-    o.append(T(1260, 142, '交付确认', 12.5, AMBER_DK, 700, anchor='middle'))
-    o.append(L(1279, 86, 1288, 86, T4, 1.6, f'{pid}-ag'))
-    chip(1300, 1410, '制品')
-    o.append(L(1410, 86, 1428, 86, T4, 1.6, f'{pid}-ag'))
-    o.append(T(1490, 68, '后三页分别展开', 13, T3))
-    o.append(T(1490, 94, '2  产出怎么做才可验证', 13.5, BLUE, 700))
-    o.append(T(1490, 118, '3  出错怎么回环', 13.5, BLUE, 700))
-    o.append(T(1490, 142, '4  为什么快', 13.5, BLUE, 700))
-    # 脚本工具
-    o.append(R(8, 150, 1724, 80, G_BG, rx=10))
-    o.append(T(24, 186, '脚本工具', 16, NAVY, 700))
-    num(104, 181, 4)
-    o.append(T(24, 208, '检查与装配，不靠模型', 12, T3))
-    tool(150, 436, '预处理 · 预检 · 输入压缩')
-    tool(458, 662, '设计检查（51 条）· 关联实测')
-    tool(730, 880, '切片 · SQL 检查')
-    tool(896, 1046, '切片 · DQ 检查')
-    tool(1110, 1220, 'UT 两阶段')
-    tool(1300, 1410, '制品装配')
-    # 模型岗
-    o.append(T(0, 326, '模型岗', 16, NAVY, 700))
-    o.append(T(0, 348, '只写各自的产物', 12, T3))
-    for cx in (406, 785, 993):
-        o.append(L(cx - 4, 236, cx - 4, 258, T4, 1.6, f'{pid}-ag'))
-        o.append(L(cx + 4, 236, cx + 4, 258, T4, 1.6, f'{pid}-ag'))
-    o.append(R(150, 262, 512, 140, '#fff', NAVY, 1.6, 10))
-    o.append(T(406, 302, '设计岗', 20, NAVY, 700, anchor='middle'))
-    o.append(T(406, 334, '读精简输入，写设计', 15, T2, anchor='middle'))
-    o.append(T(406, 366, '每个关联写一句结论：关联键是否唯一', 14.5, T1, anchor='middle'))
-    o.append(R(690, 262, 190, 140, '#fff', NAVY, 1.6, 10))
-    o.append(T(785, 302, '编码岗', 20, NAVY, 700, anchor='middle'))
-    o.append(T(785, 332, '每条规则起一个', 13.5, T3, anchor='middle'))
-    o.append(T(785, 362, '读切片，写加工 SQL', 14.5, T2, anchor='middle'))
-    o.append(R(896, 262, 194, 140, '#fff', NAVY, 1.6, 10))
-    o.append(T(993, 302, 'DQ 岗', 20, NAVY, 700, anchor='middle'))
-    o.append(T(993, 332, '只读需求，写 DQ 规则', 13.5, T2, anchor='middle'))
-    o.append(T(993, 362, '不复核别人的产出', 14.5, T1, anchor='middle'))
-    # 展开框 3 + 回路
-    o.append(R(8, 428, 1724, 300, 'none', BLUE, 1.4, 14, '7 5'))
-    o.append(R(1508, 416, 224, 28, '#fff', BLUE, 1.4, 14))
-    o.append(T(1620, 435, '3  出错怎么回环', 13.5, BLUE, 700, anchor='middle'))
-    o.append(R(20, 440, 1700, 264, G_BG, rx=12))
-    o.append(T(36, 568, '回路', 16, NAVY, 700))
-    o.append(T(36, 590, '出错之后', 12, T3))
+    # ── 工具层 ──
+    o.append(R(16, 196, 1708, 96, fill=TOOL_BG, rx=10))
+    o.append(T(34, 238, '确定性工具', 16, NAVY, 700))
+    o.append(T(34, 262, '同输入必同结果', 12.5, T3))
 
-    def lb(x0, x1, y, name, sub):
-        o.append(R(x0, y, x1 - x0, 52, '#fff', G_BD, 1.4, 8))
-        o.append(T((x0 + x1) / 2, y + 22, name, 15, NAVY, 700, anchor='middle'))
-        o.append(T((x0 + x1) / 2, y + 43, sub, 12.5, T3, anchor='middle'))
+    def strip(x0, x1, name, sub):
+        cx = (x0 + x1) / 2
+        o.append(R(x0, 208, x1 - x0, 72, '#fff', TOOL_BD, 1.2, 8))
+        o.append(T(cx, 240, name, 15, NAVY, 700, anchor='middle'))
+        if sub:
+            o.append(T(cx, 264, sub, 12.5, T3, anchor='middle'))
 
-    lb(150, 300, 534, 'UT 失败', '报错只是症状')
-    lb(340, 570, 534, '自动定位', '沿链路逐环对照')
-    lb(610, 830, 534, '分流', '看问题出在哪一环')
-    lb(870, 1150, 480, '技术问题 → 回原岗自动修', '最多 3 轮，不进人')
-    lb(870, 1150, 600, '业务问题 → 带根因交人', '根因 · 证据 · 可选方案')
-    lb(1210, 1420, 534, '重验 · 接着跑', '只重跑失败的那段')
-    o.append(L(300, 560, 332, 560, T4, 1.6, f'{pid}-ag'))
-    o.append(L(570, 560, 602, 560, T4, 1.6, f'{pid}-ag'))
-    o.append(P('M830 560 H850 V506 H862', T4, 1.6, f'{pid}-ag'))
-    o.append(P('M850 560 V626 H862', T4, 1.6, f'{pid}-ag'))
-    o.append(P('M1150 506 H1180 V552 H1202', T4, 1.6, f'{pid}-ag'))
-    o.append(P('M1150 626 H1180 V568 H1202', T4, 1.6, f'{pid}-ag'))
-    o.append(P('M1315 534 V410', T4, 1.6, f'{pid}-ag'))
-    o.append(T(1327, 476, '回到原岗位', 12.5, T3))
-    o.append(T(150, 692, '技术问题＝SQL 报错、实现与设计不一致；业务问题＝口径、数据粒度这类要人定的', 13.5, T3))
+    strip(150, 634, '预处理 · 预检 · 设计检查（51 条）· 关联实测', '结构闭合 · 引用存在 · 关联安全 ｜ 只管形式，不管方案')
+    strip(714, 884, '切片 · SQL 检查', '字段覆盖 · 表达式对账')
+    strip(930, 1160, '切片 · DQ 检查', '需求对照 · 幻觉列')
+    strip(1200, 1340, 'UT 两阶段', '预检 + 执行')
+    strip(1400, 1510, '制品装配', '')
+
+    # ── 模型岗 ──
+    o.append(T(34, 408, '模型岗', 16, NAVY, 700))
+    o.append(T(34, 432, '只写自己的产物', 12.5, T3))
+
+    def role(cx, half, title, sub1, sub2, tag):
+        o.append(R(cx - half, 350, half * 2, 140, NAVY, rx=12))
+        o.append(T(cx, 392, title, 18, '#fff', 700, anchor='middle'))
+        o.append(T(cx, 420, sub1, 13.5, '#dce7f8', anchor='middle'))
+        o.append(T(cx, 441, sub2, 13.5, '#dce7f8', anchor='middle'))
+        o.append(T(cx, 468, tag, 12.5, BLUELT, anchor='middle'))
+        # 岗位 ↔ 工具：会话内自跑
+        o.append(L(cx - 6, 284, cx - 6, 344, T4, 1.4, f'{pid}-ag'))
+        o.append(L(cx + 6, 346, cx + 6, 286, T4, 1.4, f'{pid}-ag'))
+        o.append(T(cx + 18, 321, '自跑 · 秒级', 12, T3))
+
+    role(392, 242, '设计岗', '读精简输入', '写设计决策', '每个关联写一句结论：关联键是否唯一')
+    role(799, 95, '编码岗 × N', '读单规则切片', '写加工 SQL', '每条规则起一个 · 表达式直搬')
+    role(1050, 135, 'DQ 岗', '只读需求相关切片', '独立写 DQ 规则 SQL', '不读设计与加工 SQL，不复核别人的产出')
+    o.append(T(1470, 424, 'UT 与制品阶段没有模型岗：纯工具执行', 13, T3, anchor='middle'))
+
+    # ── 失败处置：诊断全自动，人只做一次选择 ──
+    o.append(T(34, 606, '回路', 16, RED, 700))
+    o.append(T(34, 630, '中断之后怎么办', 12.5, T3))
+    xd = 1300                                             # UT 工具条内：失败从这里出发
+    # 诊断框：报告落盘 → 工具定位 → 按根因分流，全自动（展开见「诊断脚本化」页）
+    o.append(R(760, 540, 496, 128, '#f6f8fb', NAVY, 1.4, 10))
+    o.append(T(776, 568, '诊断 · 全自动', 16, NAVY, 700))
+    o.append(T(776, 596, '① 报告落盘：结构化，带样例', 13.5, T2, 700))
+    o.append(T(776, 622, '② 工具定位：逐表查键唯一性，指出哪张表贡献了重复', 13.5, T2, 700))
+    o.append(T(776, 648, '③ 按根因分流：SQL 类回原岗 ｜ 数据类进人 ｜ 告警到交付确认', 13.5, T2, 700))
+    # UT → 诊断框
+    o.append(P(f'M{xd} 284 V604 H1264', RED, 3.2, f'{pid}-ar'))
+    o.append(T(xd + 24, 335, 'UT 报告落盘，带样例', 13, T2, 700))
+    # 诊断框 → 原岗自修（SQL 报错类，不进人）
+    o.append(L(990, 540, 990, 524, RED, 1.6, dash='6 4'))
+    o.append(L(870, 524, 1110, 524, RED, 1.6, dash='6 4'))
+    o.append(L(870, 524, 870, 504, RED, 1.6, f'{pid}-ar', '6 4'))
+    o.append(L(1110, 524, 1110, 504, RED, 1.6, f'{pid}-ar', '6 4'))
+    o.append(T(990, 512, 'SQL 报错类 → 自修复', 13, RED, 700, anchor='middle'))
+    # 禁走：告警不回 DQ 岗
+    o.append(L(xd, 452, 1199, 452, T3, 1.4, f'{pid}-ag', '5 4'))
+    o.append(BAN(1247, 452))
+    o.append(T(1242, 426, '告警不自动回修', 12.5, T2, 700, anchor='middle'))
+    o.append(T(1242, 443, '交付确认时由人判', 12.5, T2, anchor='middle'))
+    # 诊断框 → 人（只做选择）→ 带答案回设计岗
+    o.append(P('M760 604 H392 V504', RED, 3.2, f'{pid}-ar'))
+    o.append(HUMAN(620, 604, 20, 14))
+    o.append(T(648, 596, '人 · 只做选择', 13.5, AMBER_DK, 700))
+    o.append(T(700, 620, '带根因与选项', 13, RED, 700, anchor='middle'))
+    o.append(T(620, 640, '决策单：事实 · 根因 · 选项', 12.5, T3, anchor='middle'))
+    o.append(T(496, 592, '答案带回原会话', 13, RED, 700, anchor='middle'))
+    o.append(T(416, 552, '恢复原会话重验', 13.5, RED, 700))
+    o.append(T(416, 572, '改了设计重过设计确认', 13.5, RED, 700))
+    # 禁走：数据类不回编码岗
+    o.append(L(720, 604, 720, 504, T3, 1.4, f'{pid}-ag', '5 4'))
+    o.append(BAN(720, 554))
+    o.append(T(704, 668, '数据问题禁回编码岗', 14, RED, 700, anchor='end'))
+    o.append(T(704, 690, '否则模型会把「做对」换成「过检」', 12.5, T2, anchor='end'))
+    o.append(T(704, 710, '去重消症状 · 置空打补丁 · 改字段类型', 12.5, T2, anchor='end'))
+    # 图例
+    lx, ly = 1332, 636
+    o.append(L(lx, ly, lx + 46, ly, RED, 3))
+    o.append(T(lx + 58, ly + 5, '必须经人裁决的回路（数据类）', 13, T2))
+    o.append(L(lx, ly + 30, lx + 46, ly + 30, RED, 1.6, dash='6 4'))
+    o.append(T(lx + 58, ly + 35, '原岗可自修的回路（SQL 报错类）', 13, T2))
+    o.append(BAN(lx + 23, ly + 60, 8))
+    o.append(T(lx + 58, ly + 65, '禁止的捷径', 13, T2))
     o.append('</svg>')
-    return section(2, '1.1 总图', '1.1 · 设计开发段 / 总图',
+
+    capabilities = (
+        '<div style="display:flex;gap:30px;margin-top:8px;font-size:14.5px;line-height:1.5;white-space:nowrap">'
+        '<span style="color:var(--ys-navy);font-weight:700">回路的成果</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自诊断</b>　报错带层级导航，关联实测指出哪张表贡献了重复</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自修复</b>　SQL 报错类恢复原会话修，最多 3 轮；修不好带证据交人</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">修根因</b>　数据类禁回编码岗，由人定根因后答案带回原会话</span>'
+        '<span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">改不了检查标准</b>　写权限只到自己的产物；改了设计必回设计确认</span>'
+        '</div>')
+    svg = '\n'.join(o)
+    return section(2, '1.1 架构与规程', '1.1 · 设计开发段 / 架构与规程',
                    '多 agent 协作架构：<span class="key">模型生成、脚本校验、人做裁决，出错走回路</span>',
-                   '生成、校验、裁决分开：模型岗各写各的产物，脚本负责检查，人只做确认；后三页分别展开图中的 2、3、4',
+                   '生成、校验、裁决三权分立；任何中断走同一条回路——工具定位根因，能自修的回原岗，该人裁决的，定完答案带回原会话',
+                   svg + capabilities)
+
+
+# ══════════════════════════════════════════════════════════════════
+# 第 3 页 · 回路（深水区：逐环对照定位）
+# 三行：回路（任何中断走同一条）→ 深水区（链上三个对照，被证伪的那一环红字）→ 怎么办（两条出路）
+# ══════════════════════════════════════════════════════════════════
+def page_loop():
+    pid = 'pl'
+    o = [svg_open(pid, 800)]
+
+    def node(x0, x1, name, sub, fill='#f6f8fb', stroke=LINE, c1=NAVY, c2=T3):
+        o.append(R(x0, 40, x1 - x0, 52, fill, stroke, 1.2, 8))
+        cx = (x0 + x1) / 2
+        o.append(T(cx, 62, name, 15, c1, 700, anchor='middle'))
+        o.append(T(cx, 82, sub, 12, c2, anchor='middle'))
+
+    # ── 第一行：回路 ──
+    o.append(T(0, 22, '回路', 18, NAVY, 700))
+    o.append(T(60, 22, '任何中断都走同一条回路；每一圈都带进新信息：事实、根因，或人的决定', 14, T2))
+    node(0, 250, '中断', '校验不过 · 上报 · UT 失败 · 告警')
+    o.append(L(250, 66, 282, 66, T4, 1.8, f'{pid}-an'))
+    node(288, 550, '出事实', '脚本检查：规则、类别、样例')
+    o.append(L(550, 66, 582, 66, T4, 1.8, f'{pid}-an'))
+    node(588, 918, '定位与根因', '错在哪 · 为什么：深水区靠逐环对照', TOOL_BG, BLUE)
+    o.append(L(918, 66, 950, 66, T4, 1.8, f'{pid}-an'))
+    node(956, 1196, '分流', '看问题出在哪一环，决定谁来修')
+    o.append(L(1196, 66, 1228, 66, T4, 1.8, f'{pid}-an'))
+    node(1234, 1504, '修复 或 人决', '回原岗自修 ｜ 人选后带答案回来')
+    o.append(L(1504, 66, 1536, 66, T4, 1.8, f'{pid}-an'))
+    node(1542, 1740, '重验 · 续跑', '只重跑失败段', NAVY, NAVY, '#fff', '#dce7f8')
+    o.append(P('M1641 96 V112 H125 V98', NAVY, 1.6, f'{pid}-an'))
+    o.append(T(883, 128, '重验不过再进一圈，最多 3 轮；修不好带着证据停', 12.5, T3, anchor='middle'))
+
+    # ── 第二行：深水区——定位靠沿链路对照 ──
+    o.append(T(0, 186, '深水区：定位靠逐环对照', 20, NAVY, 700))
+    o.append(T(300, 186, '相邻两环做对照：前后两环的写法做比对，设计与数据之间做实验', 14, T3))
+    o.append(T(0, 300, '浅水区', 14.5, NAVY, 700))
+    o.append(T(0, 322, '校验报错自带定位，', 13, T2))
+    o.append(T(0, 342, '原岗秒级修完。', 13, T2))
+    o.append(T(0, 386, '深水区', 14.5, RED, 700))
+    o.append(T(0, 408, '报错只说症状（主键重复），', 13, T2))
+    o.append(T(0, 428, '根因散在链上四处，', 13, T2))
+    o.append(T(0, 448, '要对照才定位得到。', 13, T2))
+
+    def cnode(x0, x1, name, sub):
+        o.append(R(x0, 270, x1 - x0, 56, '#fff', NAVY, 1.4, 8))
+        o.append(T((x0 + x1) / 2, 294, name, 15.5, NAVY, 700, anchor='middle'))
+        o.append(T((x0 + x1) / 2, 315, sub, 12.5, T2, anchor='middle'))
+
+    def lens(cx, n, kind, bad=False):
+        col = RED if bad else BLUE
+        o.append(f'<circle cx="{cx}" cy="298" r="17" fill="#fff" stroke="{col}" stroke-width="2"/>')
+        o.append(T(cx, 304, n, 15, col, 700, anchor='middle'))
+        o.append(T(cx, 260, kind, 13, col, 700, anchor='middle'))
+
+    cnode(260, 500, '需求声明', 'BA 写的关联条件')
+    o.append(L(500, 298, 640, 298, T4, 1.8))
+    lens(570, '①', '比对')
+    cnode(640, 880, '设计', '设计岗的条件与关联结论')
+    o.append(L(880, 298, 1020, 298, T4, 1.8))
+    lens(950, '②', '比对')
+    cnode(1020, 1260, '加工 SQL', '编码岗的口径')
+    o.append(L(1260, 298, 1400, 298, T4, 1.8))
+    lens(1330, '③', '实验', bad=True)
+    cnode(1400, 1740, '真实数据', '源表与目标表')
+    o.append(T(570, 368, '设计条件 = 需求声明', 14, NAVY, 700, anchor='middle'))
+    o.append(T(570, 392, '一致 → 问题不在设计', 14, BLUE, 700, anchor='middle'))
+    o.append(T(950, 368, 'SQL 口径 = 设计口径', 14, NAVY, 700, anchor='middle'))
+    o.append(T(950, 392, '一致 → 问题不在实现', 14, BLUE, 700, anchor='middle'))
+    o.append(T(570, 420, '比的是条件集合：设计采纳的 vs 需求声明的', 12.5, T3, anchor='middle'))
+    o.append(T(950, 420, '比的是口径表达式：SQL 里的 vs 设计写的', 12.5, T3, anchor='middle'))
+    o.append(R(1130, 348, 610, 126, '#fdf3f2', RED, 1.6, 8))
+    o.append(T(1146, 378, "✗「客户号在 del_flag = 'N' 下唯一」被证伪", 15, RED, 700))
+    o.append(T(1146, 404, '证据：3 个重复键 · 差异列 = 地区码 · 当前命中 4 行 · 膨胀 0.4%', 13.5, T1))
+    o.append(T(1146, 434, '错在哪：对照 ③，这条声明', 14.5, NAVY, 700))
+    o.append(T(1146, 460, '为什么：需求与设计一致，假设却在数据里不成立 → 根因在源数据', 14.5, NAVY, 700))
+
+    # ── 第三行：怎么办——按故障侧分两条出路 ──
+    o.append(T(0, 524, '怎么办：按问题出在哪一环，分两条出路', 20, NAVY, 700))
+    o.append(T(400, 524, '人选完，系统带着答案接着跑完', 14, T3))
+    o.append(T(0, 560, '能闭环的：回原岗自修', 17, BLUE, 700))
+    o.append(T(0, 588, '实现与设计不一致、SQL 报错类——恢复原会话修，最多 3 轮，重验后续跑', 14, T2))
+    o.append(R(0, 610, 800, 70, '#fff', BLUE, 1.4, 8))
+    o.append(T(16, 636, '例：SQL 报列不存在 → 报错分类定位到规则与列', 13.5, T1))
+    o.append(T(16, 660, '→ 恢复编码岗会话改 → 重验通过 → 接着跑', 13.5, T1))
+    o.append(T(0, 716, '止损：3 轮修不好，带着定位证据停，不空转', 14, T2))
+    o.append(T(860, 560, '闭不了环的：带着根因交人', 17, AMBER_DK, 700))
+    o.append(T(860, 588, '做不到：根因是业务判断，数据回答不了（客户号该怎么收敛）', 14, T2))
+    o.append(T(860, 614, '不该做：出于安全，不授权模型改数据、改检查标准、推生产', 14, T2))
+    o.append(T(860, 640, '交的三样：根因 · 证据 · 可选的处理方式（谁来修、改哪一层；不替人定口径）', 14, T1, 700))
+    o.append(R(860, 662, 880, 84, '#fff', AMBER, 1.6, 8))
+    o.append(T(876, 690, '决策单（三选一）：修源端 ｜ 补采纳已声明条件 ｜ 知情接受并留痕', 14, T1))
+    o.append(T(876, 722, '人选「修源端」→ 答案带回设计岗 → 改完重过设计确认 → 只重跑失败的那一段', 14.5, NAVY, 700))
+    o.append('</svg>')
+    return section(4, '1.3 回路', '1.3 · 设计开发段 / 回路',
+                   '出错后自动定位根因：<span class="key">技术问题自动修，业务问题交人定，定完接着跑</span>',
+                   '回路的核心：执行出错后必须回答三问——错在哪、为什么、怎么办；能闭环的自动闭环，闭不了环的也把根因和处理方式给到位',
                    '\n'.join(o))
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 2 页 · 前向：产出可验证（展开总图的 2）
-# 重点：红色的「实测不唯一 → 证伪」结论；三道工序全部浅色
+# 第 2 页 · 结构化、规范检查、真实数据验证
+# 焦点：三道工序的流水线，一个例子（订单 ⋈ 客户）从头走到尾
 # ══════════════════════════════════════════════════════════════════
 def page2():
     pid = 'p2'
-    o = [svg_open(pid, 760)]
+    o = [svg_open(pid, 800)]
 
-    def head(x, n, name, sub):
-        o.append(f'<circle cx="{x + 24}" cy="30" r="22" fill="{NAVY}"/>')
-        o.append(T(x + 24, 39, n, 21, '#fff', 700, anchor='middle'))
-        o.append(T(x + 58, 40, name, 25, NAVY, 700))
-        o.append(T(x + 58, 68, sub, 15, T2))
+    def head(x, n, title, sub):
+        o.append(f'<circle cx="{x + 22}" cy="28" r="22" fill="{NAVY}"/>')
+        o.append(T(x + 22, 37, n, 21, '#fff', 700, anchor='middle'))
+        o.append(T(x + 56, 38, title, 28, NAVY, 700))
+        o.append(T(x + 56, 68, sub, 15, T2))
 
     def chevron(x):
-        o.append(f'<path d="M{x - 10} 415 L{x + 12} 445 L{x - 10} 475" fill="none" stroke="{G_BG2}" '
+        o.append(f'<path d="M{x - 10} 300 L{x + 14} 332 L{x - 10} 364" fill="none" stroke="{BLUELT}" '
                  f'stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')
 
+    # ── 1 外化 ──
+    head(0, '1', '结构化', '让判断写在外面：设计岗的产出是结构化声明')
+    o.append(R(0, 96, 500, 104, '#f6f7f9', T4, 1.4, 16, '6 4'))
+    o.append(L(64, 200, 34, 226, T4, 1.4))
+    o.append(L(34, 226, 44, 200, T4, 1.4))
+    o.append(R(44, 197, 20, 6, '#f6f7f9', rx=0))
+    o.append(T(28, 132, '“客户表按客户号应该唯一，', 17, T2))
+    o.append(T(28, 166, '  删除的记录不算。”', 17, T2))
+    o.append(T(486, 191, '自然语言 · 机器读不了', 12.5, T3, anchor='end'))
+    o.append(L(250, 210, 250, 244, NAVY, 3, f'{pid}-an'))
+    o.append(T(266, 234, '设计岗必须写成', 14, T2, 700))
+    o.append(R(0, 252, 500, 364, '#fff', LINE, 1.2, 10))
+    o.append(R(0, 252, 500, 38, NAVY, rx=10))
+    o.append(R(0, 272, 500, 18, NAVY, rx=0))
+    o.append(T(16, 277, '设计声明', 15, '#fff', 700))
+    o.append(L(0, 398, 500, 398, LINE, 1))
+    o.append(L(0, 506, 500, 506, LINE, 1))
+    for y0, name in ((290, '引用'), (398, '口径'), (506, '关联结论')):
+        o.append(T(16, y0 + 42, name, 15, BLUE, 700))
+    o.append(T(84, 334, 'c.del_flag', 18, NAVY, 700, mono=True))
+    o.append(T(84, 368, '订单表、客户表都有 del_flag：归属必须写明，一律「别名.字段」', 13.5, T3))
+    o.append(T(84, 442, "nvl(c.del_flag,'N')='N'", 17, BLUE, 700, mono=True))
+    o.append(T(324, 442, '（删除标识为空或为 N 有效）', 12.5, T3))
+    o.append(T(84, 476, '半角 = 可执行的表达式，全角 = 解释', 13.5, T2))
+    o.append(T(488, 476, '编码岗直搬表达式', 13.5, T2, anchor='end'))
+    o.append(T(84, 550, 'c.cust_id 唯一', 17, NAVY, 700))
+    o.append(T(84, 584, '关联 o ⋈ c 的结论：关联键是否唯一；每个关联一条', 13.5, T3))
+    chevron(530)
+
+    # ── 2 判定 ──
+    head(560, '2', '规范检查', '封闭规则 + 真实库：脚本查，不靠模型')
+    rows = [(162, 'del_flag', 'ban1', '未限定', None),
+            (200, 'c.cust.cust_id', 'ban1', '三段式', None),
+            (286, 'c.cust_no', 'ban2', '库里没有', '幻觉列 / 过期引用'),
+            (348, 'c.del_flag', 'ok', '存在', None),
+            (410, 'o.cust_id', 'ok', '存在', None)]
+    for sx, name in ((712, '纯语法'), (890, '查真实库')):
+        o.append(R(sx, 116, 60, 316, '#dbe8fb', BLUE, 1.4, 6))
+        o.append(R(sx, 94, 60, 26, BLUE, rx=5))
+        o.append(T(sx + 30, 112, name, 13.5, '#fff', 700, anchor='middle'))
+
     def cross(cx, cy):
-        o.append(f'<circle cx="{cx}" cy="{cy}" r="10" fill="#6b7a8f"/>')
-        o.append(f'<path d="M{cx - 4.5} {cy - 4.5} L{cx + 4.5} {cy + 4.5} M{cx + 4.5} {cy - 4.5} '
-                 f'L{cx - 4.5} {cy + 4.5}" stroke="#fff" stroke-width="2"/>')
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="11" fill="{RED}"/>')
+        o.append(f'<path d="M{cx - 5} {cy - 5} L{cx + 5} {cy + 5} M{cx + 5} {cy - 5} L{cx - 5} {cy + 5}" '
+                 f'stroke="#fff" stroke-width="2"/>')
 
-    def check(cx, cy):
-        o.append(f'<path d="M{cx - 6} {cy} L{cx - 1} {cy + 6} L{cx + 9} {cy - 7}" fill="none" '
-                 f'stroke="#6b7a8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>')
-
-    head(0, '1', '结构化', '把判断写成明确的声明')
-    head(580, '2', '规范检查', '脚本按固定规则查')
-    head(1160, '3', '真实数据验证', '到库里实际查一遍')
-    chevron(548)
-    chevron(1128)
-
-    # ① 结构化
-    o.append(R(0, 100, 520, 112, G_BG, G_BD, 1.2, 14, '6 4'))
-    o.append(T(28, 142, '“客户表按客户号应该唯一，', 18, T2))
-    o.append(T(28, 176, '  删除的记录不算。”', 18, T2))
-    o.append(T(504, 202, '需求原话', 12.5, T3, anchor='end'))
-    o.append(L(260, 220, 260, 256, T4, 2, f'{pid}-ag'))
-    o.append(T(276, 244, '设计岗必须写成', 14, T2, 700))
-    o.append(R(0, 260, 520, 336, '#fff', G_BD, 1.4, 10))
-    o.append(L(0, 372, 520, 372, G_BG2, 1))
-    o.append(L(0, 484, 520, 484, G_BG2, 1))
-    o.append(T(20, 328, '字段归属', 15, BLUE, 700))
-    o.append(T(130, 328, 'c.del_flag', 19, NAVY, 700, mono=True))
-    o.append(T(130, 356, '写明属于哪张表——订单表、客户表都有 del_flag', 13, T3))
-    o.append(T(20, 440, '加工逻辑', 15, BLUE, 700))
-    o.append(T(130, 440, "nvl(c.del_flag,'N')='N'", 17, BLUE, 700, mono=True))
-    o.append(T(130, 468, '（删除标识为空或为 N 的记录有效）', 13.5, T3))
-    o.append(T(20, 552, '关联结论', 15, BLUE, 700))
-    o.append(T(130, 552, 'c.cust_id 唯一', 19, NAVY, 700))
-    o.append(T(130, 580, '每个关联一句：关联键是否唯一', 13, T3))
-    o.append(T(0, 646, '写法明确，脚本才查得了', 15, T1, 700))
-    o.append(T(0, 674, '编码岗照搬表达式，不改口径', 13.5, T3))
-
-    # ② 规范检查
-    for sx, name in ((760, '写法规范'), (920, '对照库表')):
-        o.append(R(sx, 110, 56, 410, G_BG, G_BD, 1.2, 6))
-        o.append(T(sx + 28, 100, name, 13, T2, 700, anchor='middle'))
-    for y, item, stop, label in ((185, 'del_flag', 1, '没写归属'), (290, 'c.cust_no', 2, '库里没有这列'),
-                                 (395, 'c.del_flag', 0, '通过'), (500, 'c.cust_id', 0, '通过')):
-        o.append(T(586, y + 5, item, 15, T1, mono=True))
-        o.append(L(700, y, 758, y, GL, 1.6))
-        if stop == 1:
-            cross(788, y)
-            o.append(T(832, y + 5, label, 14.5, T1, 700))
-            continue
-        o.append(f'<circle cx="788" cy="{y}" r="4.5" fill="#fff"/>')
-        o.append(L(816, y, 918, y, GL, 1.6))
-        if stop == 2:
-            cross(948, y)
-            o.append(T(992, y + 5, label, 14.5, T1, 700))
+    for y, item, kind, label, sub in rows:
+        o.append(T(566, y + 5, item, 14.5, T1, mono=True))
+        o.append(L(700, y, 710, y, T4, 1.6))
+        if kind == 'ban1':
+            cross(742, y)
+            o.append(T(786, y + 6, label, 14, RED, 700))
+            if sub:
+                o.append(T(786, y + 25, sub, 12.5, T3))
         else:
-            o.append(f'<circle cx="948" cy="{y}" r="4.5" fill="#fff"/>')
-            o.append(L(976, y, 1000, y, GL, 1.6))
-            check(1012, y)
-            o.append(T(1030, y + 5, label, 14.5, T2, 700))
-    o.append(T(580, 566, '固定规则，零漏报；查不了库时降为提醒', 15, T1, 700))
-    o.append(T(580, 594, '字段归属、加工逻辑、关联结论，同一把尺子查三行', 13.5, T3))
+            o.append(f'<circle cx="742" cy="{y}" r="4.5" fill="#fff"/>')
+            o.append(L(772, y, 888, y, T4, 1.6))
+            if kind == 'ban2':
+                cross(920, y)
+                o.append(T(956, y + 6, label, 14, RED, 700))
+                if sub:
+                    o.append(T(956, y + 25, sub, 12.5, T3))
+            else:
+                o.append(f'<circle cx="920" cy="{y}" r="4.5" fill="#fff"/>')
+                o.append(L(950, y, 972, y, T4, 1.6))
+                o.append(f'<path d="M980 {y} L987 {y + 7} L1000 {y - 8}" fill="none" stroke="{BLUE}" '
+                         f'stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>')
+                o.append(T(1010, y + 6, label, 14, NAVY, 700))
+    o.append(T(742, 468, '封闭规则，零漏报', 14.5, NAVY, 700, anchor='middle'))
+    o.append(T(742, 492, '不靠白名单枚举', 12.5, T3, anchor='middle'))
+    # 真实库
+    o.append(R(860, 474, 120, 74, '#fff', BLUE, 1.5, 0))
+    o.append(f'<ellipse cx="920" cy="548" rx="60" ry="14" fill="#fff" stroke="{BLUE}" stroke-width="1.5"/>')
+    o.append(f'<ellipse cx="920" cy="474" rx="60" ry="14" fill="#fff" stroke="{BLUE}" stroke-width="1.5"/>')
+    o.append(L(920, 458, 920, 438, BLUE, 1.8, f'{pid}-ab'))
+    o.append(T(920, 506, '真实库表结构', 13.5, NAVY, 700, anchor='middle'))
+    o.append(T(920, 527, '+ 设计声明集', 12.5, T3, anchor='middle'))
+    o.append(T(566, 602, '真值来自真实库：幻觉与过期引用一并拦；查不到库时降为告警，不硬拦', 14, T2))
+    o.append(T(566, 630, '同一把尺子量三行：引用查存在 ｜ 口径做表达式对账 ｜ 关联结论查条目齐全', 13, T3))
+    chevron(1110)
 
-    # ③ 真实数据验证（本页重点：红色结论）
-    o.append(R(1160, 96, 340, 50, '#fff', NAVY, 1.6, 8))
-    o.append(T(1330, 128, '声明：c.cust_id 唯一', 17, NAVY, 700, anchor='middle'))
-    o.append(L(1330, 154, 1330, 196, T4, 2, f'{pid}-ag'))
-    o.append(T(1346, 184, '到库里实测', 14, T2, 700))
-    base = 380
-    # 柱高 = 该键在真实数据里的行数；三个重复键 ×3/×2/×2 共多出 4 行，对应回路页的「膨胀 0.4%」
-    for i, (cnt, bad, name) in enumerate(((1, False, ''), (3, True, 'C0042'), (1, False, ''),
-                                          (2, True, 'C0044'), (1, False, ''), (2, True, 'C0077'))):
-        bx, w = 1196 + i * 48, 30
+    # ── 3 实证 ──
+    head(1140, '3', '真实数据验证', '脚本查不了的，拿声明到真实数据上做实验')
+    # 声明 · 实测
+    o.append(T(1140, 108, '声明 · 实测', 16.5, NAVY, 700))
+    o.append(R(1140, 124, 260, 44, '#fff', NAVY, 1.4, 8))
+    o.append(T(1270, 152, '声明：c.cust_id 唯一', 15.5, NAVY, 700, anchor='middle'))
+    o.append(L(1270, 172, 1270, 214, T4, 1.8, f'{pid}-ag'))
+    o.append(T(1284, 200, '按声明条件在真实库计数', 13, T2))
+    base = 352
+    for bx, cnt, bad in ((1196, 3, True), (1262, 1, False), (1328, 1, False)):
         h = cnt * 26
-        o.append(R(bx, base - h, w, h, RED if bad else G_BG2, 'none' if bad else G_BD, 1, rx=3))
-        if bad:
-            o.append(T(bx + w / 2, base + 22, name, 12.5, T2, anchor='middle', mono=True))
-            o.append(T(bx + w / 2, base - h - 8, f'×{cnt}', 16, RED, 700, anchor='middle'))
-    o.append(L(1166, base, 1500, base, GL, 1.4))
-    o.append(T(1508, 384, '行数', 12.5, T3))
-    o.append(R(1160, 424, 580, 216, RED, rx=10))
-    o.append(T(1184, 470, '实测 3 个重复 → 证伪', 24, '#fff', 700))
-    o.append(T(1184, 512, '查得出在哪张表：客户表，不是订单表', 16, '#fff'))
-    o.append(T(1184, 550, '带着证据交人定，不替人猜怎么收敛', 14.5, '#fff'))
-    o.append(T(1184, 598, '出错后的定位用的也是这套办法（见回路）', 13.5, '#fff', op=.9))
-    o.append(T(1160, 690, '另一路验证：DQ 岗只读需求，独立重算一遍，再和主链路比', 15, T1, 700))
-    o.append(T(1160, 718, '两边对不上 = 需求有歧义，或某一边做错了', 13.5, T3))
+        o.append(R(bx, base - h, 40, h, RED if bad else TOOL_BD, rx=3))
+        o.append(T(bx + 20, base + 22, f'C00{41 + (bx - 1196) // 66}', 12.5, T2, anchor='middle', mono=True))
+        o.append(T(bx + 20, base - h - 8, f'×{cnt}', 15 if bad else 13, RED if bad else T2,
+                   700 if bad else None, anchor='middle'))
+    o.append(L(1166, base, 1396, base, T4, 1.4))
+    o.append(T(1404, 348, '行数', 12.5, T3))
+    o.append(T(1140, 398, '声明唯一，实测不唯一 → 证伪', 16, RED, 700))
+    o.append(T(1140, 426, '工具逐表归因：重复来自客户表 c，不是订单表 o', 13, T2))
+    o.append(T(1140, 450, '带证据上报人，由人定收敛口径', 13, T2))
+    # 独立重算比对
+    o.append(T(1470, 108, '独立重算比对', 16.5, NAVY, 700))
+    o.append(R(1470, 126, 176, 58, NAVY, rx=8))
+    o.append(T(1558, 151, '主链路', 15, '#fff', 700, anchor='middle'))
+    o.append(T(1558, 172, '设计 → 编码', 12.5, '#dce7f8', anchor='middle'))
+    o.append(R(1470, 224, 176, 58, '#fff', BLUE, 1.4, 8))
+    o.append(T(1558, 259, 'DQ 岗 · 独立重算', 15, BLUE, 700, anchor='middle'))
+    o.append(L(1646, 155, 1688, 197, T4, 1.6, f'{pid}-ag'))
+    o.append(L(1646, 253, 1688, 211, T4, 1.6, f'{pid}-ag'))
+    o.append(f'<circle cx="1704" cy="204" r="20" fill="#fff" stroke="{BLUE}" stroke-width="1.8"/>')
+    o.append(T(1704, 210, '比', 15, BLUE, 700, anchor='middle'))
+    o.append(T(1470, 318, '一致 → 通过', 14, NAVY, 700))
+    o.append(T(1470, 344, '不一致 → 需求歧义或缺陷', 14, RED, 700))
+    o.append(T(1470, 384, '输入隔离：只读需求与字段映射，', 13, T2))
+    o.append(T(1470, 406, '不读设计口径与加工 SQL，不碰中间表', 13, T2))
+    # 收口
+    o.append(HUMAN(1152, 512, 13, 12))
+    o.append(T(1176, 518, '脚本能查的查完，剩下的语义判断交人（设计确认 · 交付确认）', 15.5, AMBER_DK, 700))
+    o.append(T(1176, 546, 'DQ 岗是探测器不是裁判：非零行是告警，不是结论', 13, T2))
+
+    # ── 底部：点睛 + 证据（降为脚注级）──
+    o.append(L(0, 640, 1740, 640, LINE, 1))
+    o.append(T(0, 682, '点睛', 13.5, BLUE, 700))
+    o.append(T(48, 682, '写路径按名投影', 15.5, NAVY, 700))
+    o.append(T(0, 718, 'INSERT INTO t (清单) SELECT 清单 FROM (原 SELECT) _src', 17, BLUE, 700, mono=True))
+    o.append(T(0, 752, '列清单与投影同源书写、按名对齐，与 SELECT 内层顺序无关：列错位从「检测」变成「不可能」', 14, T2))
+    o.append(T(0, 780, '模板示例直喂检查器：模板不能与检查器漂移', 13, T3))
+    o.append(T(1150, 682, '51 条设计检查，报错带层级导航；1777 条测试守护', 15.5, NAVY, 700))
+    o.append(T(1150, 712, '校验是岗位的工作台工具：写、跑、按报错修，会话内秒级反馈', 14, T2))
+    o.append(T(1150, 740, '成本近零：装配 + 51 条校验 4 毫秒', 13.5, T3))
     o.append('</svg>')
-    return section(3, '1.2 产出可验证', '1.2 · 展开总图的 2：交付主线 + 脚本工具',
+    return section(3, '1.2 产出可验证', '1.2 · 设计开发段 / 产出可验证',
                    '产出结构化、脚本规范检查、真实数据验证：<span class="key">让模型的产出可验证</span>',
-                   '模型写下的每条判断都是明确的写法：脚本按规范查得了，到真实数据里验得了',
-                   '\n'.join(o), thumb({'chain', 'tools'}))
+                   '模型的语义产出本来脚本查不了——分三步变成脚本查得了、可以拿数据验的形态',
+                   '\n'.join(o))
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 3 页 · 后向：回路（展开总图的 3）
-# 重点：红框——比不上的那一环、被证伪的声明；回路、两条出路全浅色
+# 第 4 页 · 输入压缩、执行计划并行、脚本化
+# 焦点：一张时间轴（改造前 / 现行），三个省时点标在它起作用的位置
 # ══════════════════════════════════════════════════════════════════
 def page3():
     pid = 'p3'
     o = [svg_open(pid, 790)]
-
-    def lb(x0, x1, name):
-        o.append(R(x0, 0, x1 - x0, 40, G_BG, G_BD, 1.2, 8))
-        o.append(T((x0 + x1) / 2, 26, name, 14.5, T1, 700, anchor='middle'))
-
-    for x0, x1, name in ((0, 190, '中断'), (226, 416, '定位根因'), (452, 630, '分流'),
-                         (666, 890, '修复 或 人决'), (926, 1150, '重验 · 接着跑')):
-        lb(x0, x1, name)
-    for a, b in ((190, 226), (416, 452), (630, 666), (890, 926)):
-        o.append(L(a, 20, b - 4, 20, T4, 1.6, f'{pid}-ag'))
-    o.append(P('M1038 44 V60 H95 V48', T4, 1.4, f'{pid}-ag'))
-    o.append(T(566, 76, '最多 3 轮，修不好带着证据停', 12.5, T3, anchor='middle'))
-
-    o.append(T(0, 138, '逐环对照', 20, NAVY, 700))
-    o.append(T(112, 138, '沿“需求 → 设计 → SQL → 数据”，相邻两环比一比；比不上的那一环，就是根因所在', 14.5, T2))
-
-    def cn(x0, x1, name, sub):
-        o.append(R(x0, 176, x1 - x0, 56, '#fff', G_BD, 1.4, 8))
-        o.append(T((x0 + x1) / 2, 200, name, 16, NAVY, 700, anchor='middle'))
-        o.append(T((x0 + x1) / 2, 221, sub, 12.5, T3, anchor='middle'))
-
-    def lens(cx, n, bad=False):
-        col = RED if bad else GL
-        o.append(f'<circle cx="{cx}" cy="204" r="17" fill="#fff" stroke="{col}" stroke-width="2"/>')
-        o.append(T(cx, 210, str(n), 15, col if bad else T2, 700, anchor='middle'))
-
-    cn(0, 230, '需求', '需求方写的关联条件')
-    o.append(L(230, 204, 400, 204, GL, 1.6))
-    lens(315, 1)
-    cn(400, 630, '设计', '设计岗写的条件与结论')
-    o.append(L(630, 204, 800, 204, GL, 1.6))
-    lens(715, 2)
-    cn(800, 1030, '加工 SQL', '编码岗写的')
-    o.append(L(1030, 204, 1200, 204, GL, 1.6))
-    lens(1115, 3, bad=True)
-    cn(1200, 1430, '真实数据', '库里实际的行')
-    o.append(T(315, 268, '一致 → 问题不在需求与设计之间', 14.5, T2, 700, anchor='middle'))
-    o.append(T(715, 268, '一致 → 问题不在设计与实现之间', 14.5, T2, 700, anchor='middle'))
-    for y, q, a in ((330, '错在哪', '哪一环比不上，哪一条声明'),
-                    (366, '为什么', '哪条假设在数据里不成立，证据是什么'),
-                    (402, '怎么办', '按出问题的环节，决定谁来修（见下）')):
-        o.append(T(0, y, q, 17, NAVY, 700))
-        o.append(T(96, y, a, 14.5, T2))
-    # 本页重点
-    o.append(R(960, 296, 780, 214, RED, rx=10))
-    o.append(T(984, 338, '对照 3 不成立：问题在“设计 → 数据”这一环', 21, '#fff', 700))
-    o.append(T(984, 378, '设计岗写的“客户号唯一”，在真实数据里被证伪', 17, '#fff'))
-    o.append(T(984, 416, '证据：3 个重复键，差在地区码；膨胀 0.4%', 15, '#fff'))
-    o.append(T(984, 454, '需求与设计一致 → 问题在数据侧', 15, '#fff', 700))
-    o.append(T(984, 488, '带着这些交人，不替人猜怎么收敛', 13.5, '#fff', op=.9))
-    # 怎么办：两条出路
-    o.append(R(0, 544, 820, 210, G_BG, G_BD, 1.2, 10))
-    o.append(T(24, 584, '技术问题：回原岗自动修', 20, NAVY, 700))
-    o.append(T(24, 620, 'SQL 报错、实现与设计不一致——报错本身就指出规则和列', 15, T2))
-    o.append(T(24, 650, '恢复原会话改，最多 3 轮，重验后接着跑，不进人', 15, T2))
-    o.append(T(24, 694, '例：SQL 报列不存在 → 定位到规则与列 → 编码岗改 → 重验通过', 13.5, T3))
-    o.append(T(24, 720, '修不好：带着定位证据停，不空转', 13.5, T3))
-    o.append(R(860, 544, 880, 210, G_BG, G_BD, 1.2, 10))
-    o.append(T(884, 584, '业务问题：带着根因交人', 20, NAVY, 700))
-    o.append(T(884, 620, '口径、数据粒度这类要人定的——交根因、证据、可选的处理方式', 15, T2))
-    o.append(T(884, 650, '可选：修源端 ｜ 补采纳已声明的条件 ｜ 知情接受并留痕', 15, T1))
-    o.append(T(884, 694, '例：人选“修源端”→ 答案带回设计岗 → 改完再过设计确认', 13.5, T3))
-    o.append(T(884, 724, '人选完，答案带回原会话，只重跑失败的那一段', 15.5, NAVY, 700))
-    o.append('</svg>')
-    return section(4, '1.3 回路', '1.3 · 展开总图的 3：回路',
-                   '出错后自动定位根因：<span class="key">技术问题自动修，业务问题交人定，定完接着跑</span>',
-                   '回路的核心：出错后答得上三问——错在哪、为什么、怎么办',
-                   '\n'.join(o), thumb({'loop'}))
-
-
-# ══════════════════════════════════════════════════════════════════
-# 第 4 页 · 性能（展开总图的 4）
-# 重点：深色块「少等 20 分钟」；时间轴其余浅色
-# ══════════════════════════════════════════════════════════════════
-def page4():
-    pid = 'p4'
-    o = [svg_open(pid, 740)]
     X0, S = 640, 12.0                                   # 横轴：1 分钟 = 12px
-    LB, MB = '#c5cfdb', '#dde2ea'                       # 按计划执行的条 / 改造前的条（都浅色）
 
     def tm(m):
         return X0 + S * m
 
-    def bar(x0, x1, y, h, name, fill, color=NAVY, size=16, stroke='none'):
+    MUTED, MUTED_DQ, MUTED_UT = '#8a9ab0', '#b4c9ea', '#e3e8ee'
+
+    def bar(x0, x1, y, h, name, fill, stroke='none', color='#fff', size=16):
         o.append(R(x0, y, x1 - x0, h, fill, stroke, 1.2, 6))
         o.append(T((x0 + x1) / 2, y + h / 2 + size * 0.36, name, size, color, 700, anchor='middle'))
 
@@ -438,8 +525,10 @@ def page4():
         o.append(f'<circle cx="{cx:g}" cy="{cy:g}" r="13" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="2"/>')
         o.append(T(cx, ly, name, 13, AMBER_DK, 700, anchor='middle'))
 
-    def pbox(x0, x1, y, name, sub=None):
-        o.append(R(x0, y, x1 - x0, 44, '#fff', G_BD, 1.4, 8))
+    def pbox(x0, x1, y, name, sub=None, tool=False):
+        """执行计划里的一个步骤框。"""
+        fill, stroke = (TOOL_BG, TOOL_BD) if tool else ('#fff', NAVY)
+        o.append(R(x0, y, x1 - x0, 44, fill, stroke, 1.4, 8))
         if sub:
             o.append(T((x0 + x1) / 2, y + 19, name, 14.5, NAVY, 700, anchor='middle'))
             o.append(T((x0 + x1) / 2, y + 37, sub, 12.5, T2, anchor='middle'))
@@ -449,95 +538,108 @@ def page4():
     # 图例
     o.append(R(96, 14, 22, 14, NAVY, rx=3))
     o.append(T(126, 26, '模型岗', 13, T2))
-    o.append(R(192, 14, 22, 14, G_BG2, G_BD, 1, 3))
+    o.append(R(192, 14, 22, 14, TOOL_BG, TOOL_BD, 1, 3))
     o.append(T(222, 26, '脚本', 13, T2))
     o.append(f'<circle cx="288" cy="21" r="9" fill="{AMBER_BG}" stroke="{AMBER}" stroke-width="1.6"/>')
-    o.append(T(304, 26, '设计确认', 13, T2))
+    o.append(T(304, 26, '人的确认', 13, T2))
 
-    # 动态生成的执行计划
-    o.append(T(96, 58, '动态生成的执行计划', 19, NAVY, 700))
-    o.append(T(292, 58, '从设计里算出来：规则按先后排，能并行的放一批；按计划起岗位，不临场决定', 14.5, T3))
-    pbox(96, 216, 112, '1  设计岗')
-    o.append(L(216, 134, 240, 134, T4, 1.8, f'{pid}-ag'))
-    pbox(246, 426, 112, '2  装配检查 · 关联实测')
-    o.append(L(426, 134, 450, 134, T4, 1.8, f'{pid}-ag'))
+    # ── 执行计划：按执行序的串并行图（串行=箭头，并行=分叉 / 汇合）──
+    o.append(T(96, 74, '执行计划', 19, NAVY, 700))
+    o.append(T(198, 74, '工具从设计派生，按计划发起', 13.5, T3))
+    pbox(96, 216, 112, '① 设计岗')
+    o.append(L(216, 134, 240, 134, T4, 1.8, f'{pid}-an'))
+    pbox(246, 426, 112, '② 设计检查 · 关联实测', tool=True)
+    o.append(L(426, 134, 450, 134, T4, 1.8, f'{pid}-an'))
     gate(464, 134, '设计确认', 104)
-    o.append(L(478, 134, 512, 134, T4, 1.8, f'{pid}-ag'))
-    o.append(L(520, 90, 520, 178, GL, 5))
-    o.append(T(528, 76, '同批并行发起', 12.5, T2, 700))
-    o.append(L(520, 106, 528, 106, T4, 1.8, f'{pid}-ag'))
-    pbox(536, 826, 84, '3  编码岗 · 规则组 1', 'R1 ∥ R2 ∥ R3　组内并行')
-    o.append(L(826, 106, 850, 106, T4, 1.8, f'{pid}-ag'))
+    o.append(L(478, 134, 512, 134, T4, 1.8, f'{pid}-an'))
+    o.append(L(520, 90, 520, 178, NAVY, 5))                             # 分叉
+    o.append(T(528, 76, '同批并行发起', 12.5, BLUE, 700))
+    o.append(L(520, 106, 528, 106, T4, 1.8, f'{pid}-an'))
+    pbox(536, 826, 84, '③ 编码岗 · 规则组 1', 'R1 ∥ R2 ∥ R3　组内并行')
+    o.append(L(826, 106, 850, 106, T4, 1.8, f'{pid}-an'))
     o.append(T(838, 76, '一组做完再做下一组', 12.5, T3, 700, anchor='middle'))
     pbox(856, 1046, 84, '规则组 2', 'R4 ∥ R5')
-    o.append(L(1046, 106, 1080, 106, T4, 1.8, f'{pid}-ag'))
-    o.append(L(520, 162, 528, 162, T4, 1.8, f'{pid}-ag'))
+    o.append(L(1046, 106, 1080, 106, T4, 1.8, f'{pid}-an'))
+    o.append(L(520, 162, 528, 162, T4, 1.8, f'{pid}-an'))
     pbox(536, 826, 140, 'DQ 岗', '有 DQ 需求才起')
     o.append(L(826, 162, 1080, 162, T4, 1.8))
-    o.append(T(840, 182, '没有 DQ 需求：计划里写明跳过', 12.5, T3))
-    o.append(L(1088, 90, 1088, 178, GL, 5))
-    o.append(L(1088, 134, 1114, 134, T4, 1.8, f'{pid}-ag'))
-    pbox(1120, 1260, 112, '4  UT 两阶段')
-    o.append(L(1260, 134, 1284, 134, T4, 1.8, f'{pid}-ag'))
+    o.append(T(840, 182, '无 DQ 需求：计划里明示跳过', 12.5, T3))
+    o.append(L(1088, 90, 1088, 178, NAVY, 5))                           # 汇合
+    o.append(L(1088, 134, 1114, 134, T4, 1.8, f'{pid}-an'))
+    pbox(1120, 1260, 112, '④ UT 两阶段', tool=True)
+    o.append(L(1260, 134, 1284, 134, T4, 1.8, f'{pid}-an'))
     gate(1298, 134, '交付确认', 104)
-    o.append(L(1312, 134, 1346, 134, T4, 1.8, f'{pid}-ag'))
-    pbox(1352, 1502, 112, '5  制品装配')
+    o.append(L(1312, 134, 1346, 134, T4, 1.8, f'{pid}-an'))
+    pbox(1352, 1502, 112, '⑤ 制品装配', tool=True)
 
-    # 时间轴：改造前（浅色参照）
-    o.append(R(tm(40), 236, tm(60) - tm(40), 300, BLUE, op=0.10))
-    o.append(T(0, 268, '改造前', 17, T2, 700))
-    o.append(T(0, 290, 'DQ 排在设计确认之前', 12.5, T3))
-    bar(tm(0), tm(40), 248, 44, '设计岗', MB, T2, 14)
-    bar(tm(40), tm(60), 248, 44, 'DQ 岗', '#dfe7f2', NAVY, 14)
-    gate(tm(60), 270, '设计确认', 241)
-    bar(tm(60), tm(78), 248, 44, '编码岗', MB, T2, 14)
-    bar(tm(78), tm(86), 248, 44, 'UT', '#eef1f5', T2, 13, G_BD)
-    gate(tm(86), 270, '交付确认', 241)
-    # 本页重点
-    o.append(T(1240, 322, '按执行计划并行', 16, NAVY, 700, anchor='middle'))
-    o.append(R(1124, 334, 232, 78, NAVY, rx=10))
-    o.append(T(1240, 372, '少等 20 分钟', 29, '#fff', 700, anchor='middle'))
-    o.append(T(1240, 398, '到设计确认 · 实测', 12.5, '#dce7f8', anchor='middle'))
-    # 按计划执行
-    o.append(T(0, 462, '按计划执行', 17, NAVY, 700))
-    bar(tm(0), tm(40), 420, 82, '设计岗', LB)
-    gate(tm(40), 461, '设计确认', 522)
-    bar(1120, 1290, 420, 38, '规则组 1', LB, NAVY, 13)
-    o.append(L(1290, 439, 1312, 439, T4, 1.6, f'{pid}-ag'))
-    bar(1316, 1440, 420, 38, '规则组 2', LB, NAVY, 13)
-    bar(1120, 1440, 462, 38, 'DQ 岗', '#d5e2f4', NAVY, 13)
-    bar(1440, 1536, 420, 80, 'UT', '#eef1f5', NAVY, 15, G_BD)
-    gate(1536, 461, '交付确认', 522)
-    # 输入压缩
-    o.append(T(96, 330, '输入压缩', 20, NAVY, 700))
-    o.append(T(96, 354, '脚本派生，不是模型摘要', 14, T3))
-    o.append(R(96, 420, 204, 82, G_BG, G_BD, 1.4, 8, '6 4'))
-    o.append(T(198, 455, '需求 + 字段映射', 14, T2, 700, anchor='middle'))
-    o.append(T(198, 483, '133KB', 18, NAVY, 700, anchor='middle'))
-    o.append(L(300, 420, 372, 456, NAVY, 1.8))
-    o.append(L(300, 502, 372, 462, NAVY, 1.8))
-    o.append(R(384, 459, 116, 12, NAVY, rx=3))
-    o.append(T(442, 446, '精简输入 24KB', 13.5, NAVY, 700, anchor='middle'))
-    o.append(T(512, 462, '−82%', 26, NAVY, 700))
-    o.append(L(500, 471, 634, 471, T4, 1.6, f'{pid}-ag'))
-    # 校验脚本化
-    o.append(T(0, 572, '校验脚本化', 18, NAVY, 700))
-    o.append(R(96, 546, tm(86) - 96, 44, G_BG, G_BD, 1.2, 6))
-    o.append(T(112, 574, '0 次模型调用', 13.5, NAVY, 700))
-    for cx, s in ((358, '预处理 · 预检 · 输入压缩'), (880, '设计检查 51 条 · 关联实测 · 建表 DDL'),
-                  (1280, '切片 · SQL 检查 · DQ 检查'), (1488, 'UT 两阶段'), (1612, '制品装配')):
-        o.append(T(cx, 574, s, 13, T1, 700, anchor='middle'))
-    o.append(T(96, 628, '检查与装配 4 毫秒（51 条检查），预处理 0.4 秒', 14, T2))
-    o.append(T(96, 656, '算过的不重算：失败只重跑失败的那一段', 13.5, T3))
-    o.append(T(0, 716, '时间轴时长为示意；实测数：设计确认少等 20 分钟（原来 40 分钟）、输入 −82%、检查与预处理耗时', 12.5, T3))
+    # ── 改造前（参照，灰调）：没有执行计划，DQ 排在设计确认之前 ──
+    o.append(T(0, 262, '改造前', 18, T2, 700))
+    o.append(T(0, 286, 'DQ 排在设计确认之前', 12.5, T3))
+    bar(tm(0), tm(40), 240, 44, '设计岗', MUTED, size=14)
+    bar(tm(40), tm(60), 240, 44, 'DQ 岗', MUTED_DQ, color=NAVY, size=14)
+    gate(tm(60), 262, '设计确认', 231)
+    bar(tm(60), tm(78), 240, 44, '编码岗', MUTED, size=14)
+    bar(tm(78), tm(86), 240, 44, 'UT', MUTED_UT, TOOL_BD, T2, 13)
+    gate(tm(86), 262, '交付确认', 231)
+
+    # ── 装置一：上下文工程——原始输入经脚本投影压细后喂给设计岗 ──
+    o.append(T(96, 322, '输入压缩', 20, NAVY, 700))
+    o.append(T(96, 344, '脚本派生，不是模型摘要', 13.5, T3))
+    o.append(T(96, 366, '推：常用输入由脚本预先派生；拉：9 个岗位工具按需取料', 13, T2))
+    o.append(T(96, 386, '闭包切片 · 预填表单 · 零参数派生 · 输出即用', 12.5, T3))
+    o.append(R(96, 398, 204, 80, '#f1f3f6', T4, 1.4, 8, '6 4'))
+    o.append(T(198, 433, '需求 + 字段映射', 14, T2, 700, anchor='middle'))
+    o.append(T(198, 461, '133KB', 18, NAVY, 700, anchor='middle'))
+    o.append(L(300, 398, 372, 435, BLUE, 1.8))
+    o.append(L(300, 478, 372, 441, BLUE, 1.8))
+    o.append(R(384, 438, 116, 12, BLUE, rx=3))
+    o.append(T(442, 425, '精简输入 24KB', 13, BLUE, 700, anchor='middle'))
+    o.append(T(512, 433, '−82%', 26, BLUE, 700))
+    o.append(L(500, 444, 634, 444, T4, 1.6, f'{pid}-an'))
+    o.append(T(0, 444, '按计划执行', 18, BLUE, 700))
+
+    # ── 装置二：计划驱动并行——按上面的计划执行，焦点数字 ──
+    o.append(R(tm(40), 228, tm(60) - tm(40), 262, BLUE, op=0.10))
+    o.append(P(f'M{tm(40) + 4:g} 306 V316 H{tm(60) - 4:g} V306', BLUE, 2.2))
+    o.append(T(1240, 356, '少等 20 分钟', 34, BLUE, 700, anchor='middle'))
+    o.append(T(1240, 384, '按执行计划并行 · 实测', 13.5, BLUE, 700, anchor='middle'))
+    bar(tm(0), tm(40), 396, 82, '设计岗', NAVY)
+    gate(tm(40), 437, '设计确认', 390)
+    bar(1120, 1290, 396, 38, '组 1：R1 ∥ R2 ∥ R3', NAVY, size=13)
+    o.append(L(1290, 415, 1312, 415, T4, 1.6, f'{pid}-an'))
+    bar(1316, 1440, 396, 38, '组 2：R4 ∥ R5', NAVY, size=13)
+    bar(1120, 1440, 438, 40, 'DQ 岗 · 与编码同批发起', BLUE, size=13)
+    bar(1440, 1536, 396, 82, 'UT', TOOL_BG, TOOL_BD, NAVY, 15)
+    gate(1536, 437, '交付确认', 390)
+
+    # ── 装置三：脚本化——整条流水线下面铺一层确定性脚本 ──
+    o.append(T(0, 540, '脚本化', 18, NAVY, 700))
+    o.append(R(96, 512, tm(86) - 96, 44, TOOL_BG, TOOL_BD, 1.2, 6))
+    o.append(T(112, 540, '0 次模型调用', 13.5, BLUE, 700))
+    for cx, s in ((358, '预处理 · 预检（输入压缩）'), (880, '设计检查 51 条 · 关联实测 · 建表 DDL'),
+                  (1262, '切片 · SQL 检查 · DQ 检查'), (1468, 'UT 两阶段'), (1600, '制品装配')):
+        o.append(T(cx, 540, s, 13, NAVY, 700, anchor='middle'))
+    o.append(T(96, 592, '确定性步骤全交给脚本：装配 + 51 条校验 4 毫秒，预处理 0.4 秒', 13.5, T2))
+    o.append(T(96, 616, '落盘即缓存：算过的不重算，失败只重跑失败段', 13.5, T2))
+
+    # 同一个架构的另一面
+    o.append(L(216, 680, 1740, 680, LINE, 1))
+    o.append(T(0, 685, '同一个架构，准确性的另一面', 13.5, T3, 700))
+    for x, s in ((96, 'DQ 岗读不到设计口径，才有独立的重算'),
+                 (700, '产物过了检查才算数，交接偏差查得出'),
+                 (1240, '同输入必同结果，零静默放行')):
+        o.append(R(x, 698, 30, 22, NAVY, rx=4))
+        o.append(T(x + 15, 715, '准', 14, '#fff', 700, anchor='middle'))
+        o.append(T(x + 42, 715, s, 14.5, NAVY, 700))
+    o.append(T(0, 772, '时间轴时长为示意；实测数：设计确认少等 20 分钟（基线 40 分钟）、输入 −82%、校验与预处理耗时', 12.5, T3))
     o.append('</svg>')
-    return section(5, '1.4 性能', '1.4 · 展开总图的 4：输入压缩 · 并行 · 脚本工具',
+    return section(5, '1.4 性能', '1.4 · 设计开发段 / 输入压缩 · 并行 · 脚本化',
                    '用脚本压缩上下文、动态生成执行计划：<span class="key">交付更快，模型调用更少</span>',
-                   '实测：设计岗输入 −82%，设计确认少等 20 分钟，检查与装配零模型调用',
-                   '\n'.join(o), thumb({'in', 'sql', 'tools'}))
+                   '实测结果：设计岗输入 −82%，设计确认少等 20 分钟，校验与装配零模型调用（51 条校验 4 毫秒）',
+                   '\n'.join(o))
 
 
-SECTIONS = page1() + '\n' + page2() + '\n' + page3() + '\n' + page4()
+SECTIONS = page1() + '\n' + page2() + '\n' + page_loop() + '\n' + page3()
 
 
 def main():
@@ -545,7 +647,7 @@ def main():
     if BEGIN in html:
         i, j = html.index(BEGIN), html.index(END)
         new = html[:i] + BEGIN + '\n' + SECTIONS + html[j:]
-    else:                                   # 首跑：接管脚手架的内容页骨架
+    else:                                   # 首跑：接管脚手架的三个内容页骨架
         i = html.index('<!-- ═══ 内容页骨架')
         j = html.index('<section class="slide ending"')
         new = html[:i] + BEGIN + '\n' + SECTIONS + END + '\n\n' + html[j:]
