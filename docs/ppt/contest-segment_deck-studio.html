@@ -315,8 +315,8 @@ table.ys .group { border: 3px solid #10192e; }
 <section class="slide" data-label="1.1 架构与规程">
   <div class="brand-corner"><i></i><i></i></div>
   <div class="eyebrow">1.1 · 设计开发段 / 架构与规程</div>
-  <h3 class="title">agent team 的架构与协作规程：<span class="key">具备自诊断、自修复能力</span></h3>
-  <p class="claim">生成、校验、裁决三权分立；失败由工具定位到根因——SQL 报错类自修，数据与语义类由人裁决后带答案回环</p>
+  <h3 class="title">agent team 的架构与协作规程：<span class="key">回路能收敛，长链路不跑偏</span></h3>
+  <p class="claim">生成、校验、裁决三权分立；任何中断走同一条回路——工具定位根因，能自修的回原岗，该人裁决的带答案回环</p>
   <div class="body-area" style="margin-top:18px">
 <svg viewBox="0 0 1740 760" width="1740" height="760" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="p1-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="p1-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="p1-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="p1-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
 <line x1="1" y1="1" x2="1739" y2="1" stroke="#cfd8e3" stroke-width="1.2"/>
@@ -405,8 +405,8 @@ table.ys .group { border: 3px solid #10192e; }
 <line x1="1056" y1="346" x2="1056" y2="286" stroke="#aab5c3" stroke-width="1.4" marker-end="url(#p1-ag)"/>
 <text x="1068" y="321" font-size="12" fill="#7b8899">自跑 · 秒级</text>
 <text x="1470" y="424" font-size="13" fill="#7b8899" text-anchor="middle">UT 与制品阶段没有模型岗：纯工具执行</text>
-<text x="34" y="606" font-size="16" fill="#c5221f" font-weight="700">失败处置</text>
-<text x="34" y="630" font-size="12.5" fill="#7b8899">回环到根因</text>
+<text x="34" y="606" font-size="16" fill="#c5221f" font-weight="700">回路</text>
+<text x="34" y="630" font-size="12.5" fill="#7b8899">中断之后怎么办</text>
 <rect x="760" y="540" width="496" height="128" rx="10" fill="#f6f8fb" stroke="#16294a" stroke-width="1.4"/>
 <text x="776" y="568" font-size="16" fill="#16294a" font-weight="700">诊断 · 全自动</text>
 <text x="776" y="596" font-size="13.5" fill="#4b5b73" font-weight="700">① 报告落盘：结构化，带样例</text>
@@ -442,103 +442,104 @@ table.ys .group { border: 3px solid #10192e; }
 <text x="1390" y="671" font-size="13" fill="#4b5b73">原岗可自修的回环（SQL 报错类）</text>
 <circle cx="1355" cy="696" r="8" fill="#fff" stroke="#c5221f" stroke-width="2.2"/><line x1="1350.0" y1="701.0" x2="1360.0" y2="691.0" stroke="#c5221f" stroke-width="2.2"/>
 <text x="1390" y="701" font-size="13" fill="#4b5b73">禁止的捷径</text>
-</svg><div style="display:flex;gap:30px;margin-top:8px;font-size:14.5px;line-height:1.5;white-space:nowrap"><span style="color:var(--ys-navy);font-weight:700">得到的能力</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自诊断</b>　报错带层级导航，关联实测指出哪张表贡献了重复</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自修复</b>　SQL 报错类恢复原会话修，最多 3 轮；修不好带证据交人</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">修根因</b>　数据类禁回编码岗，由人定根因后带答案回环</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">改不了判据</b>　写权限 = 产物域；改了设计必回闸口①</span></div>
+</svg><div style="display:flex;gap:30px;margin-top:8px;font-size:14.5px;line-height:1.5;white-space:nowrap"><span style="color:var(--ys-navy);font-weight:700">回路的成果</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自诊断</b>　报错带层级导航，关联实测指出哪张表贡献了重复</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">自修复</b>　SQL 报错类恢复原会话修，最多 3 轮；修不好带证据交人</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">修根因</b>　数据类禁回编码岗，由人定根因后带答案回环</span><span style="color:var(--text-sub)"><b style="color:var(--ys-navy)">改不了判据</b>　写权限 = 产物域；改了设计必回闸口①</span></div>
   </div>
   <div class="page-num">02 / 6</div>
 </section>
 
-<section class="slide" data-label="1.2 诊断脚本化">
+<section class="slide" data-label="1.2 回路的内核">
   <div class="brand-corner"><i></i><i></i></div>
-  <div class="eyebrow">1.2 · 设计开发段 / 诊断脚本化 · 按根因分流</div>
-  <h3 class="title">诊断脚本化、按根因分流：<span class="key">根因自动定位，人只做决策</span></h3>
-  <p class="claim">声明即假设：设计岗写下的每条安全结论都是可检验的假设，失败时逐条检验——哪条不成立，根因就在哪</p>
+  <div class="eyebrow">1.2 · 设计开发段 / 回路的内核</div>
+  <h3 class="title">沿链路定位、按故障侧分流、带答案回环：<span class="key">出错有定位、有原因、有出路</span></h3>
+  <p class="claim">回路的核心：执行出错后必须回答三问——错在哪、为什么、怎么办；能闭环的自动闭环，闭不了环的也把根因和处理方式给到位</p>
   <div class="body-area" style="margin-top:18px">
-<svg viewBox="0 0 1740 800" width="1740" height="800" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="pd-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="pd-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="pd-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="pd-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
-<rect x="0" y="0" width="430" height="44" rx="8" fill="#16294a"/>
-<text x="20" y="29" font-size="17" fill="#fff" font-weight="700">UT 失败：目标表主键重复</text>
-<rect x="1030" y="0" width="710" height="44" rx="8" fill="#fff" stroke="#d5d9de" stroke-width="1.2"/>
-<text x="1046" y="28" font-size="14" fill="#1f2a3d" font-weight="700">规则 R0003 · 检查项「主键唯一」· 重复键 5 个</text>
-<line x1="215" y1="48" x2="215" y2="64" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<line x1="1385" y1="48" x2="1385" y2="64" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<rect x="0" y="70" width="980" height="100" rx="10" fill="#f6f8fb"/>
-<circle cx="36" cy="104" r="18" fill="#16294a"/>
-<text x="36" y="111" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">1</text>
-<text x="70" y="100" font-size="20" fill="#16294a" font-weight="700">脚本检查</text>
-<text x="960" y="100" font-size="13.5" fill="#2f6fd0" font-weight="700" text-anchor="end">产出：结构化事实</text>
-<text x="70" y="130" font-size="14.5" fill="#4b5b73">校验器与 UT 把报错变成事实：哪条规则、哪一类失败、带样例</text>
-<text x="70" y="152" font-size="13" fill="#7b8899">报错分类、类型诊断、关联怀疑，都由脚本先做一遍</text>
-<rect x="1030" y="70" width="710" height="100" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1046" y="100" font-size="14.5" fill="#16294a" font-weight="700">规则 R0003 ｜ 主键重复 ｜ 重复键 5 个</text>
-<text x="1046" y="128" font-size="14" fill="#1f2a3d">样例：C0042 ×3　C0044 ×2　C0077 ×2 …</text>
-<text x="1046" y="152" font-size="13" fill="#7b8899">空值 0 行 ｜ 行数 1,004（来源 1,000）</text>
-<line x1="215" y1="172" x2="215" y2="198" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<line x1="1385" y1="172" x2="1385" y2="198" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<rect x="0" y="202" width="980" height="228" rx="10" fill="#eef4fd" stroke="#bcd3f3" stroke-width="1.4"/>
-<circle cx="36" cy="238" r="18" fill="#16294a"/>
-<text x="36" y="245" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">2</text>
-<text x="70" y="234" font-size="20" fill="#16294a" font-weight="700">脚本定位</text>
-<text x="196" y="234" font-size="14.5" fill="#4b5b73">拿设计岗的声明当假设，逐条在真实库上验</text>
-<text x="960" y="234" font-size="13.5" fill="#2f6fd0" font-weight="700" text-anchor="end">产出：根因结论 + 证据</text>
-<text x="70" y="272" font-size="15" fill="#16294a" font-weight="700">逐表查键唯一性</text>
-<text x="70" y="293" font-size="13" fill="#4b5b73">按声明条件精确计数，哪张表贡献了重复</text>
-<text x="70" y="316" font-size="15" fill="#16294a" font-weight="700">重复组差异列</text>
-<text x="70" y="337" font-size="13" fill="#4b5b73">重复的行差在哪个字段</text>
-<text x="70" y="360" font-size="15" fill="#16294a" font-weight="700">过滤条件是否承重</text>
-<text x="70" y="381" font-size="13" fill="#4b5b73">过滤条件本来能不能挡掉重复</text>
-<text x="520" y="272" font-size="15" fill="#16294a" font-weight="700">驱动表自检</text>
-<text x="520" y="293" font-size="13" fill="#4b5b73">主表自身的粒度对不对</text>
-<text x="520" y="316" font-size="15" fill="#16294a" font-weight="700">关联不上率</text>
-<text x="520" y="337" font-size="13" fill="#4b5b73">每条关联的未命中比例与样例键</text>
-<text x="520" y="360" font-size="15" fill="#16294a" font-weight="700">整体试算</text>
-<text x="520" y="381" font-size="13" fill="#4b5b73">膨胀、丢行、空关联率</text>
-<text x="70" y="406" font-size="13" fill="#7b8899">全部遵守声明条件执行；结论与证据落盘，可回溯</text>
-<rect x="1030" y="202" width="710" height="228" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1046" y="232" font-size="14.5" fill="#16294a" font-weight="700">假设 1 · 订单表 o 的订单号唯一</text>
-<text x="1724" y="232" font-size="14.5" fill="#2f6fd0" font-weight="700" text-anchor="end">成立</text>
-<text x="1046" y="266" font-size="14.5" fill="#16294a" font-weight="700">假设 2 · 客户表 c 的客户号唯一</text>
-<text x="1724" y="266" font-size="14.5" fill="#c5221f" font-weight="700" text-anchor="end">不成立：3 个重复键</text>
-<text x="1046" y="300" font-size="14" fill="#1f2a3d">差异列：地区码——同一客户号对应多个地区</text>
-<text x="1046" y="328" font-size="14" fill="#1f2a3d">过滤条件 del_flag：不承重，加上它仍然重复</text>
-<text x="1046" y="356" font-size="14" fill="#1f2a3d">整体试算：膨胀 0.4%，丢行 0，空关联 0</text>
-<line x1="1046" y1="374" x2="1724" y2="374" stroke="#d5d9de" stroke-width="1"/>
-<text x="1046" y="406" font-size="16" fill="#c5221f" font-weight="700">根因：客户表 c 的客户号不唯一（源表粒度）</text>
-<line x1="215" y1="432" x2="215" y2="458" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<line x1="1385" y1="432" x2="1385" y2="458" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<rect x="0" y="462" width="980" height="138" rx="10" fill="#f6f8fb"/>
-<circle cx="36" cy="498" r="18" fill="#16294a"/>
-<text x="36" y="505" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">3</text>
-<text x="70" y="490" font-size="20" fill="#16294a" font-weight="700">按根因分流</text>
-<text x="230" y="490" font-size="14.5" fill="#4b5b73">查表路由，不靠人判断，也不替人猜收敛</text>
-<text x="70" y="526" font-size="15" fill="#16294a" font-weight="700">SQL 报错类</text>
-<line x1="270" y1="521" x2="306" y2="521" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pd-ag)"/>
-<text x="318" y="526" font-size="14" fill="#4b5b73">回原岗自修，最多 3 轮</text>
-<text x="960" y="526" font-size="14.5" fill="#2f6fd0" font-weight="700" text-anchor="end">不进人</text>
-<text x="70" y="556" font-size="15" fill="#16294a" font-weight="700">数据与语义类</text>
-<line x1="270" y1="551" x2="306" y2="551" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pd-ag)"/>
-<text x="318" y="556" font-size="14" fill="#4b5b73">带着根因与选项进人</text>
-<text x="70" y="586" font-size="15" fill="#16294a" font-weight="700">DQ 告警 ｜ 环境问题</text>
-<line x1="270" y1="581" x2="306" y2="581" stroke="#aab5c3" stroke-width="1.6" marker-end="url(#pd-ag)"/>
-<text x="318" y="586" font-size="14" fill="#4b5b73">闸口② 人判 ｜ 停报</text>
-<rect x="1030" y="462" width="710" height="138" rx="8" fill="#fff" stroke="#bcd3f3" stroke-width="1.2"/>
-<text x="1046" y="496" font-size="15.5" fill="#16294a" font-weight="700">数据类 → 进人</text>
-<text x="1046" y="528" font-size="13.5" fill="#7b8899">技术类（语法、类型、列不存在）在这一层就回原岗修掉：</text>
-<text x="1046" y="550" font-size="13.5" fill="#7b8899">报错分类 → 定位到规则与列 → 恢复原会话改 → 重验</text>
-<text x="1046" y="582" font-size="13.5" fill="#2f6fd0" font-weight="700">SQL 报错类与 DQ 的 SQL 错误都走这条，最多 3 轮，不进人</text>
-<line x1="215" y1="602" x2="215" y2="628" stroke="#c5221f" stroke-width="3.2" marker-end="url(#pd-ar)"/>
-<text x="232" y="622" font-size="13" fill="#c5221f" font-weight="700">只有这一类往下走</text>
-<line x1="1385" y1="602" x2="1385" y2="628" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pd-an)"/>
-<circle cx="36" cy="668" r="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/><text x="36" y="673.04" font-size="14" fill="#9a5b00" font-weight="700" text-anchor="middle">人</text>
-<text x="70" y="662" font-size="20" fill="#9a5b00" font-weight="700">人裁决</text>
-<text x="170" y="662" font-size="14.5" fill="#4b5b73">只做选择：拿到的是一页决策单，不是一个报错</text>
-<text x="70" y="700" font-size="15" fill="#1f2a3d" font-weight="700">决策单 = 实测事实 + 根因方向 + 影响 + 选项；不查、不改、不分析</text>
-<text x="70" y="730" font-size="14" fill="#4b5b73">答案带回原岗位会话（只带裁决，不带分析）→ 重验；改了设计必回闸口①</text>
-<text x="70" y="758" font-size="13" fill="#7b8899">3 轮修不好也在这里停：带着定位证据交人，不空转</text>
-<rect x="1030" y="632" width="710" height="128" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.8"/>
-<text x="1046" y="660" font-size="15" fill="#9a5b00" font-weight="700">决策单（三选一）</text>
-<text x="1046" y="690" font-size="14" fill="#1f2a3d">① 修源端：客户表按客户号收敛</text>
-<text x="1046" y="714" font-size="14" fill="#1f2a3d">② 补采纳已声明条件　③ 知情接受并留痕</text>
-<text x="1046" y="746" font-size="14.5" fill="#16294a" font-weight="700">人选 ① → 带回设计岗：客户表先按客户号收敛，再关联</text>
-<text x="0" y="792" font-size="12.5" fill="#7b8899">边界：语义类只能定位到「两边不一致」，定不了谁对——这正是交给人选的那一类</text>
+<svg viewBox="0 0 1740 800" width="1740" height="800" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,Microsoft YaHei,sans-serif"><defs><marker id="pl-an" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#16294a"/></marker><marker id="pl-ab" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#2f6fd0"/></marker><marker id="pl-ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#c5221f"/></marker><marker id="pl-ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><polygon points="0 0,12 6,0 12" fill="#7b8899"/></marker></defs>
+<text x="0" y="22" font-size="18" fill="#16294a" font-weight="700">回路</text>
+<text x="60" y="22" font-size="14" fill="#4b5b73">任何中断都走同一条回路；每一圈都带进新信息：事实、根因，或人的决定</text>
+<rect x="0" y="40" width="250" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
+<text x="125" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">中断</text>
+<text x="125" y="82" font-size="12" fill="#7b8899" text-anchor="middle">校验不过 · 上报 · UT 失败 · 告警</text>
+<line x1="250" y1="66" x2="282" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
+<rect x="288" y="40" width="262" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
+<text x="419" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">出事实</text>
+<text x="419" y="82" font-size="12" fill="#7b8899" text-anchor="middle">脚本检查：规则、类别、样例</text>
+<line x1="550" y1="66" x2="582" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
+<rect x="588" y="40" width="330" height="52" rx="8" fill="#eef4fd" stroke="#2f6fd0" stroke-width="1.2"/>
+<text x="753" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">定位与根因</text>
+<text x="753" y="82" font-size="12" fill="#7b8899" text-anchor="middle">错在哪 · 为什么：深水区靠沿链路对照</text>
+<line x1="918" y1="66" x2="950" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
+<rect x="956" y="40" width="240" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
+<text x="1076" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">分流</text>
+<text x="1076" y="82" font-size="12" fill="#7b8899" text-anchor="middle">按故障侧决定谁来修</text>
+<line x1="1196" y1="66" x2="1228" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
+<rect x="1234" y="40" width="270" height="52" rx="8" fill="#f6f8fb" stroke="#d5d9de" stroke-width="1.2"/>
+<text x="1369" y="62" font-size="15" fill="#16294a" font-weight="700" text-anchor="middle">修复 或 人决</text>
+<text x="1369" y="82" font-size="12" fill="#7b8899" text-anchor="middle">回原岗自修 ｜ 人选后带答案回来</text>
+<line x1="1504" y1="66" x2="1536" y2="66" stroke="#aab5c3" stroke-width="1.8" marker-end="url(#pl-an)"/>
+<rect x="1542" y="40" width="198" height="52" rx="8" fill="#16294a" stroke="#16294a" stroke-width="1.2"/>
+<text x="1641" y="62" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">重验 · 续跑</text>
+<text x="1641" y="82" font-size="12" fill="#dce7f8" text-anchor="middle">只重跑失败段</text>
+<path d="M1641 96 V112 H125 V98" fill="none" stroke="#16294a" stroke-width="1.6" marker-end="url(#pl-an)" stroke-linejoin="round"/>
+<text x="883" y="128" font-size="12.5" fill="#7b8899" text-anchor="middle">重验不过再进一圈，最多 3 轮；修不好带着证据停</text>
+<text x="0" y="186" font-size="20" fill="#16294a" font-weight="700">深水区：定位靠沿链路对照</text>
+<text x="300" y="186" font-size="14" fill="#7b8899">相邻两环做对照：表示之间做差分，设计与数据之间做实验</text>
+<text x="0" y="300" font-size="14.5" fill="#16294a" font-weight="700">浅水区</text>
+<text x="0" y="322" font-size="13" fill="#4b5b73">校验报错自带定位，</text>
+<text x="0" y="342" font-size="13" fill="#4b5b73">原岗秒级修完。</text>
+<text x="0" y="386" font-size="14.5" fill="#c5221f" font-weight="700">深水区</text>
+<text x="0" y="408" font-size="13" fill="#4b5b73">报错只说症状（主键重复），</text>
+<text x="0" y="428" font-size="13" fill="#4b5b73">根因散在链上四处，</text>
+<text x="0" y="448" font-size="13" fill="#4b5b73">要对照才定位得到。</text>
+<rect x="260" y="270" width="240" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="380" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">需求声明</text>
+<text x="380" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">BA 写的关联条件</text>
+<line x1="500" y1="298" x2="640" y2="298" stroke="#aab5c3" stroke-width="1.8"/>
+<circle cx="570" cy="298" r="17" fill="#fff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="570" y="304" font-size="15" fill="#2f6fd0" font-weight="700" text-anchor="middle">①</text>
+<text x="570" y="260" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">差分</text>
+<rect x="640" y="270" width="240" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="760" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">设计</text>
+<text x="760" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">设计岗的条件与安全结论</text>
+<line x1="880" y1="298" x2="1020" y2="298" stroke="#aab5c3" stroke-width="1.8"/>
+<circle cx="950" cy="298" r="17" fill="#fff" stroke="#2f6fd0" stroke-width="2"/>
+<text x="950" y="304" font-size="15" fill="#2f6fd0" font-weight="700" text-anchor="middle">②</text>
+<text x="950" y="260" font-size="13" fill="#2f6fd0" font-weight="700" text-anchor="middle">差分</text>
+<rect x="1020" y="270" width="240" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="1140" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">加工 SQL</text>
+<text x="1140" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">编码岗的口径</text>
+<line x1="1260" y1="298" x2="1400" y2="298" stroke="#aab5c3" stroke-width="1.8"/>
+<circle cx="1330" cy="298" r="17" fill="#fff" stroke="#c5221f" stroke-width="2"/>
+<text x="1330" y="304" font-size="15" fill="#c5221f" font-weight="700" text-anchor="middle">③</text>
+<text x="1330" y="260" font-size="13" fill="#c5221f" font-weight="700" text-anchor="middle">实验</text>
+<rect x="1400" y="270" width="340" height="56" rx="8" fill="#fff" stroke="#16294a" stroke-width="1.4"/>
+<text x="1570" y="294" font-size="15.5" fill="#16294a" font-weight="700" text-anchor="middle">真实数据</text>
+<text x="1570" y="315" font-size="12.5" fill="#4b5b73" text-anchor="middle">源表与目标表</text>
+<text x="570" y="368" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">设计条件 = 需求声明</text>
+<text x="570" y="392" font-size="14" fill="#2f6fd0" font-weight="700" text-anchor="middle">一致 → 不是设计侧</text>
+<text x="950" y="368" font-size="14" fill="#16294a" font-weight="700" text-anchor="middle">SQL 口径 = 设计口径</text>
+<text x="950" y="392" font-size="14" fill="#2f6fd0" font-weight="700" text-anchor="middle">一致 → 不是实现侧</text>
+<text x="570" y="420" font-size="12.5" fill="#7b8899" text-anchor="middle">比的是条件集合：设计采纳的 vs 需求声明的</text>
+<text x="950" y="420" font-size="12.5" fill="#7b8899" text-anchor="middle">比的是口径表达式：SQL 里的 vs 设计写的</text>
+<rect x="1130" y="348" width="610" height="126" rx="8" fill="#fdf3f2" stroke="#c5221f" stroke-width="1.6"/>
+<text x="1146" y="378" font-size="15" fill="#c5221f" font-weight="700">✗「客户号在 del_flag = 'N' 下唯一」被证伪</text>
+<text x="1146" y="404" font-size="13.5" fill="#1f2a3d">证据：3 个重复键 · 差异列 = 地区码 · 当前命中 4 行 · 膨胀 0.4%</text>
+<text x="1146" y="434" font-size="14.5" fill="#16294a" font-weight="700">错在哪：对照 ③，这条声明</text>
+<text x="1146" y="460" font-size="14.5" fill="#16294a" font-weight="700">为什么：需求与设计一致，假设却在数据里不成立 → 根因在输入侧</text>
+<text x="0" y="524" font-size="20" fill="#16294a" font-weight="700">怎么办：按故障侧分两条出路</text>
+<text x="340" y="524" font-size="14" fill="#7b8899">人选完，系统带着答案接着跑完</text>
+<text x="0" y="560" font-size="17" fill="#2f6fd0" font-weight="700">能闭环的：回原岗自修</text>
+<text x="0" y="588" font-size="14" fill="#4b5b73">实现侧偏差、SQL 报错类——恢复原会话修，最多 3 轮，重验后续跑</text>
+<rect x="0" y="610" width="800" height="70" rx="8" fill="#fff" stroke="#2f6fd0" stroke-width="1.4"/>
+<text x="16" y="636" font-size="13.5" fill="#1f2a3d">例：SQL 报列不存在 → 报错分类定位到规则与列</text>
+<text x="16" y="660" font-size="13.5" fill="#1f2a3d">→ 恢复编码岗会话改 → 重验通过 → 接着跑</text>
+<text x="0" y="716" font-size="14" fill="#4b5b73">止损：3 轮修不好，带着定位证据停，不空转</text>
+<text x="860" y="560" font-size="17" fill="#9a5b00" font-weight="700">闭不了环的：带着答案交人</text>
+<text x="860" y="588" font-size="14" fill="#4b5b73">做不到：根因是业务判断，数据回答不了（客户号该怎么收敛）</text>
+<text x="860" y="614" font-size="14" fill="#4b5b73">不该做：出于安全，不授权模型改数据、改判据、推生产</text>
+<text x="860" y="640" font-size="14" fill="#1f2a3d" font-weight="700">交的三样：根因 · 证据 · 可选的处理方式（谁来修、改哪一层；不替人定口径）</text>
+<rect x="860" y="662" width="880" height="84" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.6"/>
+<text x="876" y="690" font-size="14" fill="#1f2a3d">决策单（三选一）：修源端 ｜ 补采纳已声明条件 ｜ 知情接受并留痕</text>
+<text x="876" y="722" font-size="14.5" fill="#16294a" font-weight="700">人选「修源端」→ 答案带回设计岗 → 改完回闸口① → 只重跑失败的那一段</text>
 </svg>
   </div>
   <div class="page-num">03 / 6</div>
