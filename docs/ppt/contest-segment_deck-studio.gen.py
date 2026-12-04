@@ -12,7 +12,8 @@ DECK = Path(__file__).with_name('contest-segment_deck-studio.html')
 BEGIN = '<!-- CS:SECTIONS:BEGIN -->'
 END = '<!-- CS:SECTIONS:END -->'
 TOTAL = 6                  # deck 总页数（封面 + 4 内容页 + 结束页），页码用
-P1_VERSION = 'new'         # 第一页用哪一版：'new' = 新画（泳道图）；'old' = 2026-12-04 之前的四层图（画法原样保留）
+P1_VERSION = 'new'         # 第一页用哪一版：'new' = 新画（编排岗 / 回路 / 主线 / 脚本底座四层）；'old' = 之前的四层图（画法原样保留）
+LOOP_VERSION = 'new'       # 回路页用哪一版：'new' = 新画（后向校验）；'old' = 之前的版本（画法原样保留）
 
 # 云山 token + 语义色（琥珀只表人闸口，红只表失败回环与反模式）
 NAVY, DEEP, BLUE, BLUELT = '#16294a', '#0d2240', '#2f6fd0', '#63b3ff'
@@ -358,7 +359,105 @@ def page1_new():
 
 
 # ══════════════════════════════════════════════════════════════════
-# 第 3 页 · 回路（深水区：逐环对照定位）
+# 第 3 页（新画）· 出错走回路（后向校验）：标题=通过沿链路逐环检验，解决了出错后只有报错不知根因的问题
+# 上：回路一条（出错 → 逐环检验 → 定位到环 → 按环执行动作 → 重验 · 接着跑）；
+# 中：链路四个节点、三个检验（比对 / 比对 / 实验），每个检验下面挂它不成立时的动作，右侧红块是例子；
+# 下：怎么办的两条出路。图高 790，铺满版心。旧版留在 page_loop（LOOP_VERSION = 'old'）。
+# ══════════════════════════════════════════════════════════════════
+def page_loop_new():
+    pid = 'pl'
+    o = [svg_open(pid, 790)]
+
+    # ── 上：回路 ──
+    o.append(R(0, 20, 1740, 180, SPINE_BG, rx=10))
+    o.append(T(16, 52, '出错走回路', 18, NAVY, 700))
+    o.append(T(150, 52, '每一圈都带进新东西：脚本给出的事实、定位到的环、人的决定', 14, T3))
+
+    def lnode(x0, name, sub, fill='#fff', stroke=LINE, c1=NAVY, c2=T3):
+        o.append(R(x0, 72, 306, 64, fill, stroke, 1.2, 8))
+        o.append(T(x0 + 153, 99, name, 17, c1, 700, anchor='middle'))
+        o.append(T(x0 + 153, 123, sub, 13.5, c2, anchor='middle'))
+
+    lnode(16, '出错', 'UT 报错 · 校验不过 · 岗位上报')
+    lnode(366, '逐环检验', '脚本沿链路比对、到库里实验', TOOL_BG, BLUE, NAVY, T2)
+    lnode(716, '定位到环', '第一个不成立的环，就是根因')
+    lnode(1066, '按环执行动作', '技术问题回原岗修 ｜ 业务问题交人')
+    lnode(1416, '重验 · 接着跑', '只重跑失败的那一段', NAVY, NAVY, '#fff', '#dce7f8')
+    for x in (322, 672, 1022, 1372):
+        o.append(L(x, 104, x + 40, 104, T4, 1.8, f'{pid}-an'))
+    o.append(P('M1569 136 V152 H169 V142', NAVY, 1.6, f'{pid}-an'))
+    o.append(T(869, 176, '重验不过再进一圈，最多 3 轮；修不好带着证据停，不空转', 13.5, T3, 700, anchor='middle'))
+
+    # ── 中：沿链路逐环检验，每个检验下面挂着它不成立时的动作 ──
+    o.append(T(0, 246, '错在哪、为什么：沿链路逐环检验', 18, NAVY, 700))
+
+    def cnode(x0, name, sub):
+        o.append(R(x0, 268, 330, 76, '#fff', NAVY, 1.4, 8))
+        o.append(T(x0 + 165, 300, name, 18, NAVY, 700, anchor='middle'))
+        o.append(T(x0 + 165, 326, sub, 14, T2, anchor='middle'))
+
+    cnode(0, '需求声明', '关联条件的声明')
+    cnode(470, '设计', '采纳了哪些条件 · 每个关联键是否唯一')
+    cnode(940, '加工 SQL', '口径表达式')
+    cnode(1410, '真实数据', '库里实际的行')
+
+    def lens(cx, n, kind, bad=False):
+        col = RED if bad else BLUE
+        o.append(L(cx - 70, 306, cx - 26, 306, T4, 1.8))
+        o.append(L(cx + 26, 306, cx + 70, 306, T4, 1.8, f'{pid}-an'))
+        o.append(f'<circle cx="{cx}" cy="306" r="22" fill="#fff" stroke="{col}" stroke-width="2"/>')
+        o.append(T(cx, 313, n, 17, col, 700, anchor='middle'))
+        o.append(T(cx, 254, kind, 15, col, 700, anchor='middle'))
+
+    lens(400, '①', '比对')
+    lens(870, '②', '比对')
+    lens(1340, '③', '实验', bad=True)
+
+    # 每个检验比的是什么，成立时说明什么
+    for cx, a, b, c in ((400, '设计的条件集合，对需求的声明', '一致 → 问题不在设计', BLUE),
+                        (870, 'SQL 的口径，对设计的口径', '一致 → 问题不在实现', BLUE),
+                        (1340, '设计的假设，到真实数据里去数', '不成立 → 根因在数据', RED)):
+        o.append(T(cx, 376, a, 14.5, T2, anchor='middle'))
+        o.append(T(cx, 402, b, 15, c, 700, anchor='middle'))
+
+    # 不成立时的动作
+    for cx, x0, title, sub, c in ((400, 210, '不成立 → 设计岗改', '改完重过设计确认', NAVY),
+                                  (870, 680, '不成立 → 编码岗改', '对照设计改口径', NAVY),
+                                  (1340, 1150, '不成立 → 交人定',
+                                   '数据问题不交给模型改；带根因、证据、选项交人', AMBER_DK)):
+        o.append(R(x0, 416, 380, 66, '#fff', LINE, 1.4, 8))
+        o.append(T(cx, 443, title, 17, c, 700, anchor='middle'))
+        o.append(T(cx, 468, sub, 14, T3, anchor='middle'))
+
+    # 第四种情况 + 例子
+    o.append(R(0, 498, 900, 100, '#fff', LINE, 1.4, 8))
+    o.append(T(24, 528, '三环都成立、结果仍然不对', 17, NAVY, 700))
+    o.append(T(24, 557, '问题在实现的细节，比如漏了分组、漏了过滤条件', 15, T2))
+    o.append(T(24, 586, '→ 编码岗对照设计自查', 15, BLUE, 700))
+    o.append(R(940, 498, 800, 100, '#fdf3f2', RED, 1.6, 8))
+    o.append(T(964, 526, "例：「客户号在 del_flag = 'N' 下唯一」被证伪", 17, RED, 700))
+    o.append(T(964, 554, '证据：3 个重复键，差在地区码；整体多出 0.4% 的行', 15, T1))
+    o.append(T(964, 586, '错在哪：第 ③ 环　为什么：需求与设计一致，假设在数据里不成立 → 根因在源数据', 15, NAVY, 700))
+
+    # ── 下：怎么办 ──
+    o.append(T(0, 642, '怎么办：两类问题，两条出路', 18, NAVY, 700))
+    o.append(T(290, 642, '数据问题不交给模型改：它会去重、置空，改到能过为止', 14, T3))
+    o.append(T(0, 680, '技术问题：回原岗自动修', 17, BLUE, 700))
+    o.append(T(0, 710, 'SQL 报错、实现与设计不一致——恢复原会话改，最多 3 轮，重验后接着跑，不进人', 15, T2))
+    o.append(T(0, 738, '例：SQL 报列不存在 → 定位到规则与列 → 编码岗改 → 重验通过', 14, T3))
+    o.append(T(880, 680, '业务问题：带着根因交人', 17, AMBER_DK, 700))
+    o.append(T(880, 710, '口径、数据这类要人定的——交根因、证据、可选的处理方式，不替人定口径', 15, T2))
+    o.append(T(880, 738, '可选：修源端 ｜ 补采纳已声明的条件 ｜ 知情接受并留痕', 14, T1))
+    o.append(T(880, 766, '人选完，答案带回原会话，只重跑失败的那一段', 15, NAVY, 700))
+    o.append('</svg>')
+    return section(4, '1.3 出错走回路', '1.3 · 设计开发段 / 出错走回路',
+                   '通过沿链路逐环检验，<span class="key">解决了出错后“只有报错、不知根因”的问题</span>',
+                   '出错后系统必须答上三问——错在哪、为什么、怎么办；能闭环的自动闭环，闭不了环的也把根因和处理方式给到位',
+                   '\n'.join(o))
+
+
+# ══════════════════════════════════════════════════════════════════
+# 第 3 页 · 回路（旧版，LOOP_VERSION = 'old' 时启用；深水区：逐环对照定位）
 # 三行：回路（任何中断走同一条）→ 深水区（链上三个对照，被证伪的那一环红字）→ 怎么办（两条出路）
 # ══════════════════════════════════════════════════════════════════
 def page_loop():
@@ -747,7 +846,8 @@ def page3():
                    '\n'.join(o))
 
 
-SECTIONS = (page1_new() if P1_VERSION == 'new' else page1()) + '\n' + page2() + '\n' + page_loop() + '\n' + page3()
+SECTIONS = ((page1_new() if P1_VERSION == 'new' else page1()) + '\n' + page2() + '\n'
+            + (page_loop_new() if LOOP_VERSION == 'new' else page_loop()) + '\n' + page3())
 
 
 def main():
