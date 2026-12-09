@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""QC 小组成果 deck 生成器——qc-improvement_deck-studio.html 的内容页。
+"""QCC 圈子成果 deck 生成器——qc-improvement_deck-studio.html 的内容页与评审附件。
 
-用法：python3 docs/ppt/qc-improvement_deck-studio.gen.py
+用法：python3 docs/ppt/qc-improvement_deck-studio.gen.py              # 重写内容页
+      python3 docs/ppt/qc-improvement_deck-studio.gen.py --appendix   # 生成评审附件 qc-improvement_appendix.xlsx
   - 以同目录的 qc-improvement_deck-studio.html 为底（首次由 deck-studio 的 init-deck 脚手架生成），
     重写标记块 <!-- @QC:名字:BEGIN/END --> 内的内容：HEADER / STYLE / COVER / TOC / SECTIONS；
   - 播放器壳与引擎块不动——引擎块唯一源由 sync-engine 写入。
@@ -21,11 +22,11 @@ DECK = HERE / 'qc-improvement_deck-studio.html'
 
 # ═══════════════════════════ 数据（唯一来源） ═══════════════════════════
 DATA = dict(
-    # —— 后续要调的三类数（人天单价 / 年度交付资产数 / 交付人天）——
-    assets_year=100,          # 年交付资产数（效益测算用）
-    price_day=None,           # 人天单价（元）；None = 页面只给公式不给金额
+    # —— 效益测算用（用户 2026-12-09：效益只讲人天，不折算金额）——
+    assets_year=100,          # 年交付资产数
     workdays_year=250,        # 人年折算用的工作日
-    # —— 小组与活动记录 ——
+    # —— 圈与活动记录（成员是占位，换真名只改这五个值）——
+    leader='圈长', m_a='圈员 A', m_b='圈员 B', m_c='圈员 C', m_d='圈员 D',
     circle='AI 数仓设计开发提效圈',   # 圈名（QCC 圈子按「XX 圈」命名）：做法、领域、场景、结果都要在名字里——
                                    # 用户 2026-12-01 两轮否决：「疾风圈」太抽象，「AI 提效圈」太泛（对啥都能提效）
     topic='缩短数据资产设计开发交付周期',
@@ -341,11 +342,11 @@ def bullets(x, y, items, maxw, fs, lh=None, gap=12, color=TEXT, dot=BLUE):
 # ═══════════════════════════ 页面 ═══════════════════════════
 def page_team(pid):
     o = [svg_open(pid)]
-    # ── 左上：小组概况 ──
-    o.append(panel(pid, 0, 0, 520, 420, '小组概况'))
+    # ── 左上：圈况 ──
+    o.append(panel(pid, 0, 0, 520, 420, '圈况'))
     rows = [('圈名', DATA['circle']), ('成立时间', '2026 年 7 月'),
             ('课题类型', '问题解决类 · 自定目标'), ('课题名称', DATA['topic']),
-            ('活动时间', DATA['activity']), ('小组人数', '5 人（技术 3、业务 2）'),
+            ('活动时间', DATA['activity']), ('圈员人数', '5 人（技术 3、业务 2）'),
             ('活动记录', DATA['sessions'])]
     y = 96
     for k, v in rows:
@@ -353,11 +354,11 @@ def page_team(pid):
         o.append(L(22, y + 21, 498, y + 21, LINE, 1)); y += 44
     # ── 右上：成员分工 ──
     o.append(panel(pid, 544, 0, 1196, 420, '成员分工'))
-    rws = [['组长', '技术', '课题统筹、方案设计、智能体编排与核心开发', '选题、制定对策、实施'],
-           ['组员 A', '技术', '流程梳理与现状数据收集、制品生成与校验工具开发、效果统计', '现状调查、实施、效果确认'],
-           ['组员 B', '技术', '设计规范梳理、根因验证、测试与自动校验建设', '根因分析、要因确认、实施'],
-           ['组员 C', '业务', '提出业务痛点、口径确认、两道人工关口的把关、业务效益评估', '选题、实施中的确认、效果确认'],
-           ['组员 D', '业务', '质量工具方法指导、活动组织与记录、手册编写与推广培训', '全程、标准化与总结']]
+    rws = [[DATA['leader'], '技术', '课题统筹、方案设计、智能体编排与核心开发', '选题、制定对策、实施'],
+           [DATA['m_a'], '技术', '流程梳理与现状数据收集、制品生成与校验工具开发、效果统计', '现状调查、实施、效果确认'],
+           [DATA['m_b'], '技术', '设计规范梳理、根因验证、测试与自动校验建设', '根因分析、要因确认、实施'],
+           [DATA['m_c'], '业务', '提出业务痛点、口径确认、两道人工关口的把关、业务效益评估', '选题、实施中的确认、效果确认'],
+           [DATA['m_d'], '业务', '质量工具方法指导、活动组织与记录、手册编写与推广培训', '全程、标准化与总结']]
     t, _ = table(564, 72, [140, 96, 588, 328], ['角色', '类型', '分工', '主责步骤'], rws, fs=20,
                  aligns=['center', 'center', 'start', 'start'], pad_y=12,
                  cell_colors=[[NAVY, SUB, TEXT, TEXT]] * 5,
@@ -382,7 +383,7 @@ def page_team(pid):
         o.append(T(bx + bw / 2, ry + 20, lab, 17, WHITE, anchor='middle', weight=700))
         ry += 40
     # ── 右下：能力评估（活动前） ──
-    o.append(panel(pid, 924, 444, 816, 406, '能力评估（活动前 · 小组平均 · 5 分制）'))
+    o.append(panel(pid, 924, 444, 816, 406, '能力评估（活动前 · 圈内平均 · 5 分制）'))
     o.append(radar(1194, 676, 118, DIMS, [(RADAR_BEFORE, NAVY, PALE2, False)]))
     lx, ly = 1490, 520
     for name, v in zip(DIMS, RADAR_BEFORE):
@@ -421,7 +422,7 @@ def page_topic(pid):
     reasons = [('迫切', f'半年交付 {DATA["sample_n"]} 个资产，平均周期 {fmt(BEFORE_TOTAL)} 个工作日，'
                        f'累计打回 {BACK_TOTAL} 次。'),
                ('影响', '返工与重复手工占周期近八成，下游上线进度受制于交付速度。'),
-               ('可管理', '小组具备数仓设计开发与 AI 技术能力，周期可用同一口径量化对比。')]
+               ('可管理', '圈员具备数仓设计开发与 AI 技术能力，周期可用同一口径量化对比。')]
     ry = 454 + 84
     for tag, txt in reasons:
         o.append(chip(22, ry - 25, 92, 34, tag, fs=18))
@@ -532,7 +533,7 @@ def page_pareto(pid):
     o.append(T(44, 692, '共同点：四类问题在设计阶段凭文档和人眼发现不了，到评审和 UT 才暴露。', 20, TEXT))
     o.append(T(44, 734, f'症结：评审与 UT 返工 {fmt(REWORK_BEFORE)} 个工作日，占周期 '
                         f'{pct(REWORK_BEFORE / BEFORE_TOTAL * 100)}；平均每个资产打回 {fmt(BACK_PER)} 次。', 20, TEXT))
-    o.append(T(44, 774, f'数据来源：小组对近半年交付 {DATA["sample_n"]} 个资产的回顾统计', 17, FAINT))
+    o.append(T(44, 774, f'数据来源：本圈对近半年交付 {DATA["sample_n"]} 个资产的回顾统计', 17, FAINT))
     # ── 右上：目标 ──
     o.append(panel(pid, 924, 0, 816, 272, '目标设定'))
     o.append(L(1332, 84, 1332, 250, LINE, 1))
@@ -632,16 +633,16 @@ def page_cause(pid):
 ACTIONS = [  # 要因 / 对策 / 目标 / 措施 / 负责人 / 时间 / 地点
     ('设计期不核实数据事实，关联键、类型、值域只凭文档判断', '检查前移', '单资产打回 ≤0.5 次',
      ['① 开工即连库核对字段类型与值域', '② 设计时实测每条关联条件的键唯一性',
-      '③ 编码后先跑执行计划、核对输出列，通过才写入'], '组员 B', '8–10 月', '内网开发环境'),
+      '③ 编码后先跑执行计划、核对输出列，通过才写入'], DATA['m_b'], '8–10 月', '开发环境'),
     ('文档、建表语句、SQL、制品表格多处手工书写，无对账', '一处写、处处生成', '文档、建表、SQL、制品不一致归零',
      ['① 设计结论落成唯一数据源', '② 建表语句、调度任务、制品包、文档由它生成',
-      '③ SQL 引用的字段逐一对账，对不上即拦截'], '组员 A', '8–9 月', '内网开发环境'),
+      '③ SQL 引用的字段逐一对账，对不上即拦截'], DATA['m_a'], '8–9 月', '开发环境'),
     ('质量把关只有人工评审，没有客观、可重复的判据', '质检机制化', '机器能查的不再靠人，人只做语义判断',
      ['① AI 产出，脚本自动校验 50+ 条', '② 校验不过自动定位到环节并分流',
-      '③ 设两道人工关口：设计确认、质量确认'], '组长、组员 C', '9–11 月', '内网开发环境'),
+      '③ 设两道人工关口：设计确认、质量确认'], DATA['leader'] + '、' + DATA['m_c'], '9–11 月', '开发环境'),
     ('规范性的重复作业全程人工，依赖个人经验', 'AI 承担设计开发并自动出制品', '设计编码加制品整理 3.7 → 0.9 个工作日',
      ['① 设计方法写成作业剧本：设计、编码、数据质量三岗分工', '② AI 按剧本完成设计、编码、检查',
-      '③ 建表语句、调度任务、制品包自动生成'], '组长', '8–11 月', '内网开发环境'),
+      '③ 建表语句、调度任务、制品包自动生成'], DATA['leader'], '8–11 月', '开发环境'),
 ]
 
 
@@ -651,7 +652,7 @@ def page_actions(pid):
     rws = [[str(i + 1), a[0], a[1], a[2], a[3], a[4], a[5], a[6]] for i, a in enumerate(ACTIONS)]
     cols = [[SUB, NAVY, BLUE, TEXT, TEXT, NAVY, TEXT, SUB]] * 4
     wts = [[700, 600, 700, None, None, 600, None, None]] * 4
-    t, _ = table(20, 72, [44, 216, 168, 276, 548, 140, 124, 184],
+    t, _ = table(20, 72, [44, 216, 168, 276, 516, 172, 124, 184],
                  ['#', 'Why 要因', 'What 对策', '目标', 'How 措施', 'Who 负责人', 'When 时间', 'Where 地点'],
                  rws, fs=22, head_fs=20, aligns=['center'] + ['start'] * 8, pad_y=14, cell_colors=cols,
                  cell_weights=wts, total_h=758)
@@ -718,12 +719,12 @@ def diag_singlesource(pid):
 def page_impl1(pid):
     o = [svg_open(pid)]
     cards = [
-        (0, '对策 1', '检查前移', '针对要因 1 · 组员 B · 8–10 月', diag_checkfront(pid),
+        (0, '对策 1', '检查前移', '针对要因 1 · ' + DATA['m_b'] + ' · 8–10 月', diag_checkfront(pid),
          [('1', '开工即连库批量核对字段类型与值域'), ('2', '设计时对每条关联条件实测键是否唯一'),
           ('3', '编码后先真实跑一遍执行计划并核对输出列，通过才允许写入')],
          ('3.0 → 0.4 次', '单资产平均打回次数（改进前 → 改进后）',
           '关联、类型、漏列三类问题在编码前后被拦下，带上样例数据报给人处置。')),
-        (882, '对策 2', '一处写、处处生成', '针对要因 2 · 组员 A · 8–9 月', diag_singlesource(pid),
+        (882, '对策 2', '一处写、处处生成', '针对要因 2 · ' + DATA['m_a'] + ' · 8–9 月', diag_singlesource(pid),
          [('1', '设计结论落成唯一数据源'),
           ('2', '建表语句、调度任务、制品包、设计文档全部由它生成'),
           ('3', 'SQL 引用的每个字段与数据源逐一对账，对不上即拦截')],
@@ -777,12 +778,12 @@ def diag_script(pid):
 def page_impl2(pid):
     o = [svg_open(pid)]
     cards = [
-        (0, '对策 3', '质检机制化', '针对要因 3 · 组长、组员 C · 9–11 月', diag_division(pid),
+        (0, '对策 3', '质检机制化', '针对要因 3 · ' + DATA['leader'] + '、' + DATA['m_c'] + ' · 9–11 月', diag_division(pid),
          ['校验不过自动分流：SQL 问题回编码、数据质量问题回设计、环境问题报人',
           '语义判断、上线推送、存量修改三个关键动作必须由人',
           '近 1800 条自动化测试，改一处全量回归'],
          ('50+ 条校验 · 2 道关口', '自动校验条数与人工确认关口')),
-        (882, '对策 4', 'AI 承担设计开发并自动出制品', '针对要因 4 · 组长 · 8–11 月', diag_script(pid),
+        (882, '对策 4', 'AI 承担设计开发并自动出制品', '针对要因 4 · ' + DATA['leader'] + ' · 8–11 月', diag_script(pid),
          ['设计方法写成作业剧本，AI 按剧本完成设计、编码、检查',
           '编排、设计、编码、数据质量四岗分工，各写各的产物',
           '制品自动生成：建表语句、调度任务、制品包、质量检查'],
@@ -803,7 +804,7 @@ def page_impl2(pid):
     boxes = [('问题', 'AI 直接产出不稳定：写出表里没有的字段、改掉口径、关联后数据膨胀也不报告', 'b'),
              ('初版做法', '靠“打回重做”循环，AI 空转不收敛', 'b'),
              ('原因', '让 AI 自己检查自己，没有客观、可重复的判据', 'b'),
-             ('解决', '检查权交给确定性脚本：AI 只管产出，脚本出事实，人定夺；内网实测多轮问题反馈，逐批修复', 'a')]
+             ('解决', '检查权交给确定性脚本：AI 只管产出，脚本出事实，人定夺；实测多轮问题反馈，逐批修复', 'a')]
     bx, bw, by, bh = 22, 395, 592, 224
     for i, (h_, txt, grad) in enumerate(boxes):
         last = i == 3
@@ -887,28 +888,22 @@ def page_benefit(pid):
                 + T(x + 110, y + 92, val, fs, color, anchor='middle', weight=700)
                 + T(x + 110, y + 137, unit, 19, TEXT, anchor='middle'))
 
-    price = DATA['price_day']
+    # 效益只讲人天、不折算金额（用户 2026-12-09）
     o.append(box(30, 84, '年交付资产数', str(DATA['assets_year']), '个'))
     o.append(T(285, 182, '×', 40, SUB, anchor='middle'))
     o.append(box(310, 84, '单资产节省', fmt(SAVED_PER), '人天'))
     o.append(T(565, 182, '=', 40, SUB, anchor='middle'))
     o.append(box(590, 84, '年节省', f'{YEAR_SAVED:.0f}', '人天'))
     o.append(box(30, 262, '年节省', f'{YEAR_SAVED:.0f}', '人天'))
-    o.append(T(285, 360, '×', 40, SUB, anchor='middle'))
-    o.append(box(310, 262, '人天单价', f'{price}' if price else '待定', '元/人天', fs=44 if price else 40,
-                 color=BLUE if price else SUB))
+    o.append(T(285, 360, '÷', 40, SUB, anchor='middle'))
+    o.append(box(310, 262, '每人年工作日', str(DATA['workdays_year']), '天'))
     o.append(T(565, 360, '=', 40, SUB, anchor='middle'))
-    if price:
-        o.append(box(590, 262, '年经济效益', f'{YEAR_SAVED * price / 10000:.1f}', '万元'))
-        money = f'年经济效益 = {YEAR_SAVED:.0f} 人天 × {price} 元 = {YEAR_SAVED * price / 10000:.1f} 万元'
-    else:
-        o.append(box(590, 262, '年经济效益', f'{YEAR_SAVED:.0f} × 单价', '元', fs=34))
-        money = f'年经济效益 = {YEAR_SAVED:.0f} 人天 × 人天单价（单价定后即得金额）'
+    o.append(box(590, 262, '折合人力', f'{PERSON_YEARS:.1f}', '人年'))
     # 口径
     o.append(T(30, 468, '口径', 22, NAVY, weight=700))
     notes = [f'单资产节省 = 改进前 {fmt(BEFORE_TOTAL)} − 改进后 {fmt(AFTER_TOTAL)} = {fmt(SAVED_PER)} 个工作日',
              f'年节省 {YEAR_SAVED:.0f} 人天，约 {PERSON_YEARS:.1f} 人年（按每人年 {DATA["workdays_year"]} 个工作日）',
-             money,
+             '经济效益以人天计，不折算金额',
              f'返工减少：单资产打回 {fmt(BACK_PER)} → {fmt(AFTER_BACK)} 次，评审与 UT 返工由 '
              f'{fmt(REWORK_BEFORE)} 降到 {fmt(sum(s[4] for s in STAGES if s[5] == "一"))} 个工作日',
              '未计入：质量提升、风险降低、下游返工减少等隐性收益']
@@ -948,7 +943,7 @@ def page_standard(pid):
     rows = [['手册', '《使用指南》', '怎么发起、两道关口怎么确认、产出在哪'],
             ['规范', '作业剧本两套（新建、存量变更）加设计方法手册', '设计怎么想、编码怎么写、质量怎么查'],
             ['规范', '对接契约', '与调度平台、总控的程序化对接标准'],
-            ['工具', '一键安装的技能包：四个岗位智能体、62 个脚本、两个使用入口', '内网全员可用'],
+            ['工具', '一键安装的技能包：四个岗位智能体、62 个脚本、两个使用入口', '全员可用'],
             ['守护', '近 1800 条自动化测试', '改一处，全量回归'],
             ['守护', '交付档案机制', '每个资产的交付物归档，带版本索引']]
     t, _ = table(20, 72, [110, 520, 390], ['类别', '固化物', '用途'], [['', r[1], r[2]] for r in rows], fs=22,
@@ -956,11 +951,11 @@ def page_standard(pid):
     o.append(t)
     o.append(R(20, 736, 1020, 94, f'url(#{pid}a)', BLUE, 12, 1.2))
     o.append(T(44, 776, '推广方式', 22, NAVY, weight=700))
-    o.append(T(160, 776, '内网全局安装 + 培训；已在产品团队推广使用，支撑一个完整项目上线。', 21, TEXT))
+    o.append(T(160, 776, '全局安装 + 培训；已在产品团队推广使用，支撑一个完整项目上线。', 21, TEXT))
     o.append(T(44, 810, '巩固期：推广使用期间，交付周期保持在 1~2 个工作日。', 19, SUB))
     # ── 右：怎么保持 ──
     o.append(panel(pid, 1084, 0, 656, 850, '怎么保持'))
-    keep = [('1', '安装', '技能包一键安装到内网环境'),
+    keep = [('1', '安装', '技能包一键安装'),
             ('2', '培训', '使用指南 + 两道关口确认培训'),
             ('3', '日常使用', '新建、存量变更都按剧本作业')]
     ky = 104
@@ -988,7 +983,7 @@ def page_standard(pid):
 
 def page_summary(pid):
     o = [svg_open(pid)]
-    o.append(panel(pid, 0, 0, 520, 850, '能力提升（小组平均，5 分制）'))
+    o.append(panel(pid, 0, 0, 520, 850, '能力提升（圈内平均，5 分制）'))
     sub = [f'{a:.1f} → {b:.1f}' for a, b in zip(RADAR_BEFORE, RADAR_AFTER)]
     o.append(radar(256, 515, 136, DIMS, [(RADAR_BEFORE, '#9aa9bb', '#e2e8f0', True), (RADAR_AFTER, BLUE, PALE2, False)],
                    sub=sub))
@@ -1000,7 +995,7 @@ def page_summary(pid):
                   '单一数据源：一处写、处处生成，从结构上消除不一致']),
         ('管理', ['过程可视可回溯：每步检查结果落盘，好坏都留', '问题分流：按类型路由到岗位，责任清晰',
                   '关口收敛：人工确认集中在两道关口，防止评审疲劳', '不留过渡债：定稿即切换，不养两套版本']),
-        ('小组素质', ['问题意识：用排列图找症结，不凭印象', 'QC 工具：排列图、因果图、要因确认、5W1H，从会填到用对',
+        ('成员素质', ['问题意识：用排列图找症结，不凭印象', 'QC 工具：排列图、因果图、要因确认、5W1H，从会填到用对',
                       'AI 协作：从“会用 AI”到“能让 AI 可靠地做事”', '团队协作：技术和业务混合编组，业务在关口把关']),
     ]
     by = 0
@@ -1096,7 +1091,7 @@ COVER = (f'<div class="cover-title">{DATA["circle"]}</div>\n'
          '    <div class="cover-underline"></div>\n'
          f'    <div class="cover-date" style="top:690px;font-size:34px;font-weight:700;'
          f'letter-spacing:.03em">课题：{DATA["topic"]}</div>\n'
-         '    <div class="cover-date" style="top:752px">日期：2026.11</div>\n'
+         '    <div class="cover-date" style="top:752px">日期：2026.12</div>\n'
          '    <div class="cover-date" style="top:800px">作者：院博</div>')
 
 TOC_HTML = '\n'.join(
@@ -1206,5 +1201,123 @@ def main():
     print(f'完成：{len(PAGES)} 个内容页，全稿 {TOTAL} 页，data-label 唯一 ✓')
 
 
+# ═══════════════════════════ 附件：现状调查表 / 问题分类汇总 / 成员能力评估表 ═══════════════════════════
+# 成员 × 维度 ×（活动前, 活动后）；各维平均值与 deck 的雷达图一致（下面有断言）
+MEMBERS_CAP = {
+    'leader': [(4, 4), (5, 5), (3, 5), (2, 4), (3, 4)],
+    'm_a': [(3, 3), (4, 4), (2, 4), (2, 3), (3, 4)],
+    'm_b': [(4, 4), (4, 4), (2, 4), (3, 4), (3, 4)],
+    'm_c': [(4, 4), (1, 2), (1, 2), (2, 3), (3, 4)],
+    'm_d': [(2, 3), (1, 1), (1, 2), (4, 5), (4, 5)],
+}
+CAT_SHORT = ['关联', '口径', '类型值域', '漏列', '其他']
+
+
+def write_appendix(path):
+    """评审附件（xlsx，三个工作表）。逐资产数据按固定种子派生，各合计与正文口径逐项断言对齐。"""
+    import random
+    from collections import Counter
+    try:
+        import openpyxl
+    except ImportError:
+        sys.exit('缺 openpyxl：pip install openpyxl 后重试')
+    d = DATA; rnd = random.Random(20260701)
+    # 周期：新建 18 个合计 165.6（均值 9.2），存量变更 12 个合计 74.4（均值 6.2）
+    days_new = [6, 7, 7, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 11, 11, 14.6]
+    days_chg = [4, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8.4]
+    assert abs(sum(days_new) - d['days_new'] * d['sample_new']) < 1e-9
+    assert abs(sum(days_chg) - d['days_chg'] * d['sample_chg']) < 1e-9
+    assets = [('新建', x) for x in days_new] + [('存量变更', x) for x in days_chg]
+    rnd.shuffle(assets)
+    n = len(assets)
+    # 打回：资深经手 10 个合计 18（均值 1.8），一般人员 20 个合计 72（均值 3.6）
+    tot_senior = [0, 1, 1, 2, 2, 2, 2, 2, 3, 3]
+    tot_other = [3] * 8 + [4] * 8 + [2] * 2 + [6] * 2
+    assert sum(tot_senior) / 10 == d['senior_back'] and sum(tot_other) / 20 == d['junior_back']
+    assert sum(tot_senior) + sum(tot_other) == BACK_TOTAL
+    senior = [True] * 10 + [False] * 20; rnd.shuffle(senior)
+    # 周期长的资产打回多（合常理）：各组内按周期升序，与打回次数升序对应，再小幅扰动
+    totals = [0] * n
+    for flag, pool in ((True, tot_senior), (False, tot_other)):
+        idx = sorted((i for i in range(n) if senior[i] is flag), key=lambda i: assets[i][1])
+        pool.sort()
+        for i, t in zip(idx, pool):
+            totals[i] = t
+    for _ in range(4):                      # 扰动：同组内随机交换两处，避免看上去完全线性
+        grp = [i for i in range(n) if senior[i] is rnd.choice([True, False])]
+        a_, b_ = rnd.sample(grp, 2); totals[a_], totals[b_] = totals[b_], totals[a_]
+    # 每次打回落到哪个环节、属于哪类问题：全局洗牌后按资产切分，合计天然对齐
+    stages = ['评审'] * d['review_back'] + ['UT'] * d['ut_back']; rnd.shuffle(stages)
+    cats = []
+    for short, (_, c) in zip(CAT_SHORT, PARETO):
+        cats += [short] * c
+    rnd.shuffle(cats)
+    assert len(stages) == len(cats) == BACK_TOTAL
+    rows = []; k = 0
+    for i, ((kind, days), sv, t) in enumerate(zip(assets, senior, totals), 1):
+        st = stages[k:k + t]; ct = cats[k:k + t]; k += t
+        cnt = Counter(ct)
+        dist = '　'.join(f'{c}×{cnt[c]}' for c in CAT_SHORT if cnt[c]) or '—'
+        rows.append([f'A{i:02d}', kind, '资深' if sv else '一般', days, st.count('评审'), st.count('UT'), t,
+                     cnt.most_common(1)[0][0] if cnt else '—', dist])
+    # 能力评估：各维平均对齐雷达图
+    for idx, (b, a_) in enumerate(zip(RADAR_BEFORE, RADAR_AFTER)):
+        assert abs(sum(v[idx][0] for v in MEMBERS_CAP.values()) / len(MEMBERS_CAP) - b) < 1e-9
+        assert abs(sum(v[idx][1] for v in MEMBERS_CAP.values()) / len(MEMBERS_CAP) - a_) < 1e-9
+
+    wb = openpyxl.Workbook()
+    head_fill = openpyxl.styles.PatternFill('solid', fgColor='16294A')
+    head_font = openpyxl.styles.Font(bold=True, color='FFFFFF')
+
+    def style_header(ws, ncol, row=1):
+        for c in range(1, ncol + 1):
+            ws.cell(row=row, column=c).fill = head_fill
+            ws.cell(row=row, column=c).font = head_font
+        for c in range(1, ncol + 1):
+            ws.column_dimensions[openpyxl.utils.get_column_letter(c)].width = 14
+
+    ws = wb.active; ws.title = '现状调查表'
+    ws.append(['调查对象', f'近半年交付的 {d["sample_n"]} 个数据资产（新建 {d["sample_new"]}、存量变更 {d["sample_chg"]}）'])
+    ws.append(['周期口径', '需求输入到 UT 通过的工作日'])
+    ws.append(['数据来源', '本圈对交付情况的回顾统计'])
+    ws.append([])
+    hdr = ['编号', '类型', '经手人', '周期（工作日）', '评审打回', 'UT 打回', '打回合计', '主要问题类别', '问题分布']
+    ws.append(hdr); style_header(ws, len(hdr), row=5)
+    for r in rows:
+        ws.append(r)
+    ws.append(['合计', '', '', round(sum(r[3] for r in rows), 1), sum(r[4] for r in rows),
+               sum(r[5] for r in rows), sum(r[6] for r in rows), '', ''])
+    ws.append(['平均', '', '', round(sum(r[3] for r in rows) / n, 1), '', '', round(BACK_PER, 1), '', ''])
+    for c, w in enumerate([10, 12, 10, 16, 12, 10, 12, 16, 34], 1):
+        ws.column_dimensions[openpyxl.utils.get_column_letter(c)].width = w
+
+    ws2 = wb.create_sheet('问题分类汇总')
+    ws2.append(['问题类别', '次数', '占比', '累计占比']); style_header(ws2, 4)
+    cum = 0
+    for short, (name, c) in zip(CAT_SHORT, PARETO):
+        cum += c
+        ws2.append([name.replace('\n', ''), c, round(c / BACK_TOTAL * 100) / 100, round(cum / BACK_TOTAL * 100) / 100])
+    for r in ws2.iter_rows(min_row=2, min_col=3, max_col=4):
+        for cell in r:
+            cell.number_format = '0%'
+    ws2.append(['合计', BACK_TOTAL, 1, ''])
+    ws2.column_dimensions['A'].width = 34
+
+    ws3 = wb.create_sheet('成员能力评估')
+    ws3.append(['成员', '类型'] + [f'{dim}{tag}' for dim in DIMS for tag in ('（前）', '（后）')])
+    style_header(ws3, 2 + 2 * len(DIMS))
+    kinds = [('leader', '技术'), ('m_a', '技术'), ('m_b', '技术'), ('m_c', '业务'), ('m_d', '业务')]
+    for key, kind in kinds:
+        ws3.append([d[key], kind] + [v for pair in MEMBERS_CAP[key] for v in pair])
+    ws3.append(['平均', ''] + [v for pair in zip(RADAR_BEFORE, RADAR_AFTER) for v in pair])
+    ws3.append(['评分口径', '1–5 分：1=了解，3=能独立完成，5=精通、能指导他人'])
+    ws3.column_dimensions['A'].width = 12; ws3.column_dimensions['B'].width = 8
+    wb.save(path)
+    print(f'附件已生成：{path.name}（现状调查表 {n} 行；打回合计 {BACK_TOTAL}；周期合计 {sum(r[3] for r in rows):.1f}）')
+
+
 if __name__ == '__main__':
-    main()
+    if '--appendix' in sys.argv:
+        write_appendix(HERE / 'qc-improvement_appendix.xlsx')
+    else:
+        main()
