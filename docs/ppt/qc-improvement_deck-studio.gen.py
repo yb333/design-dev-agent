@@ -13,6 +13,7 @@
      除非把手改同步进来。
 """
 import math
+from decimal import Decimal, ROUND_HALF_UP
 import re
 import sys
 from pathlib import Path
@@ -32,25 +33,23 @@ DATA = dict(
                                    # 用户 2026-12-01 两轮否决：「疾风圈」太抽象，「AI 提效圈」太泛（对啥都能提效）
     topic='缩短数据资产设计开发交付周期',
     activity='2026.07 – 2026.11', sessions='活动 20 次 · 出勤率 95%',
-    # —— 改进前基线（小组回顾统计口径）——
-    sample_n=30, sample_new=18, sample_chg=12, days_new=9.2, days_chg=6.2,
+    # —— 改进前基线（本圈回顾统计口径；工时单位一律用人天）——
+    sample_n=30, sample_new=18, sample_chg=12, days_new=6.4, days_chg=4.9,
     review_back=48, ut_back=42,           # 评审打回 / UT 打回次数
     senior_back=1.8, junior_back=3.6,     # 按人员分层的单资产返工次数
 )
 
-# 环节：名称 / 短名 / 改进前 / 目标 / 改进后 / 归属（一·二·三=症结，其=其他）/ 目标测算依据
+# 本段工时构成：名称 / 短名 / 改进前 / 目标 / 改进后（单位：人天）/ 归属（一·二·三 = 症结，评 = 评审投入）/ 目标测算依据。
+# 改进前合计 = 整体流程里「TS 设计 + 开发」区间的中值；改进后 = 用户 2026-12-10 口径
+# （程序约 1 小时跑完，人工主要花在评审、需求串讲上，这部分甚至比以前多）。
 STAGES = [
-    ('需求理解与设计', '需求设计', 1.5, 0.4, 0.4, '二', 'AI 承担，人工以确认为主'),
-    ('开发编码', '开发编码', 1.0, 0.4, 0.4, '二', '同上'),
-    ('评审与设计返工', '评审与返工', 1.8, 0.3, 0.3, '一', '四类问题在设计期拦截，返工降到 15%'),
-    ('UT 与返工', 'UT 与返工', 1.7, 0.2, 0.2, '一', '同上'),
-    ('制品与文档手工整理', '制品与文档', 1.2, 0.1, 0.1, '三', '自动生成'),
-    ('环境与等待', '环境与等待', 0.8, 0.6, 0.4, '其', '开工前环境自检'),
+    ('设计与编码', '设计与编码', 2.2, 0.1, 0.1, '二', 'AI 承担，程序运行约 1 小时'),
+    ('评审与确认', '评审与确认', 0.4, 1.1, 1.1, '评', '人专注评审，投入适当增加'),
+    ('返工', '返工', 2.2, 0.5, 0.4, '一', '四类问题在设计期拦截'),
+    ('制品与文档整理', '制品与文档', 1.0, 0.2, 0.2, '三', '自动生成，人工核对'),
 ]
-TARGET_TOTAL, TARGET_BACK = 2.0, 0.5      # 总目标：周期 ≤2.0 个工作日；打回 ≤0.5 次/资产
+TARGET_TOTAL, TARGET_BACK = 2.0, 0.5      # 总目标：本段工时 ≤ 2.0 人天；打回 ≤ 0.5 次/资产
 AFTER_BACK = 0.4                          # 改进后单资产平均打回次数
-
-# 返工问题排列图：类别 / 次数（前四类为要攻的四类）
 PARETO = [('关联键不唯一、\n关联后数据发散', 30), ('口径不一致\n（文档、SQL、\n制品不同步）', 24),
           ('类型不匹配、\n值域溢出', 16), ('漏字段、\n多余字段', 10), ('其他\n（语法、命名、调度配置）', 10)]
 
@@ -59,14 +58,19 @@ RADAR_BEFORE = [3.4, 3.0, 1.8, 2.6, 3.2]
 RADAR_AFTER = [3.6, 3.2, 3.4, 3.8, 4.2]
 
 # ═══════════════════════════ 派生数字 ═══════════════════════════
-BEFORE_TOTAL = sum(s[2] for s in STAGES)
-AFTER_TOTAL = sum(s[4] for s in STAGES)
+BEFORE_TOTAL = sum(st[2] for st in STAGES)          # 本段改进前工时（人天）
+AFTER_TOTAL = sum(st[4] for st in STAGES)           # 本段改进后工时（人天）
+TARGET_PLAN = sum(st[3] for st in STAGES)           # 按分项目标合计
 BACK_TOTAL = DATA['review_back'] + DATA['ut_back']
 BACK_PER = BACK_TOTAL / DATA['sample_n']
-REWORK_BEFORE = sum(s[2] for s in STAGES if s[5] == '一')
-DEV_BEFORE = sum(s[2] for s in STAGES if s[5] == '二')
-DOC_BEFORE = sum(s[2] for s in STAGES if s[5] == '三')
-ENV_BEFORE = sum(s[2] for s in STAGES if s[5] == '其')
+REWORK_BEFORE = sum(st[2] for st in STAGES if st[5] == '一')
+REWORK_AFTER = sum(st[4] for st in STAGES if st[5] == '一')
+DEV_BEFORE = sum(st[2] for st in STAGES if st[5] == '二')
+DOC_BEFORE = sum(st[2] for st in STAGES if st[5] == '三')
+REVIEW_BEFORE = sum(st[2] for st in STAGES if st[5] == '评')
+REVIEW_AFTER = sum(st[4] for st in STAGES if st[5] == '评')
+WRITE_BEFORE = DEV_BEFORE + DOC_BEFORE             # 「写」的部分：设计、编码、制品整理
+WRITE_AFTER = sum(st[4] for st in STAGES if st[5] in '二三')
 KEY3 = REWORK_BEFORE + DEV_BEFORE + DOC_BEFORE
 SAVED_PER = BEFORE_TOTAL - AFTER_TOTAL
 DROP = (1 - AFTER_TOTAL / BEFORE_TOTAL) * 100
@@ -74,6 +78,28 @@ RATIO = BEFORE_TOTAL / AFTER_TOTAL
 YEAR_SAVED = DATA['assets_year'] * SAVED_PER
 PERSON_YEARS = YEAR_SAVED / DATA['workdays_year']
 TOP4 = sum(c for _, c in PARETO[:4]) / BACK_TOTAL * 100
+
+# 整体交付流程：名称 / 工时区间下限 / 上限（人天）/ 是否本课题范围。用户 2026-12-10 给出的区间；部署不计入。
+FLOW = [('需求分析', 3.0, 7.0, False), ('RS 设计', 1.5, 2.0, False),
+        ('TS 设计 + 开发', 5.0, 6.5, True), ('测试', 2.0, 2.5, False)]
+FLOW_SUB = {'TS 设计 + 开发': 'TS 设计 2–2.5 · 开发 3–4'}     # 本段在整体里的内部构成
+PROMISE = 20                                                  # 立项承诺：整体流程提效 20%
+
+
+def _half_up1(v):
+    """四舍五入到一位小数（Python 自带的舍入是银行家舍入，这里要常规的四舍五入）。"""
+    return float(Decimal(str(v)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+
+
+FLOW_MID = [_half_up1((lo + hi) / 2) for _, lo, hi, _ in FLOW]   # 各段取区间中值作测算代表值
+FLOW_BEFORE = round(sum(FLOW_MID), 1)
+assert abs(FLOW_MID[2] - BEFORE_TOTAL) < 1e-9, f'本段改进前 {BEFORE_TOTAL} 与整体流程中值 {FLOW_MID[2]} 不一致'
+FLOW_AFTER = round(FLOW_BEFORE - SAVED_PER, 1)
+FLOW_DROP = SAVED_PER / FLOW_BEFORE * 100
+FLOW_TARGET = _half_up1(FLOW_BEFORE * (1 - PROMISE / 100))
+assert FLOW_DROP >= PROMISE, f'整体降幅 {FLOW_DROP:.1f}% 低于立项承诺 {PROMISE}%'
+assert abs(DATA['days_new'] * DATA['sample_new'] + DATA['days_chg'] * DATA['sample_chg']
+           - BEFORE_TOTAL * DATA['sample_n']) < 1e-6, '分类型均值与本段均值对不上'
 
 
 def fmt(v):
@@ -151,8 +177,8 @@ def _wrap(s, maxw, fs):
             continue
         tw_ = sum(cw(c, fs) for c in t)
         if cur and w + tw_ > maxw + 0.5:
-            if t[0] in NO_START:
-                lines.append(cur + t); cur, w = '', 0.0
+            if t[0] in NO_START:      # 关闭标点悬挂在行尾，行不封口——连续两个（如「），」）都留在本行
+                cur += t; w += tw_
                 continue
             lines.append(cur.rstrip())
             cur, w = (t, tw_) if not t.isspace() else ('', 0.0)
@@ -420,47 +446,48 @@ def page_topic(pid):
     o.append(t)
     # ── 左下：选题理由 ──
     o.append(panel(pid, 0, 454, 760, 396, '选题理由'))
-    reasons = [('迫切', f'半年交付 {DATA["sample_n"]} 个资产，平均周期 {fmt(BEFORE_TOTAL)} 个工作日，'
+    reasons = [('迫切', f'半年交付 {DATA["sample_n"]} 个资产，本段平均投入 {fmt(BEFORE_TOTAL)} 人天，'
                        f'累计打回 {BACK_TOTAL} 次。'),
-               ('影响', '返工与重复手工占周期近八成，下游上线进度受制于交付速度。'),
-               ('可管理', '圈员具备数仓设计开发与 AI 技术能力，周期可用同一口径量化对比。')]
+               ('影响', '返工与重复手工占本段工时九成以上，下游上线进度受制于交付速度。'),
+               ('可管理', '圈员具备数仓设计开发与 AI 技术能力，工时可用同一口径量化对比。')]
     ry = 454 + 84
     for tag, txt in reasons:
         o.append(chip(22, ry - 25, 92, 34, tag, fs=18))
         o.append(ml_text(130, ry, wrap(txt, 760 - 130 - 22, 20), 20))
         ry += 104
     # ── 右：现状调查 ──
-    o.append(panel(pid, 784, 0, 956, 850,
-                   '现状调查：各环节耗时与占比'))
-    # 流程条
-    bx0, bw, gap, by, bh = 804, 130, 27, 116, 72
-    names = ['需求理解\n与设计', '开发\n编码', '评审与\n设计返工', 'UT\n与返工', '制品与文档\n手工整理', '环境与\n等待']
-    cxs = []
-    for i, nm in enumerate(names):
-        x = bx0 + i * (bw + gap); cxs.append(x + bw / 2)
-        o.append(R(x, by, bw, bh, f'url(#{pid}a)', BLUE_LT, 10, 1))
-        ls = nm.split('\n')
-        yy = by + bh / 2 - (len(ls) - 1) * 12 + 6
-        o.append(ml_text(x + bw / 2, yy, ls, 17, TEXT, 'middle', 600, lh=24))
-        if i < 5:
-            o.append(L(x + bw + 4, by + bh / 2, x + bw + gap - 5, by + bh / 2, SUB, 2, arrow=f'{pid}ar'))
-    o.append(f'<path d="M{cxs[3]:.1f},{by} V92 H{cxs[1]:.1f} V{by - 3}" fill="none" stroke="{SUB}" '
-             f'stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#{pid}ar)"/>')
-    o.append(T((cxs[1] + cxs[3]) / 2, 84, '返工回路', 17, SUB, anchor='middle'))
-    # 分层柱图
-    px0, base, k = 844, 560, 161.1
-    slot = (1720 - px0) / 6; bbw = 92
-    for v in (0.6, 1.2, 1.8):
+    o.append(panel(pid, 784, 0, 956, 850, '现状调查：本段在整体交付中的位置与工时构成'))
+    # 整体交付流程条：各段取区间中值，本段高亮
+    fx, fw, fy, fh = 804, 916, 100, 96
+    o.append(T(806, 86, '整体交付流程（单资产工时，人天；各段取区间中值）', 17, SUB))
+    sx = fx
+    for i, (name, lo, hi, mine) in enumerate(FLOW):
+        w_ = fw * FLOW_MID[i] / FLOW_BEFORE
+        o.append(R(sx, fy, w_, fh, f'url(#{pid}e)' if mine else f'url(#{pid}f)',
+                   BLUE if mine else '#9aa9bb', 0, 2 if mine else 1))
+        tc = WHITE if mine else NAVY
+        o.append(T(sx + w_ / 2, fy + 34, name, 18, tc, anchor='middle', weight=700))
+        o.append(T(sx + w_ / 2, fy + 58, f'{lo:g}–{hi:g} 人天', 15, PALE2 if mine else SUB, anchor='middle'))
+        if mine:
+            o.append(T(sx + w_ / 2, fy + 82, FLOW_SUB[name], 15, PALE2, anchor='middle'))
+            o.append(chip(sx + w_ / 2 - 62, 64, 124, 26, '本课题范围', BLUE, WHITE, 15))
+        sx += w_
+    o.append(T(1720, 222, '后续的部署环节不计入本流程', 15, FAINT, anchor='end'))
+    # 本段改进前的工时构成
+    o.append(T(806, 254, f'本段改进前的工时构成（合计 {fmt(BEFORE_TOTAL)} 人天）', 18, NAVY, weight=700))
+    px0, base, k = 844, 552, 113.6
+    slot = (1720 - px0) / len(STAGES); bbw = 110
+    for v in (0.5, 1.0, 1.5, 2.0):
         yy = base - k * v
         o.append(L(px0, yy, 1720, yy, LINE, 1))
-        o.append(T(px0 - 10, yy + 6, f'{v:.1f}', 16, FAINT, anchor='end'))
-    o.append(T(px0 - 10, base + 6, '0', 16, FAINT, anchor='end'))
-    o.append(T(px0 - 10, base - k * 1.8 - 14, '工作日', 16, FAINT, anchor='end'))
+        o.append(T(px0 - 10, yy + 5, f'{v:.1f}', 15, FAINT, anchor='end'))
+    o.append(T(px0 - 10, base + 5, '0', 15, FAINT, anchor='end'))
+    o.append(T(px0 - 10, base - k * 2.0 - 26, '人天', 15, FAINT, anchor='end'))
     o.append(L(px0, base, 1720, base, SUB, 1.5))
     for i, st in enumerate(STAGES):
         cx = px0 + slot * i + slot / 2
         h_ = k * st[2]; yy = base - h_
-        key = st[5] != '其'
+        key = st[5] != '评'
         o.append(R(cx - bbw / 2, yy, bbw, h_, f'url(#{pid}e)' if key else f'url(#{pid}f)',
                     BLUE if key else '#9aa9bb', 5, 1))
         o.append(T(cx, yy - 12, fmt(st[2]), 24, NAVY, anchor='middle', weight=700))
@@ -468,29 +495,30 @@ def page_topic(pid):
                    anchor='middle', weight=700))
         o.append(T(cx, base + 28, st[1], 17, TEXT, anchor='middle'))
     # 占比条
-    sx, sw, sy, sh = 844, 876, 626, 42
-    segs = [('一', REWORK_BEFORE, 'd', WHITE, '返工'), ('二', DEV_BEFORE, 'e', WHITE, '设计开发'),
-            ('三', DOC_BEFORE, 'a', NAVY, '制品文档'), ('其', ENV_BEFORE, 'f', NAVY, '')]
+    sx, sw, sy, sh = 844, 876, 606, 40
+    segs = [('一', REWORK_BEFORE, 'd', WHITE, '返工'), ('二', DEV_BEFORE, 'e', WHITE, '设计与编码'),
+            ('三', DOC_BEFORE, 'a', NAVY, '制品文档'), ('评', REVIEW_BEFORE, 'f', NAVY, '')]
     for key, v, grad, tc, lab in segs:
         w_ = sw * v / BEFORE_TOTAL
         o.append(R(sx, sy, w_, sh, f'url(#{pid}{grad})', None, 0, 0))
-        text = (lab + ' ' if lab else '') + pct(v / BEFORE_TOTAL * 100)
-        o.append(T(sx + w_ / 2, sy + 28, text, 18, tc, anchor='middle', weight=700))
+        o.append(T(sx + w_ / 2, sy + 27, (lab + ' ' if lab else '') + pct(v / BEFORE_TOTAL * 100), 17, tc,
+                   anchor='middle', weight=700))
         sx += w_
     o.append(R(844, sy, sw, sh, 'none', BORDER, 0, 1.5))
     # 三条症结
-    o.append(R(844, 704, 14, 14, f'url(#{pid}d)', NAVY, 3, 1))
-    o.append(T(868, 716, f'症结一  返工多：{fmt(REWORK_BEFORE)} 个工作日', 19, NAVY, weight=700))
-    o.append(R(1284, 704, 14, 14, f'url(#{pid}e)', BLUE, 3, 1))
-    o.append(T(1308, 716, f'症结二  设计开发全程人工：{fmt(DEV_BEFORE)} 个工作日', 19, NAVY, weight=700))
-    o.append(R(844, 744, 14, 14, f'url(#{pid}a)', BLUE, 3, 1))
-    o.append(T(868, 756, f'症结三  制品与文档手工整理：{fmt(DOC_BEFORE)} 个工作日', 19, NAVY, weight=700))
-    o.append(T(1720, 756, f'三条症结合计占周期 {pct(KEY3 / BEFORE_TOTAL * 100)}', 19, BLUE, anchor='end', weight=700))
+    o.append(R(844, 672, 14, 14, f'url(#{pid}d)', NAVY, 3, 1))
+    o.append(T(868, 684, f'症结一  返工多：{fmt(REWORK_BEFORE)} 人天', 19, NAVY, weight=700))
+    o.append(R(1284, 672, 14, 14, f'url(#{pid}e)', BLUE, 3, 1))
+    o.append(T(1308, 684, f'症结二  设计与编码全程人工：{fmt(DEV_BEFORE)} 人天', 19, NAVY, weight=700))
+    o.append(R(844, 710, 14, 14, f'url(#{pid}a)', BLUE, 3, 1))
+    o.append(T(868, 722, f'症结三  制品与文档手工整理：{fmt(DOC_BEFORE)} 人天', 19, NAVY, weight=700))
+    o.append(T(1720, 722, f'三条症结合计占本段 {pct(KEY3 / BEFORE_TOTAL * 100)}', 19, BLUE, anchor='end', weight=700))
     # 分层结论
-    o.append(T(806, 806, f'按资产类型分层：新建 {DATA["sample_new"]} 个平均 {fmt(DATA["days_new"])} 个工作日，'
-                         f'存量变更 {DATA["sample_chg"]} 个平均 {fmt(DATA["days_chg"])} 个工作日', 19, TEXT))
-    o.append(T(806, 836, f'按人员分层：资深人员经手的资产平均返工 {fmt(DATA["senior_back"])} 次，'
+    o.append(T(806, 770, f'按资产类型分层：新建 {DATA["sample_new"]} 个平均 {fmt(DATA["days_new"])} 人天，'
+                         f'存量变更 {DATA["sample_chg"]} 个平均 {fmt(DATA["days_chg"])} 人天', 19, TEXT))
+    o.append(T(806, 800, f'按人员分层：资深人员经手的资产平均返工 {fmt(DATA["senior_back"])} 次，'
                          f'一般人员 {fmt(DATA["junior_back"])} 次，质量随人波动', 19, TEXT))
+    o.append(T(806, 832, '评审与确认一项改进后不降反增，不计入症结', 16, FAINT))
     return ''.join(o) + '</svg>'
 
 
@@ -532,102 +560,99 @@ def page_pareto(pid):
     # 结论
     o.append(R(22, 650, 856, 152, WHITE, LINE, 12, 1))
     o.append(T(44, 692, '共同点：四类问题在设计阶段凭文档和人眼发现不了，到评审和 UT 才暴露。', 20, TEXT))
-    o.append(T(44, 734, f'症结：评审与 UT 返工 {fmt(REWORK_BEFORE)} 个工作日，占周期 '
+    o.append(T(44, 734, f'症结：返工 {fmt(REWORK_BEFORE)} 人天，占本段工时 '
                         f'{pct(REWORK_BEFORE / BEFORE_TOTAL * 100)}；平均每个资产打回 {fmt(BACK_PER)} 次。', 20, TEXT))
     o.append(T(44, 774, f'数据来源：本圈对近半年交付 {DATA["sample_n"]} 个资产的回顾统计', 17, FAINT))
-    # ── 右上：目标 ──
-    o.append(panel(pid, 924, 0, 816, 272, '目标设定'))
-    o.append(L(1332, 84, 1332, 250, LINE, 1))
-    kpis = [(946, '交付周期（单资产平均）', fmt(BEFORE_TOTAL), fmt(TARGET_TOTAL), '个工作日',
+    # ── 右上：目标（本段一层、整体一层）──
+    o.append(panel(pid, 924, 0, 816, 250, '目标设定'))
+    kpis = [('本段工时（单资产平均）', fmt(BEFORE_TOTAL), '≤' + fmt(TARGET_TOTAL), '人天',
              f'降幅 ≥ {pct((1 - TARGET_TOTAL / BEFORE_TOTAL) * 100)}'),
-            (1354, '单资产平均打回次数', fmt(BACK_PER), fmt(TARGET_BACK), '次/资产',
+            ('整体交付工时', fmt(FLOW_BEFORE), '≤' + fmt(FLOW_TARGET), '人天', f'降幅 ≥ {PROMISE}%（立项承诺）'),
+            ('单资产平均打回次数', fmt(BACK_PER), fmt(TARGET_BACK), '次',
              f'降幅 ≥ {pct((1 - TARGET_BACK / BACK_PER) * 100)}')]
-    for kx, lab, b, a_, unit, sub in kpis:
-        o.append(T(kx, 104, lab, 19, SUB))
-        o.append(T(kx, 172, b, 46, SUB, weight=700))
-        o.append(T(kx + 108, 170, '→', 34, FAINT))
-        o.append(T(kx + 156, 178, a_, 64, BLUE, weight=700))
-        o.append(T(kx + 156 + tw(a_, 64) + 10, 178, unit, 22, TEXT))
-        o.append(T(kx, 234, sub, 24, BLUE, weight=700))
+    for i, (lab, b, a_, unit, sub) in enumerate(kpis):
+        kx = 946 + i * 258
+        if i:
+            o.append(L(kx - 10, 84, kx - 10, 234, LINE, 1))
+        o.append(T(kx, 92, lab, 18, SUB))
+        o.append(T(kx, 158, b, 32, SUB, weight=700))
+        o.append(T(kx + tw(b, 32) + 6, 154, '→', 26, FAINT))
+        o.append(T(kx + tw(b, 32) + 40, 160, a_, 40, BLUE, weight=700))
+        o.append(T(kx, 196, unit, 18, TEXT))
+        o.append(T(kx, 232, sub, 19, BLUE, weight=700))
     # ── 右下：目标测算 ──
-    o.append(panel(pid, 924, 296, 816, 554, '目标测算'))
+    o.append(panel(pid, 924, 274, 816, 576, '目标测算'))
     rws = [[st[0], fmt(st[2]), st[6], fmt(st[3])] for st in STAGES]
-    rws.append(['合计', fmt(BEFORE_TOTAL), '—', fmt(TARGET_TOTAL)])
-    cols = [[TEXT] * 3 + [BLUE]] * 6 + [[NAVY, NAVY, SUB, BLUE]]
-    wts = [[None, None, None, 700]] * 6 + [[700, 700, None, 700]]
-    t, _ = table(946, 368, [210, 100, 370, 88], ['环节', '改进前', '测算依据', '目标'], rws, fs=19,
+    rws.append(['合计', fmt(BEFORE_TOTAL), '—', fmt(TARGET_PLAN)])
+    cols = [[TEXT] * 3 + [BLUE]] * len(STAGES) + [[NAVY, NAVY, SUB, BLUE]]
+    wts = [[None, None, None, 700]] * len(STAGES) + [[700, 700, None, 700]]
+    t, _ = table(946, 346, [200, 96, 384, 88], ['环节', '改进前', '测算依据', '目标'], rws, fs=20,
                  aligns=['start', 'center', 'start', 'center'], pad_y=12, cell_colors=cols, cell_weights=wts,
-                 total_h=402)
+                 total_h=400)
     o.append(t)
-    o.append(T(946, 826, f'可行性：三条症结合计占周期 {pct(KEY3 / BEFORE_TOTAL * 100)}，按消除八成以上测算，'
-                         f'周期可降到 {fmt(TARGET_TOTAL)} 个工作日以内', 17, SUB))
+    note = (f'折算整体：本段降到 {fmt(TARGET_TOTAL)} 人天以内，整体交付工时从 {fmt(FLOW_BEFORE)} 降到 '
+            f'{fmt(FLOW_TARGET)} 人天以内，降幅不低于 {PROMISE}%，与立项承诺一致。')
+    for i, ln in enumerate(wrap(note, 772, 17)):
+        o.append(T(946, 788 + i * 26, ln, 17, SUB))
     return ''.join(o) + '</svg>'
-
-
-def factor_card(pid, x, y, w, h, num, txt, cause):
-    o = [R(x, y, w, h, f'url(#{pid}a)' if cause else f'url(#{pid}f)', BLUE if cause else '#9aa9bb',
-           12, 1.8 if cause else 1)]
-    o.append(f'<circle cx="{x + 30}" cy="{y + h / 2}" r="16" fill="{BLUE if cause else SUB}"/>')
-    o.append(T(x + 30, y + h / 2 + 6.5, str(num), 18, WHITE, anchor='middle', weight=700))
-    lines = wrap(txt, w - 58 - 14, 19)
-    bh = len(lines) * 19 * LH
-    o.append(ml_text(x + 58, y + (h - bh) / 2 + 19 * 0.92, lines, 19))
-    o.append(T(x + w - 14, y + h - 12, '要因' if cause else '非要因', 16, BLUE if cause else SUB,
-               anchor='end', weight=700 if cause else None))
-    return ''.join(o)
 
 
 def page_cause(pid):
     o = [svg_open(pid)]
-    o.append(panel(pid, 0, 0, 660, 850, '因果图（针对症结一：返工多）'))
-    spine = 440
-    o.append(L(24, spine, 546, spine, NAVY, 3, arrow=f'{pid}ab'))
-    o.append(R(560, 408, 84, 64, f'url(#{pid}d)', None, 10, 0))
-    o.append(T(602, 431, '返工多', 20, WHITE, anchor='middle', weight=700))
-    o.append(T(602, 457, '周期长', 20, WHITE, anchor='middle', weight=700))
-    groups = [  # (类目, x, 上半/下半, 卡片[(编号, 文字, 是否要因)])
-        ('人', 24, True, [(4, '规范性的重复作业全程人工，依赖个人经验', True), (6, '人手不足、任务排队', False)]),
-        ('方法', 336, True, [(1, '设计期不核实数据事实，关联键、类型、值域只凭文档判断', True),
-                             (2, '文档、建表语句、SQL、制品表格多处手工书写，无对账', True)]),
-        ('测量', 24, False, [(3, '质量把关只有人工评审，没有客观、可重复的判据', True), (7, '评审响应不及时', False)]),
-        ('输入与环境', 336, False, [(5, '需求变更与口径澄清频繁', False), (8, '测试环境与权限等待', False)]),
+    # ── 上：鱼骨图 ──
+    o.append(panel(pid, 0, 0, 1740, 430, '因果图（针对症结一：返工多）'))
+    spine = 236
+    o.append(L(40, spine, 1546, spine, NAVY, 3, arrow=f'{pid}ab'))
+    o.append(R(1560, 194, 150, 84, f'url(#{pid}d)', None, 12, 0))
+    o.append(T(1635, 230, '返工多', 22, WHITE, anchor='middle', weight=700))
+    o.append(T(1635, 258, '本段工时长', 17, PALE2, anchor='middle'))
+    bones = [  # (类目, 大骨与脊线交点 x, 是否朝上, [(编号, 短标签, 是否要因)])
+        ('人', 420, True, [(4, '重复作业全程人工', True), (6, '人手不足、任务排队', False)]),
+        ('方法', 880, True, [(1, '设计期不核实数据事实', True), (2, '多处手工书写、无对账', True)]),
+        ('测量', 1340, True, [(3, '把关只有人工评审', True), (7, '评审响应不及时', False)]),
+        ('输入', 650, False, [(5, '需求变更与澄清频繁', False)]),
+        ('环境', 1110, False, [(8, '测试环境与权限等待', False)]),
     ]
-    for cat, gx, top, cards in groups:
-        gy0, gy1 = (70, 410) if top else (470, 810)
-        o.append(R(gx, gy0, 298, gy1 - gy0, f'url(#{pid}b)', LINE, 12, 1))
-        o.append(T(gx + 16, gy0 + 32, cat, 20, NAVY, weight=700))
-        bone_x = gx + 149
-        o.append(L(bone_x, gy1 if top else spine, bone_x, spine if top else gy0, NAVY, 2))
-        o.append(f'<circle cx="{bone_x}" cy="{spine}" r="6" fill="{NAVY}"/>')
-        ch = ((gy1 - gy0) - 52 - 14) / 2
-        for k_, (num, txt, cause) in enumerate(cards):
-            o.append(factor_card(pid, gx + 14, gy0 + 52 + k_ * (ch + 14), 270, ch, num, txt, cause))
-    o.append(T(330, 836, '蓝框 = 要因（4 条）      灰框 = 非要因（4 条）', 17, SUB, anchor='middle'))
-    # ── 右：要因确认表 ──
-    o.append(panel(pid, 684, 0, 1056, 850, '要因确认'))
+    circ = '①②③④⑤⑥⑦⑧⑨⑩'
+    for cat, bx, up, cards in bones:
+        sgn = -1 if up else 1
+        o.append(L(bx, spine, bx - 130, spine + sgn * 146, NAVY, 2.5))
+        o.append(f'<circle cx="{bx}" cy="{spine}" r="5.5" fill="{NAVY}"/>')
+        by = 46 if up else 386
+        o.append(R(bx - 210, by, 120, 40, f'url(#{pid}a)', BLUE, 10, 1.2))
+        o.append(T(bx - 150, by + 27, cat, 21, NAVY, anchor='middle', weight=700))
+        for (num, lab, cause), t in zip(cards, [0.38, 0.74] if len(cards) == 2 else [0.56]):
+            px, py = bx - 130 * t, spine + sgn * 146 * t
+            o.append(L(px, py, px + 14, py, NAVY if cause else SUB, 2))
+            o.append(T(px + 22, py + 6, f'{circ[num - 1]} {lab}', 18, BLUE if cause else SUB,
+                       weight=700 if cause else None))
+    o.append(T(1720, 416, '蓝字 = 要因（4 条）      灰字 = 非要因（4 条）', 16, SUB, anchor='end'))
+    # ── 下：要因确认表 ──
+    o.append(panel(pid, 0, 454, 1740, 396, '要因确认'))
+    o.append(T(1718, 492, '非要因的排除标准：影响占比低于 15%', 16, FAINT, anchor='end'))
     rows = [
         ['设计期不核实数据事实，关联键、类型、值域只凭文档判断', '返工原因分类',
          '关联、类型、值域类打回 46 次，占 51%；其中 45 次到评审或 UT 才发现', '要因'],
-        ['文档、建表语句、SQL、制品表格多处手工书写，无对账', '抽 10 个已交付资产比对文档与 SQL',
+        ['文档、建表语句、SQL、制品表格多处手工书写，无对账', '抽 10 个资产比对文档与 SQL',
          '6 个存在口径或类型不一致，共 17 处', '要因'],
         ['质量把关只有人工评审，没有客观、可重复的判据', '打回环节分布',
          'UT 阶段打回 42 次，占 47%，评审没拦住；同类问题在不同资产反复出现', '要因'],
         ['规范性的重复作业全程人工，依赖个人经验', '耗时统计、按人员分层',
-         '设计编码加制品整理 3.7 个工作日，占 46%；资深人员经手的资产平均返工 1.8 次，一般人员 3.6 次', '要因'],
+         f'设计与编码加制品整理 {fmt(WRITE_BEFORE)} 人天，占 {pct(WRITE_BEFORE / BEFORE_TOTAL * 100)}；'
+         f'资深人员经手 {fmt(DATA["senior_back"])} 次、一般人员 {fmt(DATA["junior_back"])} 次', '要因'],
         ['需求变更与口径澄清频繁', '返工原因分类', '由此产生的打回 6 次，占 7%', '非要因'],
-        ['人手不足、任务排队', '耗时统计', '排队等待 0.3 个工作日，占 4%', '非要因'],
-        ['评审响应不及时', '耗时统计', '评审等待 0.4 个工作日，占 5%', '非要因'],
-        ['测试环境与权限等待', '耗时统计', '0.5 个工作日，占 6%', '非要因'],
+        ['人手不足、任务排队', '耗时统计', '排队等待 0.3 人天，占 5%', '非要因'],
+        ['评审响应不及时', '耗时统计', '评审等待 0.3 人天，占 5%', '非要因'],
+        ['测试环境与权限等待', '耗时统计', '0.4 人天，占 7%', '非要因'],
     ]
     rws = [[str(i + 1)] + r for i, r in enumerate(rows)]
     fills = [PALE if r[3] == '要因' else WHITE for r in rows]
     cols = [[BLUE, TEXT, TEXT, TEXT, BLUE] if r[3] == '要因' else [SUB, TEXT, TEXT, TEXT, SUB] for r in rows]
     wts = [[700, None, None, None, 700] if r[3] == '要因' else [None] * 5 for r in rows]
-    t, _ = table(704, 72, [52, 322, 196, 346, 100], ['#', '末端因素', '确认方法', '数据', '结论'], rws, fs=20,
-                 aligns=['center', 'start', 'start', 'start', 'center'], pad_y=10, row_fills=fills,
-                 cell_colors=cols, cell_weights=wts, total_h=722)
+    t, _ = table(20, 514, [50, 520, 290, 750, 90], ['#', '末端因素', '确认方法', '数据', '结论'], rws, fs=18,
+                 aligns=['center', 'start', 'start', 'start', 'center'], pad_y=4, row_fills=fills,
+                 cell_colors=cols, cell_weights=wts, total_h=324)
     o.append(t)
-    o.append(T(1720, 824, '非要因的排除标准：影响占比低于 15%', 16, FAINT, anchor='end'))
     return ''.join(o) + '</svg>'
 
 
@@ -641,7 +666,8 @@ ACTIONS = [  # 要因 / 对策 / 目标 / 措施 / 负责人 / 时间 / 地点
     ('质量把关只有人工评审，没有客观、可重复的判据', '质检机制化', '机器能查的不再靠人，人只做语义判断',
      ['① AI 产出，脚本自动校验 50+ 条', '② 校验不过自动定位到环节并分流',
       '③ 设两道人工关口：设计确认、质量确认'], DATA['leader'] + '、' + DATA['m_c'], '9–11 月', '开发环境'),
-    ('规范性的重复作业全程人工，依赖个人经验', 'AI 承担设计开发并自动出制品', '设计编码加制品整理 3.7 → 0.9 个工作日',
+    ('规范性的重复作业全程人工，依赖个人经验', 'AI 承担设计开发并自动出制品',
+     f'设计与编码、制品整理 {fmt(WRITE_BEFORE)} → {fmt(WRITE_AFTER)} 人天',
      ['① 设计方法写成作业剧本：设计、编码、数据质量三岗分工', '② AI 按剧本完成设计、编码、检查',
       '③ 建表语句、调度任务、制品包自动生成'], DATA['leader'] + '、' + DATA['m_d'], '8–11 月', '开发环境'),
 ]
@@ -658,6 +684,53 @@ def page_actions(pid):
                  rws, fs=22, head_fs=20, aligns=['center'] + ['start'] * 8, pad_y=14, cell_colors=cols,
                  cell_weights=wts, total_h=758)
     o.append(t)
+    return ''.join(o) + '</svg>'
+
+
+def page_before_after(pid):
+    o = [svg_open(pid)]
+    o.append(panel(pid, 0, 0, 1740, 850, None))
+    # 列头
+    o.append(R(20, 16, 640, 58, f'url(#{pid}f)', None, 12, 0))
+    o.append(T(44, 53, '改进前：人工为主', 24, NAVY, weight=700))
+    o.append(T(636, 53, f'每个资产 {fmt(BEFORE_TOTAL)} 人天', 19, SUB, anchor='end', weight=600))
+    o.append(T(870, 53, '工时变化（人天）', 20, NAVY, anchor='middle', weight=700))
+    o.append(R(1080, 16, 640, 58, f'url(#{pid}d)', None, 12, 0))
+    o.append(T(1104, 53, '改进后：AI 产出、脚本校验、人把关', 24, WHITE, weight=700))
+    o.append(T(1696, 53, f'每个资产 {fmt(AFTER_TOTAL)} 人天', 19, PALE2, anchor='end', weight=600))
+    before_txt = ['人工编写技术设计与编码', '设计评审，人工逐行看',
+                  f'到 UT 才发现问题，打回再改，平均每个资产打回 {fmt(BACK_PER)} 次',
+                  '手工整理建表语句、调度任务、制品包和文档']
+    after_txt = ['AI 按作业剧本完成设计与编码，程序运行约 1 小时',
+                 '人专注评审：设计评审、需求串讲、两道关口确认',
+                 '脚本 50 多条校验拦在编码前后，带着样例报给人处置',
+                 '制品自动生成，人工只做核对']
+    notes = ['AI 承担', '投入增加，把住口径', '检查前移', '自动生成']
+    y = 96
+    for i, st in enumerate(STAGES):
+        for x, txt, grad, stroke, v, vcol, after in [(20, before_txt[i], 'f', '#9aa9bb', st[2], NAVY, False),
+                                                     (1080, after_txt[i], 'a', BLUE, st[4], BLUE, True)]:
+            o.append(R(x, y, 640, 118, f'url(#{pid}{grad})', stroke, 12, 1.5 if after else 1))
+            o.append(f'<circle cx="{x + 48}" cy="{y + 40}" r="16" fill="{BLUE if after else SUB}"/>')
+            o.append(T(x + 48, y + 46, str(i + 1), 17, WHITE, anchor='middle', weight=700))
+            o.append(ml_text(x + 78, y + 34, wrap(txt, 540, 20), 20))
+            o.append(T(x + 616, y + 100, f'{fmt(v)} 人天', 22, vcol, anchor='end', weight=700))
+        d = st[2] - st[4]
+        o.append(L(684, y + 40, 1056, y + 40, SUB, 2, arrow=f'{pid}ar'))
+        o.append(T(870, y + 30, f'{fmt(st[2])} → {fmt(st[4])}', 26, NAVY, anchor='middle', weight=700))
+        o.append(T(870, y + 62, notes[i], 16, SUB, anchor='middle'))
+        o.append(T(870, y + 94, ('+' if d < 0 else '−') + f'{fmt(abs(d))} 人天', 19,
+                   SUB if d < 0 else BLUE, anchor='middle', weight=700))
+        y += 138
+    # 结论条
+    o.append(R(20, 656, 1700, 180, f'url(#{pid}a)', BLUE, 14, 1.2))
+    o.append(T(48, 704, '人从「写」转为「审」：设计与编码交给 AI，检查交给脚本，人把时间花在评审和判断上',
+               24, NAVY, weight=700))
+    o.append(T(48, 762, f'本段工时 {fmt(BEFORE_TOTAL)} → {fmt(AFTER_TOTAL)} 人天，降 {pct(DROP)}', 28, BLUE, weight=700))
+    o.append(T(1692, 762, f'折算整体交付 {fmt(FLOW_BEFORE)} → {fmt(FLOW_AFTER)} 人天，降 {pct(FLOW_DROP)}，'
+                          f'高于立项承诺的 {PROMISE}%', 22, NAVY, anchor='end', weight=600))
+    o.append(T(48, 810, '评审与确认的工时比改进前增加，是刻意安排：AI 产出之后，人必须在设计评审、'
+                        '需求串讲和两道关口上把住口径。', 18, SUB))
     return ''.join(o) + '</svg>'
 
 
@@ -788,7 +861,7 @@ def page_impl2(pid):
          ['设计方法写成作业剧本，AI 按剧本完成设计、编码、检查',
           '编排、设计、编码、数据质量四岗分工，各写各的产物',
           '制品自动生成：建表语句、调度任务、制品包、质量检查'],
-         ('3.7 → 0.9 个工作日', '设计编码加制品整理（改进前 → 改进后）')),
+         (f'{fmt(WRITE_BEFORE)} → {fmt(WRITE_AFTER)} 人天', '设计与编码、制品整理（改进前 → 改进后）')),
     ]
     for x, tag, title, meta, (diag, dh), steps, (big, lab) in cards:
         o.append(impl_header(pid, x, 0, 858, tag, title, meta, 486))
@@ -821,51 +894,71 @@ def page_impl2(pid):
 
 def page_effect(pid):
     o = [svg_open(pid)]
-    o.append(panel(pid, 0, 0, 1010, 850, '分环节对比（单资产平均，工作日）'))
+    o.append(panel(pid, 0, 0, 1010, 850, '本段工时对比（单资产平均，人天）'))
     o.append(R(606, 22, 18, 18, f'url(#{pid}f)', None, 4, 1)); o.append(T(632, 37, '改进前', 17, SUB))
     o.append(R(706, 22, 18, 18, f'url(#{pid}e)', None, 4, 1)); o.append(T(732, 37, '改进后', 17, SUB))
     o.append(L(806, 20, 806, 42, NAVY, 3)); o.append(T(816, 37, '目标', 17, SUB))
-    x0, k, ry, rh = 210, 380, 96, 82
-    for v in (0, 0.5, 1.0, 1.5, 2.0):
+    x0, k, ry, rh = 210, 304, 84, 86
+    for v in (0, 0.5, 1.0, 1.5, 2.0, 2.5):
         xx = x0 + k * v
-        o.append(L(xx, 84, xx, 84 + rh * 6, LINE, 1))
-        o.append(T(xx, 84 + rh * 6 + 26, f'{v:.1f}', 16, FAINT, anchor='middle'))
+        o.append(L(xx, 72, xx, 84 + rh * len(STAGES), LINE, 1))
+        o.append(T(xx, 84 + rh * len(STAGES) + 26, f'{v:.1f}', 16, FAINT, anchor='middle'))
     for i, st in enumerate(STAGES):
         yy = ry + i * rh
         o.append(T(190, yy + 36, st[1], 19, TEXT, anchor='end'))
         o.append(R(x0, yy + 10, k * st[2], 24, f'url(#{pid}f)', None, 5, 1))
         o.append(T(x0 + k * st[2] + 10, yy + 28, fmt(st[2]), 18, SUB, weight=600))
         o.append(R(x0, yy + 44, k * st[4], 24, f'url(#{pid}e)', None, 5, 1))
-        o.append(T(x0 + k * st[4] + 10, yy + 62, fmt(st[4]), 18, BLUE, weight=700))
-        o.append(L(x0 + k * st[3], yy + 6, x0 + k * st[3], yy + 72, NAVY, 3))
-    ty = 84 + rh * 6 + 58
-    o.append(L(22, ty - 22, 988, ty - 22, LINE, 1))
-    o.append(T(190, ty + 46, '合计', 21, NAVY, anchor='end', weight=700))
-    k2 = 770 / BEFORE_TOTAL
-    o.append(R(x0, ty, k2 * BEFORE_TOTAL, 40, f'url(#{pid}f)', None, 6, 1))
-    o.append(T(x0 + k2 * BEFORE_TOTAL - 12, ty + 27, fmt(BEFORE_TOTAL), 20, NAVY, anchor='end', weight=700))
-    o.append(R(x0, ty + 50, k2 * AFTER_TOTAL, 40, f'url(#{pid}e)', None, 6, 1))
-    o.append(T(x0 + k2 * AFTER_TOTAL + 12, ty + 77, fmt(AFTER_TOTAL), 20, BLUE, weight=700))
-    o.append(L(x0 + k2 * TARGET_TOTAL, ty - 8, x0 + k2 * TARGET_TOTAL, ty + 98, NAVY, 3))
-    o.append(T(x0 + k2 * TARGET_TOTAL + 12, ty + 30, f'目标 ≤ {fmt(TARGET_TOTAL)}', 17, NAVY, weight=700))
-    o.append(T(22, ty + 134, f'降 {pct(DROP, 1)}，约 {RATIO:.1f} 倍', 24, BLUE, weight=700))
-    o.append(T(988, ty + 134, '口径：需求输入到 UT 通过，改进前后同一口径', 16, FAINT, anchor='end'))
+        lx, tx = x0 + k * st[4] + 10, x0 + k * st[3]      # 数值标签与目标刻度线相撞时让到线右侧
+        if lx - 6 <= tx <= lx + tw(fmt(st[4]), 18) + 4:
+            lx = tx + 10
+        o.append(T(lx, yy + 62, fmt(st[4]), 18, BLUE, weight=700))
+        o.append(L(tx, yy + 6, tx, yy + 72, NAVY, 3))
+    # 合计
+    o.append(L(22, 472, 988, 472, LINE, 1))
+    o.append(T(190, 534, '本段合计', 21, NAVY, anchor='end', weight=700))
+    k2 = 760 / BEFORE_TOTAL
+    o.append(R(x0, 484, k2 * BEFORE_TOTAL, 40, f'url(#{pid}f)', None, 6, 1))
+    o.append(T(x0 + k2 * BEFORE_TOTAL - 12, 511, fmt(BEFORE_TOTAL), 20, NAVY, anchor='end', weight=700))
+    o.append(R(x0, 532, k2 * AFTER_TOTAL, 40, f'url(#{pid}e)', None, 6, 1))
+    o.append(T(x0 + k2 * AFTER_TOTAL - 12, 559, fmt(AFTER_TOTAL), 20, WHITE, anchor='end', weight=700))
+    o.append(L(x0 + k2 * TARGET_TOTAL, 478, x0 + k2 * TARGET_TOTAL, 578, NAVY, 3))
+    o.append(T(x0 + k2 * TARGET_TOTAL + 12, 511, f'目标 ≤ {fmt(TARGET_TOTAL)}', 17, NAVY, weight=700))
+    # 折算整体
+    o.append(L(22, 592, 988, 592, LINE, 1))
+    o.append(T(190, 654, '折算整体', 21, NAVY, anchor='end', weight=700))
+    k3 = 760 / FLOW_BEFORE
+    short = ['需求分析', 'RS', '本段', '测试']
+    for by_, vals, tag in ((604, FLOW_MID, '改进前'), (652, FLOW_MID[:2] + [AFTER_TOTAL] + FLOW_MID[3:], '改进后')):
+        sx = x0
+        for j, v in enumerate(vals):
+            w_ = k3 * v
+            mine = FLOW[j][3]
+            o.append(R(sx, by_, w_, 40, f'url(#{pid}{"d" if mine else "f"})' if tag == '改进前'
+                       else f'url(#{pid}{"e" if mine else "f"})', None, 0, 0))
+            o.append(T(sx + w_ / 2, by_ + 26, f'{short[j]} {fmt(v)}', 16, WHITE if mine else NAVY,
+                       anchor='middle', weight=700))
+            sx += w_
+        o.append(T(22, by_ + 26, tag, 16, SUB))
+    o.append(T(22, 730, f'整体 {fmt(FLOW_BEFORE)} → {fmt(FLOW_AFTER)} 人天，降 {pct(FLOW_DROP)}，'
+                        f'高于立项承诺的 {PROMISE}%', 24, BLUE, weight=700))
+    o.append(T(22, 772, '折算口径：需求分析、RS 设计、测试三段取区间中值，改进前后不变；本段为实际值。'
+                        '整体降幅是折算值，不是整体实测。', 16, FAINT))
     # ── 右上：总目标 ──
-    o.append(panel(pid, 1034, 0, 706, 250, '总目标'))
-    o.append(T(1058, 106, '交付周期', 19, SUB))
+    o.append(panel(pid, 1034, 0, 706, 250, '总目标达成'))
+    o.append(T(1058, 106, '本段工时', 19, SUB))
     o.append(T(1716, 106, f'打回 {fmt(BACK_PER)} → {fmt(AFTER_BACK)} 次/资产', 19, SUB, anchor='end'))
     bx = 1058
     o.append(T(bx, 178, fmt(BEFORE_TOTAL), 50, SUB, weight=700)); bx += tw(fmt(BEFORE_TOTAL), 50) + 12
     o.append(T(bx, 174, '→', 36, FAINT)); bx += 50
     o.append(T(bx, 186, fmt(AFTER_TOTAL), 84, BLUE, weight=700)); bx += tw(fmt(AFTER_TOTAL), 84) + 12
-    o.append(T(bx, 184, '个工作日', 22, TEXT))
+    o.append(T(bx, 184, '人天', 22, TEXT))
     o.append(chip(1480, 196, 112, 40, f'降 {pct(DROP, 1)}', PALE2, BLUE, 20))
     o.append(chip(1604, 196, 112, 40, f'约 {RATIO:.1f} 倍', PALE2, BLUE, 20))
     # ── 右中：分目标完成 ──
     o.append(panel(pid, 1034, 274, 706, 402, '分目标完成情况'))
     rws = [[a[1], a[2], act, '达成'] for a, act in zip(ACTIONS, [
-        f'{fmt(AFTER_BACK)} 次', '0 处', '50+ 条，2 道',
-        f'{fmt(sum(s[4] for s in STAGES if s[5] in "二三"))} 个工作日'])]
+        f'{fmt(AFTER_BACK)} 次', '0 处', '50+ 条，2 道', f'{fmt(WRITE_AFTER)} 人天'])]
     cols = [[NAVY, TEXT, BLUE, BLUE]] * 4
     wts = [[700, None, 700, 700]] * 4
     t, _ = table(1054, 346, [170, 260, 170, 66], ['对策', '目标', '实际', '结论'], rws, fs=19,
@@ -875,7 +968,7 @@ def page_effect(pid):
     o.append(R(1034, 700, 706, 150, f'url(#{pid}a)', BLUE, 14, 1.2))
     o.append(T(1058, 742, '推广使用', 24, NAVY, weight=700))
     o.append(T(1058, 786, '已在产品团队推广使用，支撑一个完整项目上线。', 21, TEXT))
-    o.append(T(1058, 826, '推广使用期间，交付周期保持在 1~2 个工作日。', 19, SUB))
+    o.append(T(1058, 826, '推广使用期间，本段工时保持在 2 人天以内。', 19, SUB))
     return ''.join(o) + '</svg>'
 
 
@@ -889,7 +982,6 @@ def page_benefit(pid):
                 + T(x + 110, y + 92, val, fs, color, anchor='middle', weight=700)
                 + T(x + 110, y + 137, unit, 19, TEXT, anchor='middle'))
 
-    # 效益只讲人天、不折算金额（用户 2026-12-09）
     o.append(box(30, 84, '年交付资产数', str(DATA['assets_year']), '个'))
     o.append(T(285, 182, '×', 40, SUB, anchor='middle'))
     o.append(box(310, 84, '单资产节省', fmt(SAVED_PER), '人天'))
@@ -902,26 +994,23 @@ def page_benefit(pid):
     o.append(box(590, 262, '折合人力', f'{PERSON_YEARS:.1f}', '人年'))
     # 口径
     o.append(T(30, 468, '口径', 22, NAVY, weight=700))
-    notes = [f'单资产节省 = 改进前 {fmt(BEFORE_TOTAL)} − 改进后 {fmt(AFTER_TOTAL)} = {fmt(SAVED_PER)} 个工作日',
+    notes = [f'单资产节省 = 改进前 {fmt(BEFORE_TOTAL)} − 改进后 {fmt(AFTER_TOTAL)} = {fmt(SAVED_PER)} 人天',
              f'年节省 {YEAR_SAVED:.0f} 人天，约 {PERSON_YEARS:.1f} 人年（按每人年 {DATA["workdays_year"]} 个工作日）',
              '经济效益以人天计，不折算金额',
-             f'返工减少：单资产打回 {fmt(BACK_PER)} → {fmt(AFTER_BACK)} 次，评审与 UT 返工由 '
-             f'{fmt(REWORK_BEFORE)} 降到 {fmt(sum(s[4] for s in STAGES if s[5] == "一"))} 个工作日',
+             f'返工减少：单资产打回 {fmt(BACK_PER)} → {fmt(AFTER_BACK)} 次，返工工时由 '
+             f'{fmt(REWORK_BEFORE)} 降到 {fmt(REWORK_AFTER)} 人天',
              '未计入：质量提升、风险降低、下游返工减少等隐性收益']
-    s, _ = bullets(30, 508, notes, 788, 20, gap=12)
-    o.append(s)
-    # 节省构成：6.2 个工作日从哪来
-    o.append(T(30, 744, f'单资产节省 {fmt(SAVED_PER)} 个工作日的构成', 22, NAVY, weight=700))
-    sx, sw_ = 30, 788
-    for key, lab, grad, tc in [('一', '返工减少', 'd', WHITE), ('二', '设计与编码', 'e', WHITE),
-                               ('三', '制品整理', 'a', NAVY), ('其', '', 'f', NAVY)]:
-        v = sum(st[2] - st[4] for st in STAGES if st[5] == key)
-        w_ = sw_ * v / SAVED_PER
-        o.append(R(sx, 762, w_, 40, f'url(#{pid}{grad})', None, 0, 0))
-        o.append(T(sx + w_ / 2, 789, (lab + ' ' if lab else '') + fmt(v), 17, tc, anchor='middle', weight=700))
-        sx += w_
-    o.append(R(30, 762, sw_, 40, 'none', BORDER, 0, 1.5))
-    # ── 右：其他效益 ──
+    s_, _ = bullets(30, 508, notes, 788, 20, gap=12)
+    o.append(s_)
+    # 节省构成：人从「写」转为「审」，评审投入是增加的
+    o.append(T(30, 748, f'单资产节省 {fmt(SAVED_PER)} 人天的构成', 22, NAVY, weight=700))
+    comp = (f'设计与编码 −{fmt(DEV_BEFORE - sum(st[4] for st in STAGES if st[5] == "二"))}、'
+            f'返工 −{fmt(REWORK_BEFORE - REWORK_AFTER)}、'
+            f'制品整理 −{fmt(DOC_BEFORE - sum(st[4] for st in STAGES if st[5] == "三"))}、'
+            f'评审 +{fmt(REVIEW_AFTER - REVIEW_BEFORE)}（人从写转为审，评审投入增加），'
+            f'合计节省 {fmt(SAVED_PER)} 人天。')
+    for i, ln in enumerate(wrap(comp, 788, 19)):
+        o.append(T(30, 786 + i * 28, ln, 19, TEXT))
     o.append(panel(pid, 864, 0, 876, 850, '其他效益'))
     cards = [('质量', '50+ 条 · 近 1800 条',
               '50+ 条自动校验、近 1800 条自动化测试成为团队共用资产；四类高频问题从“事后返工”变成“设计期拦截”。'),
@@ -953,7 +1042,7 @@ def page_standard(pid):
     o.append(R(20, 736, 1020, 94, f'url(#{pid}a)', BLUE, 12, 1.2))
     o.append(T(44, 776, '推广方式', 22, NAVY, weight=700))
     o.append(T(160, 776, f'全局安装 + 培训由{DATA["m_d"]}负责；已在产品团队推广使用，支撑一个完整项目上线。', 21, TEXT))
-    o.append(T(44, 810, '巩固期：推广使用期间，交付周期保持在 1~2 个工作日。', 19, SUB))
+    o.append(T(44, 810, '巩固期：推广使用期间，本段工时保持在 2 人天以内。', 19, SUB))
     # ── 右：怎么保持 ──
     o.append(panel(pid, 1084, 0, 656, 850, '怎么保持'))
     keep = [('1', '安装', '技能包一键安装'),
@@ -1040,6 +1129,7 @@ PAGES = [  # label, eyebrow（块与步骤）, 标题（章节名）, 页面函�
     ('排列图与目标', '二 · 改进过程 ｜ 步骤 1 选择课题和把握现状', '现状调查与目标设定', page_pareto),
     ('因果图与要因确认', '二 · 改进过程 ｜ 步骤 2 根因分析', '根因分析', page_cause),
     ('对策表', '二 · 改进过程 ｜ 步骤 3 拟定对策', '拟定对策', page_actions),
+    ('改进前后对比', E2, '改进前后对比', page_before_after),
     ('实施一', E2, '对策实施（一）', page_impl1),
     ('实施二', E2, '对策实施（二）', page_impl2),
     ('效果确认', E2, '效果确认', page_effect),
@@ -1051,8 +1141,8 @@ TOTAL = len(PAGES) + 3      # 封面 + 目录 + 内容页 + 结束页
 
 TOC = [  # 跳转目标页 label, 章节名, 说明与页码
     ('团队组建', '团队组建', '团队概况 · P03'),
-    ('选题与现状', '改进过程', '五个步骤见下方 · P04–13'),
-    ('总结与下一步', '下一步打算', 'P13'),
+    ('选题与现状', '改进过程', '五个步骤见下方 · P04–14'),
+    ('总结与下一步', '下一步打算', 'P14'),
 ]
 
 
@@ -1214,6 +1304,25 @@ MEMBERS_CAP = {
 CAT_SHORT = ['关联', '口径', '类型值域', '漏列', '其他']
 
 
+def _spread(n, total, lo, hi):
+    """n 个一位小数、落在 [lo, hi] 内、合计恰为 total 的值：先由低到高铺开，再从高端调尾差。"""
+    vals = [_half_up1(lo + (hi - lo) * i / (n - 1)) for i in range(n)]
+    diff = round(total - sum(vals), 1)
+    step = 0.1 if diff > 0 else -0.1
+    guard = 0
+    while abs(diff) > 1e-9:
+        for i in (range(n) if step > 0 else range(n - 1, -1, -1)):
+            v = _half_up1(vals[i] + step)
+            if lo - 1e-9 <= v <= hi + 1e-9:
+                vals[i] = v; diff = round(diff - step, 1)
+                if abs(diff) <= 1e-9:
+                    break
+        guard += 1
+        assert guard < 50, '调尾差死循环'
+    assert abs(sum(vals) - total) < 1e-6, (sum(vals), total)
+    return vals
+
+
 def write_appendix(path):
     """评审附件（xlsx，三个工作表）。逐资产数据按固定种子派生，各合计与正文口径逐项断言对齐。"""
     import random
@@ -1223,12 +1332,11 @@ def write_appendix(path):
     except ImportError:
         sys.exit('缺 openpyxl：pip install openpyxl 后重试')
     d = DATA; rnd = random.Random(20260701)
-    # 周期：新建 18 个合计 165.6（均值 9.2），存量变更 12 个合计 74.4（均值 6.2）
-    days_new = [6, 7, 7, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 11, 11, 14.6]
-    days_chg = [4, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8.4]
-    assert abs(sum(days_new) - d['days_new'] * d['sample_new']) < 1e-9
-    assert abs(sum(days_chg) - d['days_chg'] * d['sample_chg']) < 1e-9
-    assets = [('新建', x) for x in days_new] + [('存量变更', x) for x in days_chg]
+    # 本段工时（人天）：新建 18 个均值 6.4，存量变更 12 个均值 4.9，合计等于「本段均值 × 30」
+    hours_new = _spread(d['sample_new'], round(d['days_new'] * d['sample_new'], 1), 4.0, 9.0)
+    hours_chg = _spread(d['sample_chg'], round(d['days_chg'] * d['sample_chg'], 1), 3.0, 7.0)
+    assert abs(sum(hours_new + hours_chg) - BEFORE_TOTAL * d['sample_n']) < 1e-6
+    assets = [('新建', x) for x in hours_new] + [('存量变更', x) for x in hours_chg]
     rnd.shuffle(assets)
     n = len(assets)
     # 打回：资深经手 10 个合计 18（均值 1.8），一般人员 20 个合计 72（均值 3.6）
@@ -1237,14 +1345,14 @@ def write_appendix(path):
     assert sum(tot_senior) / 10 == d['senior_back'] and sum(tot_other) / 20 == d['junior_back']
     assert sum(tot_senior) + sum(tot_other) == BACK_TOTAL
     senior = [True] * 10 + [False] * 20; rnd.shuffle(senior)
-    # 周期长的资产打回多（合常理）：各组内按周期升序，与打回次数升序对应，再小幅扰动
+    # 工时长的资产打回多（合常理）：各组内按工时升序，与打回次数升序对应，再小幅扰动
     totals = [0] * n
-    for flag, pool in ((True, tot_senior), (False, tot_other)):
+    for flag, pool in ((True, list(tot_senior)), (False, list(tot_other))):
         idx = sorted((i for i in range(n) if senior[i] is flag), key=lambda i: assets[i][1])
         pool.sort()
         for i, t in zip(idx, pool):
             totals[i] = t
-    for _ in range(4):                      # 扰动：同组内随机交换两处，避免看上去完全线性
+    for _ in range(4):
         grp = [i for i in range(n) if senior[i] is rnd.choice([True, False])]
         a_, b_ = rnd.sample(grp, 2); totals[a_], totals[b_] = totals[b_], totals[a_]
     # 每次打回落到哪个环节、属于哪类问题：全局洗牌后按资产切分，合计天然对齐
@@ -1255,11 +1363,11 @@ def write_appendix(path):
     rnd.shuffle(cats)
     assert len(stages) == len(cats) == BACK_TOTAL
     rows = []; k = 0
-    for i, ((kind, days), sv, t) in enumerate(zip(assets, senior, totals), 1):
+    for i, ((kind, hours), sv, t) in enumerate(zip(assets, senior, totals), 1):
         st = stages[k:k + t]; ct = cats[k:k + t]; k += t
         cnt = Counter(ct)
         dist = '　'.join(f'{c}×{cnt[c]}' for c in CAT_SHORT if cnt[c]) or '—'
-        rows.append([f'A{i:02d}', kind, '资深' if sv else '一般', days, st.count('评审'), st.count('UT'), t,
+        rows.append([f'A{i:02d}', kind, '资深' if sv else '一般', hours, st.count('评审'), st.count('UT'), t,
                      cnt.most_common(1)[0][0] if cnt else '—', dist])
     # 能力评估：各维平均对齐雷达图
     for idx, (b, a_) in enumerate(zip(RADAR_BEFORE, RADAR_AFTER)):
@@ -1279,10 +1387,10 @@ def write_appendix(path):
 
     ws = wb.active; ws.title = '现状调查表'
     ws.append(['调查对象', f'近半年交付的 {d["sample_n"]} 个数据资产（新建 {d["sample_new"]}、存量变更 {d["sample_chg"]}）'])
-    ws.append(['周期口径', '需求输入到 UT 通过的工作日'])
+    ws.append(['工时口径', '本段（TS 设计 + 开发）单资产人力投入，单位人天'])
     ws.append(['数据来源', '本圈对交付情况的回顾统计'])
     ws.append([])
-    hdr = ['编号', '类型', '经手人', '周期（工作日）', '评审打回', 'UT 打回', '打回合计', '主要问题类别', '问题分布']
+    hdr = ['编号', '类型', '经手人', '工时（人天）', '评审打回', 'UT 打回', '打回合计', '主要问题类别', '问题分布']
     ws.append(hdr); style_header(ws, len(hdr), row=5)
     for r in rows:
         ws.append(r)
@@ -1314,7 +1422,8 @@ def write_appendix(path):
     ws3.append(['评分口径', '1–5 分：1=了解，3=能独立完成，5=精通、能指导他人'])
     ws3.column_dimensions['A'].width = 12; ws3.column_dimensions['B'].width = 8
     wb.save(path)
-    print(f'附件已生成：{path.name}（现状调查表 {n} 行；打回合计 {BACK_TOTAL}；周期合计 {sum(r[3] for r in rows):.1f}）')
+    print(f'附件已生成：{path.name}（现状调查表 {n} 行；打回合计 {BACK_TOTAL}；'
+          f'工时合计 {sum(r[3] for r in rows):.1f} 人天）')
 
 
 if __name__ == '__main__':
