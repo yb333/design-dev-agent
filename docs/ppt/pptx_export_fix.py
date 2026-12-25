@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""deck-studio 可编辑导出的后处理：修三处导出器缺陷（2026-12-04 实测，在 Apple 的渲染器——Keynote、系统快速预览——里可见）。
+"""deck-studio 可编辑导出的后处理：修五处导出器缺陷（2026-12-04/25 实测，在 Apple 的渲染器——Keynote、系统快速预览——里可见）。
 
 ① 不折行的文字框宽度是贴着字量出来的、没有余量：换个渲染器排出来略宽，最后一个字折到下一行，
    压住下面的内容（四个内容页的标题和副句、封面的副标题都中招）。做法：给 wrap="none" 的文字框留横向余量——
@@ -8,10 +8,17 @@
    （标题下的细横条变成粗条）。做法：图片与摆放框长宽比对不上时，按图片实际比例（转图片固定 2 倍图）居中摆放。
 ③ 命令行导出（html2pptx --mode editable）把这类元素连页面白底一起截成不透明图片，压在照片或浅色页脚上露出白块。
    做法：按“本色以透明度叠在白底上”的合成公式，把白底还原成透明。
+④ 渐变色标写错：导出器给每个色标外面多包了一层 <a:solidFill>（exporter.js 的 gradFill 复用了纯色的拼装函数），
+   不符合 OOXML（色标下直接放颜色元素），凡是用渐变填充的图形都画成黑的（流程条、柱子、色块）。
+   做法：把色标下的包装拆掉，颜色元素直接挂在色标上。
+⑤ 自定义形状的路径坐标空间太小：导出器按像素取整写 a:path 的 w、h 和顶点坐标（只有几十到几百），
+   Apple 的渲染器把它画成一个点（能力雷达图的五边形网格和数据多边形整个不见）；只放大坐标，
+   它又按“坐标 = 绝对尺寸”来读，图形变大、偏向右下。
+   做法：每条路径的坐标空间换成形状自身的尺寸（EMU），顶点按同一比例换算——与 python-pptx 的写法相同。
 
 用法：python3 docs/ppt/pptx_export_fix.py <导出器产出的.pptx> <输出.pptx>
 核对方法：把 pptx 拆成单页文件，逐个 qlmanage -t -s 1920 出图（快速预览只渲染第一页），与 HTML 截图对照。
-根治在技能侧（editable-scene.mjs 文字框宽度、两条导出路径转图片的摆放与底色）；技能修好后本脚本可删。
+根治在技能侧（editable-scene.mjs 文字框宽度、两条导出路径转图片的摆放与底色、exporter.js 渐变色标与自定义形状的坐标空间）；技能修好后本脚本可删。
 """
 from __future__ import annotations
 
@@ -180,16 +187,68 @@ def unstretch_pictures(xml: bytes, media: dict[str, bytes]) -> tuple[bytes, int]
     return etree.tostring(root, encoding='UTF-8', xml_declaration=True, standalone=True), done
 
 
+def fix_gradient_stops(xml: bytes) -> tuple[bytes, int]:
+    """拆掉渐变色标下的 <a:solidFill> 包装：<a:gs><a:solidFill><a:srgbClr/></a:solidFill></a:gs> → <a:gs><a:srgbClr/></a:gs>。
+    色标里只能直接放颜色元素；多了这层包装，Apple 的渲染器把整个渐变画成黑的。"""
+    root = etree.fromstring(xml)
+    done = 0
+    for gs in root.iter(f'{{{A}}}gs'):
+        for wrap in gs.findall('a:solidFill', NS):
+            if len(wrap):
+                gs.replace(wrap, wrap[0])
+                done += 1
+    return etree.tostring(root, encoding='UTF-8', xml_declaration=True, standalone=True), done
+
+
+def rescale_custom_geometry(xml: bytes) -> tuple[bytes, int]:
+    """把自定义形状（a:custGeom）每条路径的坐标空间换成形状自身的尺寸（EMU）：w、h 取形状的 cx、cy，顶点坐标按同一比例换算。
+    导出器按像素取整写路径坐标（宽高只有几十到几百）。Apple 的渲染器读这种路径时既可能画成一个点，
+    放大后又按“坐标 = 绝对尺寸”来读（图形变大、偏向右下）；换成与 python-pptx 相同的写法（路径空间 = 形状尺寸），
+    Powerpoint 按比例、Apple 按绝对值，两种读法结果一致。"""
+    root = etree.fromstring(xml)
+    done = 0
+    for sp in root.iter(f'{{{P}}}sp'):
+        geom = sp.find('p:spPr/a:custGeom', NS)
+        ext = sp.find('p:spPr/a:xfrm/a:ext', NS)
+        if geom is None or ext is None:
+            continue
+        cx, cy = int(ext.get('cx')), int(ext.get('cy'))
+        for path in geom.iter(f'{{{A}}}path'):
+            w, h = float(path.get('w') or 0), float(path.get('h') or 0)
+            if not (0 < w and 0 < h):
+                continue
+            sx, sy = cx / w, cy / h
+            if abs(sx - 1) < 1e-9 and abs(sy - 1) < 1e-9:
+                continue
+
+            def put(el, key, k):
+                if el.get(key) is not None:
+                    el.set(key, str(round(float(el.get(key)) * k)))
+
+            put(path, 'w', sx); put(path, 'h', sy)
+            for el in path.iter():
+                if el.tag == f'{{{A}}}pt':
+                    put(el, 'x', sx); put(el, 'y', sy)
+                elif el.tag == f'{{{A}}}arcTo':
+                    put(el, 'wR', sx); put(el, 'hR', sy)
+            done += 1
+    return etree.tostring(root, encoding='UTF-8', xml_declaration=True, standalone=True), done
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
-        print(__doc__.strip().splitlines()[-1])
+        print(next(line for line in __doc__.splitlines() if line.startswith('用法')))
         return 2
     src, dst = Path(argv[1]), Path(argv[2])
-    boxes, stretched, images = 0, 0, []
+    boxes, stretched, stops, paths, images = 0, 0, 0, 0, []
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             data = zin.read(item.filename)
             if item.filename.startswith('ppt/slides/slide') and item.filename.endswith('.xml'):
+                data, n = fix_gradient_stops(data)
+                stops += n
+                data, n = rescale_custom_geometry(data)
+                paths += n
                 data, n = widen_text_boxes(data)
                 boxes += n
                 data, n = unstretch_pictures(data, _slide_rels(zin, item.filename))
@@ -200,8 +259,8 @@ def main(argv: list[str]) -> int:
                     data, size = res
                     images.append(f'{Path(item.filename).name}（{size}）')
             zout.writestr(item, data)
-    print(f'文字框留余量 {boxes} 个；被拉伸的图片摆正 {stretched} 张；白底还原成透明 {len(images)} 张：'
-          f'{"、".join(images) or "无"} → {dst}')
+    print(f'渐变色标去掉包装 {stops} 处；自定义形状路径换成形状尺寸 {paths} 条；文字框留余量 {boxes} 个；'
+          f'被拉伸的图片摆正 {stretched} 张；白底还原成透明 {len(images)} 张：{"、".join(images) or "无"} → {dst}')
     return 0
 
 
